@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>TERN ontology explorer</title>
-<meta name="claude:search" content="Interactive map of the 38 main classes in the TERN ontology for ecological data. Click a class to open a pop-up with its links, properties, cardinalities and a Turtle starter, narrow the map to one of the 17 source diagrams, or search classes and properties. Yellow header, class map in grouped regions. Also: ontology browser, class diagram, schema viewer.">
+<meta name="claude:search" content="Interactive map of 38 classes from the TERN ontology for ecological data. Click a class to open a pop-up with its links, properties and cardinalities, narrow the map to one of the 17 source diagrams, or search classes and properties. Yellow header, class map. Also: ontology browser, class diagram, schema viewer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap">
 <style>
@@ -29,7 +29,7 @@ button{cursor:pointer}button.b{width:auto;font-weight:600}
 #cap .b{border-color:var(--ink);background:var(--bg);color:var(--ink)}
 .scroll{overflow-x:auto}
 #map{display:block;width:100%;min-width:1000px;height:auto;font-family:inherit}
-#map .z{fill:var(--field)}#map .zt{font-size:15px;font-weight:600;fill:var(--soft)}
+#map .z{fill:var(--field)}
 #map path{fill:none;stroke:var(--line);stroke-width:1.2}#map path.sub{stroke-width:2.4}
 #map path.o{stroke:var(--out);stroke-width:2.2}#map path.i{stroke:var(--in);stroke-width:2.2}#map path.k{stroke:var(--ink);stroke-width:3.2}#map path.off{opacity:.6}
 #map marker path{stroke:context-stroke;stroke-width:1.5}#map marker .tri{fill:var(--bg)}
@@ -49,8 +49,7 @@ button.chip:hover{background:var(--sun);color:var(--dark)}.ext{color:var(--soft)
 table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:start;border-bottom:3px solid var(--ink);padding:6px 12px 6px 0}td{vertical-align:top;border-bottom:1px solid var(--line);padding:10px 12px 10px 0}
 td:nth-child(1){width:52%}td:nth-child(2){white-space:nowrap;width:100px}tr.g td{font-weight:600;background:var(--field);padding:8px 12px}
 td b{overflow-wrap:anywhere}td p{margin:2px 0 0;font-size:14px;color:var(--soft)}.must{font-weight:800;color:var(--out)}
-code,pre{font-family:"Overpass Mono",ui-monospace,monospace;font-size:.93em}code{overflow-wrap:anywhere}
-pre{background:var(--field);padding:16px;margin:0 0 10px;overflow-x:auto;font-size:14px;line-height:1.5}
+code{font-family:"Overpass Mono",ui-monospace,monospace;font-size:.93em}code{overflow-wrap:anywhere}
 .exp{display:inline-block;background:var(--sun);color:var(--dark);font-weight:600;font-size:14px;padding:3px 8px;margin:0 0 10px}
 #card .b{border-color:var(--ink);background:var(--bg);color:var(--ink)}
 footer{background:var(--sun);color:var(--dark);padding-block:24px;font-size:15px}footer p{margin:0 0 8px;max-width:90ch}footer a{color:inherit}
@@ -58,28 +57,27 @@ footer{background:var(--sun);color:var(--dark);padding-block:24px;font-size:15px
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td,.stack td:nth-child(n){display:block;width:auto;border:0;padding:2px 0}.stack tr.g td{padding:8px}}
 </style></head><body>
 <header><h1>TERN ontology explorer</h1>
-<p>How the classes for Australian ecological data fit together. Click a class to open its properties. Its links stay lit on the map when you close them.</p>
+<p>How 38 classes in the TERN ontology for ecological data link together. Click a class to open its properties. Its links stay lit on the map when you close them.</p>
 <div class="bar"><div class="find"><input type="search" id="q" placeholder="Find a class or property" aria-label="Find a class or property" autocomplete="off"><div id="hits" hidden></div></div>
 <select id="lens" aria-label="Show the classes in one source diagram"></select></div></header>
 <main><div id="cap" aria-live="polite"></div>
 <div class="scroll" id="sc"><svg id="map" viewBox="0 0 1200 780" role="group" aria-label="Map of TERN ontology classes and the links between them"></svg></div>
-<p class="key"><b class="o">→ red</b> links go out from the chosen class, <b class="i">← teal</b> links come in. Heavy lines with a hollow arrow point to the parent class. Until you pick a class that uses them, <code>hasAttribute</code> and <code>inDataset</code> stay hidden, because nearly everything has them.</p>
+<p class="key"><b class="o">→ red</b> links go out from the chosen class, <b class="i">← teal</b> links come in. Heavy lines with a hollow arrow point to the parent class. Until you pick a class that uses them, <code>hasAttribute</code> and <code>inDataset</code> stay hidden to keep the map readable. Where a class sits on the map has no meaning in the ontology.</p>
 </main>
 <dialog id="pop" aria-labelledby="name"><div><h2 id="name"></h2><button class="b" id="shut">Close</button></div><section id="card" tabindex="-1"></section></dialog>
 <footer><p>Built from version 0.9.0 of the <a href="https://github.com/ternaustralia/ontology_tern">TERN ontology</a>, its SHACL shapes and its <a href="https://github.com/ternaustralia/ontology_tern/tree/master/docs/diagrams">17 diagrams</a>, read on 24 December 2026. Definitions are TERN’s, with markup removed, under CC BY 4.0.</p>
-<p>The diagrams date from May 2025 and the shapes are newer, so some details differ. For example, the diagrams give every Sample exactly one IGSN; the shapes make it optional, and only on MaterialSample. This page follows the shapes. It shows property shapes only, so extra SHACL rules can still apply.</p></footer>
+<p>The diagrams date from April and May 2025 and the shapes are newer, so some details differ. For example, the diagrams give every Sample exactly one IGSN; the shapes make it optional, and only on MaterialSample. This page follows the shapes, with one exception: <code>hasMethod</code> on Procedure links to Method because TERN’s description says so, although the shape only asks for an IRI. The page shows property shapes only, so extra SHACL rules can still apply.</p></footer>
 <script>{
 const D=/*DATA*/null;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
 const loc=k=>k.split(':')[1],K=Object.keys(D),byLoc=Object.fromEntries(K.map(k=>[loc(k),k])),show=k=>k.startsWith('tern:')?loc(k):k;
-const zones=[['Equipment',10,10,300,435],['Methods',10,455,300,175],['Activities',330,10,300,620],['Features and samples',650,10,300,620],['Results and values',970,10,220,620],['Datasets and people',10,640,530,130],['Time',560,640,630,130]];
 const P={Platform:[85,95],Deployment:[235,95],System:[160,190],Sampler:[85,300],Sensor:[235,300],Calibration:[160,400],Procedure:[85,515],Method:[235,515],Input:[160,590],
 Survey:[405,95],SiteVisit:[555,95],Sampling:[480,190],Observation:[480,300],ObservationCollection:[480,410,190],Intervention:[480,530],
 FeatureOfInterest:[800,95,160],Sample:[800,190],Site:[725,310],Transect:[875,310],MaterialSample:[800,430],IGSN:[800,540],
 Result:[1080,95],Value:[1080,185],Taxon:[1028,290,96],Float:[1132,290,96],Integer:[1028,342,96],Text:[1132,342,96],Boolean:[1028,394,96],Date:[1132,394,96],DateTime:[1028,446,96],IRI:[1132,446,96],Attribute:[1080,550],
 RDFDataset:[100,700],Association:[275,700,150],Attribution:[450,700,150],Instant:[665,700],Interval:[875,700],Duration:[1085,700]};
 const V='Value Taxon Float Integer Text Boolean Date DateTime IRI ';
-const L={'Attribute':'RDFDataset Value Attribute Site SiteVisit Observation Sampling FeatureOfInterest','Calibration':'Calibration Procedure Method Value','Deployment':'Platform System Deployment Sampler Sensor','Feature of interest':'FeatureOfInterest Attribution Site MaterialSample Sample Transect Intervention Observation Sampling Sampler','Intervention':'Intervention Method RDFDataset Association Procedure Attribute','Method and procedure':'Method Input Procedure Intervention Calibration Observation Sampling System Deployment','Observation':'Observation Sample Method Site Association Procedure Sensor SiteVisit Value Instant FeatureOfInterest','Observation collection':'ObservationCollection Attribute Instant Observation FeatureOfInterest','Platform':'Platform Site System Deployment Sampler Sensor','Result':'Result Sample Observation Sampling','Sample':'Sample FeatureOfInterest IGSN MaterialSample Site Transect Observation Sampling','Sampling':'Sampling FeatureOfInterest Transect Sample MaterialSample Site Method SiteVisit Association Sampler Procedure','Site and transect':'Site Transect Platform FeatureOfInterest Sample SiteVisit Observation Sampling','Survey and site visit':'Survey SiteVisit Association RDFDataset','System, sampler and sensor':'System Sampler Sensor Method Procedure Platform Calibration Deployment','Value':V+'Calibration Attribute Observation'};
+const L={'Overall':'RDFDataset Value Taxon Input Attribute Method IGSN Procedure Sample Platform Calibration MaterialSample System Survey Site Transect Duration Instant Deployment Sensor SiteVisit Interval Sampling Observation Sampler Result FeatureOfInterest Intervention ObservationCollection','Attribute':'RDFDataset Value Attribute Site SiteVisit Observation Sampling FeatureOfInterest','Calibration':'Calibration Procedure Method Value','Deployment':'Platform System Deployment Sampler Sensor','Feature of interest':'FeatureOfInterest Attribution Site MaterialSample Sample Transect Intervention Observation Sampling Sampler','Intervention':'Intervention Method RDFDataset Association Procedure Attribute','Method and procedure':'Method Input Procedure Intervention Calibration Observation Sampling System Deployment','Observation':'Observation Sample Method Site Association Procedure Sensor SiteVisit Value Instant FeatureOfInterest','Observation collection':'ObservationCollection Attribute Instant Observation FeatureOfInterest','Platform':'Platform Site System Deployment Sampler Sensor','Result':'Result Sample Observation Sampling','Sample':'Sample FeatureOfInterest IGSN MaterialSample Site Transect Observation Sampling','Sampling':'Sampling FeatureOfInterest Transect Sample MaterialSample Site Method SiteVisit Association Sampler Procedure','Site and transect':'Site Transect Platform FeatureOfInterest Sample SiteVisit Observation Sampling','Survey and site visit':'Survey SiteVisit Association RDFDataset','System, sampler and sensor':'System Sampler Sensor Method Procedure Platform Calibration Deployment','Value':V+'Calibration Attribute Observation'};
 const hub=/:(hasAttribute|inDataset)$/;
 // edges, merged per ordered pair
 const E=[],pair={};
@@ -98,27 +96,20 @@ function map(){
   else if(!e.sub&&e.ps.every(p=>hub.test(p)))continue;
   parts[on?1:0].push(`<path class="${e.sub?'sub ':''}${on?(e.sub?'k':o?'o':'i'):'off'}" d="${line(e)}" marker-end="url(#${e.sub?'tri':'arr'})"/>`)}
  $('map').innerHTML=`<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9"/></marker><marker id="tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path class="tri" d="M1 1L13 7L1 13Z"/></marker></defs>`
- +zones.map(([t,x,y,w,h])=>`<rect class="z" x="${x}" y="${y}" width="${w}" height="${h}"/><text class="zt" x="${x+14}" y="${y+25}">${t}</text>`).join('')+parts[0].join('')+parts[1].join('')
+ +'<rect class="z" x="10" y="10" width="1180" height="760"/>'+parts[0].join('')+parts[1].join('')
  +K.map(k=>{const b=box(k),n=loc(k),dim=inL&&!inL.has(n)&&k!==sel;return`<g class="c${k===sel?' sel':nb.has(k)?' nb':''}${dim?' dim':''}" data-k="${k}" role="button" tabindex="0" aria-label="${k}" aria-pressed="${k===sel}"><rect x="${b.x-b.w/2}" y="${b.y-21}" width="${b.w}" height="42" rx="5"/><text x="${b.x}" y="${b.y+6}">${show(k)}</text></g>`}).join('')
  +Object.entries(lab).map(([n,a])=>a.map(([c,t],i)=>`<text class="lb ${c}" x="${P[n][0]}" y="${P[loc(sel)][1]>P[n][1]?P[n][1]-28-(a.length-1-i)*15:P[n][1]+37+i*15}">${t}</text>`).join('')).join('')}
 const kchip=k=>D[k]?`<button class="chip" data-k="${k}">${k}</button>`:`<span class="ext">${esc(k)}</span>`;
 const many=(a,b)=>a===1&&b===1?'<span class="must">exactly 1</span>':a&&!b?'<span class="must">1 or more</span>':b===1?'0 or 1':'any number';
 const row=([p,a,b,t,d])=>`<tr><td><b>${p}</b>${d?`<p>${md(d)}</p>`:''}</td><td>${many(a,b)}</td><td>${t.map(kchip).join('')}</td></tr>`;
 function groups(k){const seen=new Set,g=[];for(const c of[k,...(inh?ups(k):[])]){const r=D[c].p.filter(p=>!seen.has(p[0]));r.forEach(p=>seen.add(p[0]));g.push([c,r.filter(p=>!req||p[1])])}return g}
-const NS={geo:'http://www.opengis.net/ont/geosparql#',tern:'https://w3id.org/tern/ontologies/tern/',sosa:'http://www.w3.org/ns/sosa/',ssn:'http://www.w3.org/ns/ssn/',prov:'http://www.w3.org/ns/prov#',time:'http://www.w3.org/2006/time#',void:'http://rdfs.org/ns/void#',rdf:'http://www.w3.org/1999/02/22-rdf-syntax-ns#',rdfs:'http://www.w3.org/2000/01/rdf-schema#',dcterms:'http://purl.org/dc/terms/',skos:'http://www.w3.org/2004/02/skos/core#',xsd:'http://www.w3.org/2001/XMLSchema#',ex:'https://example.com/'};
-const lit={'xsd:string':'"text"','xsd:boolean':'true','xsd:integer':'1','xsd:double':'"1.5"^^xsd:double','xsd:decimal':'1.5','xsd:date':'"2026-01-15"^^xsd:date','xsd:dateTime':'"2026-01-15T09:00:00+10:00"^^xsd:dateTime','xsd:anyURI':'"https://example.com/source"^^xsd:anyURI'};
-const low=n=>n==='RDFDataset'?'dataset':/^[A-Z]+$/.test(n)?n.toLowerCase():n[0].toLowerCase()+n.slice(1);
-function ttl(k){const seen=new Set,r=[];for(const c of[k,...ups(k)])for(const[p,a,,t]of D[c].p)if(!seen.has(p)){seen.add(p);if(a){const v=t[0],n=loc(p).replace(/^(has|is|in)(?=[A-Z])/,'');r.push([p,lit[v]||(v==='Literal'||v==='any value'||v==='IRI or literal'?'"text"':'ex:'+low(n))])}}
- const body=`ex:my-${low(loc(k))}\n    a ${k}`+r.map(([p,v])=>` ;\n    ${p} ${v}`).join('')+' .';
- return Object.entries(NS).filter(([x])=>new RegExp('(^|[\\s^])'+x+':','m').test(body)).map(([x,u])=>`PREFIX ${x}: <${u}>`).join('\n')+'\n\n'+body}
 function card(){const c=D[sel],kids=K.filter(k=>D[k].s.includes(sel)),refs=E.filter(e=>e.b===sel&&!e.sub),dg=Object.keys(L).filter(l=>L[l].split(' ').includes(loc(sel))),g=groups(sel),n=g.reduce((s,x)=>s+x[1].length,0);
  $('name').textContent=show(sel);$('card').innerHTML=`<div>${c.x?'<span class="exp">Marked experimental by TERN</span>':''}<p class="lead" style="margin-top:0">${md(c.d)}</p>${c.n?`<p class="note">${md(c.n)}</p>`:''}${c.r.map(r=>`<p class="note">Extra rule: ${md(r)}</p>`).join('')}
  ${c.s.length?`<h3>Is a kind of</h3>${c.s.map(kchip).join('')}`:''}${kids.length?`<h3>Kinds of ${show(sel)}</h3>${kids.map(kchip).join('')}`:''}
- <h3>Appears in the diagrams</h3>${dg.map(l=>`<button class="chip" data-l="${l}">${l}</button>`).join('')}<button class="chip" data-l="">Overall</button></div>
+ <h3>Appears in the diagrams</h3>${dg.map(l=>`<button class="chip" data-l="${l}">${l}</button>`).join('')}</div>
  <div><h3 style="margin-top:0">Properties</h3><div class="opts"><label><input type="checkbox" id="req"${req?' checked':''}>Required only</label><label><input type="checkbox" id="inh"${inh?' checked':''}>Include inherited</label></div>
  ${n?`<table class="stack"><thead><tr><th>Property</th><th>How many</th><th>Value</th></tr></thead><tbody>${g.filter(x=>x[1].length).map(([k,r],i)=>(k!==sel?`<tr class="g"><td colspan="3">Inherited from ${k}</td></tr>`:'')+r.map(row).join('')).join('')}</tbody></table>`:'<p>No properties match these settings.</p>'}
- ${refs.length?`<h3>Pointed to by</h3><table class="stack"><thead><tr><th>Class</th><th></th><th>Through</th></tr></thead><tbody>${refs.map(e=>`<tr><td>${kchip(e.a)}</td><td></td><td>${e.ps.join(', ')}</td></tr>`).join('')}</tbody></table>`:''}
- <h3>Turtle starter</h3><p class="note">The required properties with placeholder values, including inherited ones. Not checked against the shapes.</p><pre id="ttl">${esc(ttl(sel))}</pre><button class="b" id="copy">Copy Turtle</button></div>`}
+ ${refs.length?`<h3>Pointed to by</h3><table class="stack"><thead><tr><th>Class</th><th></th><th>Through</th></tr></thead><tbody>${refs.map(e=>`<tr><td>${kchip(e.a)}</td><td></td><td>${e.ps.join(', ')}</td></tr>`).join('')}</tbody></table>`:''}</div>`}
 function cap(){$('cap').innerHTML=`<div><p><strong>${show(sel)}.</strong> ${md(D[sel].d)}</p></div><nav><button class="b" id="more">See its properties</button></nav>`}
 function draw(){map();cap();card()}
 // The map is redrawn on every pick, so focus goes back to the chosen class by name.
@@ -127,8 +118,8 @@ function popup(){if(!$('pop').open)$('pop').showModal();$('card').scrollTop=0;$(
 $('pop').onclose=onMap;
 function center(){const s=$('sc'),z=$('map').getBoundingClientRect().width/1200;s.scrollLeft=P[loc(sel)][0]*z-s.clientWidth/2}
 function pick(k){sel=k;draw();center();if(location.hash.slice(1)!==loc(k))location.hash=loc(k)}
-$('lens').innerHTML='<option value="">Diagram: Overall</option>'+Object.keys(L).map(l=>`<option value="${l}">Diagram: ${l}</option>`).join('');
-const lensHome={'Feature of interest':'FeatureOfInterest','Method and procedure':'Method','Observation collection':'ObservationCollection','Site and transect':'Site','Survey and site visit':'Survey','System, sampler and sensor':'System'};
+$('lens').innerHTML='<option value="">All 38 classes</option>'+Object.keys(L).map(l=>`<option value="${l}">Diagram: ${l}</option>`).join('');
+const lensHome={'Overall':'Observation','Feature of interest':'FeatureOfInterest','Method and procedure':'Method','Observation collection':'ObservationCollection','Site and transect':'Site','Survey and site visit':'Survey','System, sampler and sensor':'System'};
 function setLens(l,move){lens=l;$('lens').value=l;if(l&&move)pick(byLoc[lensHome[l]||l]);else draw()}
 $('lens').onchange=e=>setLens(e.target.value,1);
 const hits=()=>{const q=$('q').value.trim().toLowerCase(),h=$('hits');h.hidden=!q;if(!q)return;const r=[];
@@ -144,8 +135,7 @@ document.addEventListener('click',e=>{const t=e.target,k=t.closest('[data-k]'),l
  if(k){if(k.closest('#hits'))$('q').value='';pick(k.dataset.k);popup()}
  else if(l){$('pop').close();setLens(l.dataset.l);scrollTo(0,0);onMap()}
  else if(t.id==='shut'||t===$('pop')&&down===t)$('pop').close();
- else if(t.id==='more')popup();
- else if(t.id==='copy')navigator.clipboard.writeText($('ttl').textContent).then(()=>t.textContent='Copied',()=>{getSelection().selectAllChildren($('ttl'));t.textContent='Selected, press copy'})});
+ else if(t.id==='more')popup()});
 document.addEventListener('change',e=>{if(e.target.id==='req'||e.target.id==='inh'){req=$('req').checked;inh=$('inh').checked;card();$(e.target.id).focus()}});
 $('map').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.k);popup()}});
 addEventListener('hashchange',()=>{const k=byLoc[location.hash.slice(1)];if(k&&k!==sel){pick(k);$('card').scrollTop=0}});

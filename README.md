@@ -1,13 +1,12 @@
 # TERN ontology explorer
 
-An interactive map of the main classes in the [TERN ontology](https://github.com/ternaustralia/ontology_tern), the model for Australian ecological data.
+An interactive map of 38 classes from the [TERN ontology](https://github.com/ternaustralia/ontology_tern), a model for ecological survey data.
 
 Open `index.html` in a browser. There is nothing to install.
 
 - Click any of the 38 classes to open a pop-up with its links, properties and cardinalities.
 - Show only the classes in one of TERN's 17 source diagrams.
 - Search by class or property name.
-- Copy a Turtle starter for a class. The starters are not validated against the SHACL shapes.
 
 ## Rebuild
 
@@ -29,4 +28,6 @@ python3 src/build.py
 
 Class and property definitions come from version 0.9.0 of the TERN ontology by TERN Australia, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Markup was removed from the text. This is an independent page, not an official TERN product.
 
-Where the diagrams and the SHACL shapes differ, the page follows the shapes. Two value types on `Procedure` (`hasMethod` and `vocabulary`) come from the diagrams.
+Where the diagrams and the SHACL shapes differ, the page follows the shapes. There is one exception: `hasMethod` on `Procedure` links to `Method` because TERN's description says so, although the shape only asks for an IRI.
+
+Which classes appear in each diagram was read from the diagram images by hand. The layout of the map is this page's own and has no meaning in the ontology.

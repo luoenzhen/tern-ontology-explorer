@@ -20,8 +20,7 @@ for k in keys:
         if p['p']=='complex': rules.append(clean(p['d'])); continue
         mn=int(p['min'] or 0); mx=int(p['max']) if p['max'] else 0
         t=[fix(x) for x in p['t']]
-        if p['p']=='tern:hasMethod' and not t: t=['tern:Method']   # as drawn in the Procedure diagram
-        if k=='tern:Procedure' and p['p']=='tern:vocabulary' and not t: t=['skos:ConceptScheme','skos:Collection','owl:Ontology']   # as drawn
+        if p['p']=='tern:hasMethod' and not t: t=['tern:Method']   # TERN's description: "given as the IRI of a tern:Method"
         if not t: t=[{'sh:IRI':'IRI','sh:Literal':'Literal','sh:IRIOrLiteral':'IRI or literal','sh:BlankNodeOrIRI':'IRI or blank node'}.get(p['k'],'any value')]
         desc=clean(p['d']); desc='' if desc.startswith('This SHACL shape') else desc
         ps.append([fix(p['p']),mn,mx,t,desc])
