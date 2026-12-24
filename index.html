@@ -42,7 +42,7 @@ button{cursor:pointer}button.b{width:auto;font-weight:600}
 #pane>div{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--sun);color:var(--dark);padding:10px 12px 10px 16px}#pane h2{margin:0;font-size:clamp(24px,3vw,30px)}#shut{flex:none}
 #card{display:grid;gap:28px 40px;align-content:start;padding:16px}
 @media(min-width:1200px){main.open{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:20px}#map{min-width:0;max-height:calc(100dvh - 24px)}main.open #cap{display:none}main.open #sc{margin-top:14px}
-#pane{display:flex;flex-direction:column;position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 24px)}#card{overflow-y:auto;overscroll-behavior:contain}}
+#pane{display:flex;flex-direction:column;align-self:start;height:var(--map-height,70dvh)}#pane>div{flex:none}#card{flex:1;overflow-y:auto;overscroll-behavior:contain}}
 .more>h3:first-child{margin-top:0}.lead{font-size:17px}.note{white-space:pre-line;color:var(--soft);font-size:15px}
 .chip{font:inherit;font-weight:600;font-size:15px;line-height:1.2;border:0;border-bottom:2px solid var(--sun);background:none;color:inherit;padding:6px 0 3px;margin:0 12px 6px 0;min-height:30px;text-align:start;overflow-wrap:anywhere}
 button.chip:hover{background:var(--sun);color:var(--dark)}.ext{color:var(--soft);font-size:15px;margin-right:12px}
@@ -167,7 +167,8 @@ document.addEventListener('change',e=>{if(e.target.id==='req'||e.target.id==='in
 $('map').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.k);reveal('map')}});
 addEventListener('hashchange',()=>{const k=byLoc[location.hash.slice(1)];if(k&&k!==sel){pick(k);$('card').scrollTop=0}});
 // The class button text scales with the map. The pane text is 0.7 of it and the footer 0.5 (see the CSS).
-new ResizeObserver(()=>{const m=$('map').getScreenCTM();if(m)document.documentElement.style.setProperty('--button',(16*m.a).toFixed(2)+'px')}).observe($('map'));
+// The pane is also as tall as the map, and scrolls inside.
+new ResizeObserver(()=>{const m=$('map').getScreenCTM();if(m)document.documentElement.style.setProperty('--button',(16*m.a).toFixed(2)+'px');document.documentElement.style.setProperty('--map-height',$('sc').offsetHeight+'px')}).observe($('map'));
 const start=s=>{if(G[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=byLoc[location.hash.slice(1)]||sel;fit();draw();pane(s.open??wide.matches)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({lens,req,inh,open:!$('pane').hidden}));hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
 }</script></body></html>
