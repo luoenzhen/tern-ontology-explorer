@@ -1,0 +1,23 @@
+{
+ "commit": "48472e108e91ba14df81329fc12525f984f9bded",
+ "date": "2026-10-21",
+ "diagrams": [
+  "Attribute",
+  "Calibration",
+  "Deployment",
+  "FeatureOfInterest",
+  "Intervention",
+  "Method-Procedure",
+  "Observation",
+  "ObservationCollection",
+  "Overall",
+  "Platform",
+  "Result",
+  "Sample",
+  "Sampling",
+  "Site-Transect",
+  "Survey-SiteVisit",
+  "System-Sampler-Sensor",
+  "Value"
+ ]
+}

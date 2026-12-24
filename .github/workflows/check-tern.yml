@@ -1,0 +1,25 @@
+# Checks once a day whether TERN has changed its ontology files. If the classes, properties or rules are different,
+# it puts a rebuilt page on the branch tern-update and opens an issue that lists the changes. It never touches main.
+name: Check TERN for updates
+on:
+  schedule:
+    - cron: "23 20 * * *"   # 6:23 am in Brisbane
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency: check-tern
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install rdflib==7.6.0
+      - run: python src/update.py "$RUNNER_TEMP/summary.md"
+      - name: Report a change
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/report-change.sh "$RUNNER_TEMP/summary.md"

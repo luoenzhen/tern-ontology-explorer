@@ -30,8 +30,11 @@ def path(p):
         return '^'+q(i) if i else 'complex'
     return q(x)
 def kind(p):
-    x=s.value(p,SH.nodeKind)   # a few shapes put a blank node here, which names no kind
-    return None if isinstance(x,BNode) else q(x)
+    x=s.value(p,SH.nodeKind)
+    if isinstance(x,BNode):   # two shapes list the kinds in a nested sh:in
+        k={q(y) for l in s.objects(x,SH['in']) for y in Collection(s,l)}
+        return 'sh:BlankNodeOrIRI' if k=={'sh:IRI','sh:BlankNode'} else None
+    return q(x)
 def allowed(p):
     r=[q(x) for l in s.objects(p,SH['in']) for x in Collection(s,l)]+[q(x) for x in s.objects(p,SH.hasValue)]
     return [str(x) for x in r]
@@ -57,13 +60,18 @@ for c in sorted(set(o.subjects(RDF.type,OWL.Class))):
     if isinstance(c,BNode): continue
     d=lambda p:str(o.value(c,p)) if o.value(c,p) else None
     out[q(c)]=dict(label=d(SKOS.prefLabel) or d(RDFS.label),df=d(SKOS.definition) or d(RDFS.comment),note='\n'.join(str(x) for p in (SKOS.scopeNote,RDFS_NOTE) for x in sorted(o.objects(c,p))) or None,see=sorted(str(x) for x in o.objects(c,RDFS.seeAlso)),ex=sorted(str(x) for x in o.objects(c,SKOS.example)),
-      sup=sorted(q(x) for x in o.objects(c,RDFS.subClassOf) if not isinstance(x,BNode)),status=q(o.value(c,URIRef('http://purl.org/linked-data/registry#status'))),props=[],rules=[],shape=False)
+      sup=sorted(q(x) for x in o.objects(c,RDFS.subClassOf) if not isinstance(x,BNode)),status=q(o.value(c,URIRef('http://purl.org/linked-data/registry#status'))),props=[],rules=[],shape=False,general=None)
 for n in sorted(s.subjects(RDF.type,SH.NodeShape)):
     for c in s.objects(n,SH.targetClass):
         e=out.setdefault(q(c),dict(label=str(s.value(n,RDFS.label)),df=str(s.value(n,SDO.description)),note=None,see=[],ex=[],sup=[],status=None,props=[],rules=[]))
         e['rules']+=rules(n); e['shape']=True
+        # The shapes win where they and tern.ttl both describe a class
+        if not str(n).startswith('urn:'):
+            t=str(s.value(n,SDO.description) or ''); st=s.value(n,URIRef('http://purl.org/linked-data/registry#status'))
+            if t: e['general']=e['df'] if e['df']!=t else None; e['df']=t
+            if st: e['status']=q(st)
         for p in s.objects(n,SH.property):
-            e['props'].append(dict(p=path(p),n=str(s.value(p,SDO.name) or s.value(p,SH.name) or ''),d=str(s.value(p,SDO.description) or s.value(p,SH.description) or ''),t=targets(p),min=s.value(p,SH.minCount) and int(s.value(p,SH.minCount)),max=s.value(p,SH.maxCount) and int(s.value(p,SH.maxCount)),k=kind(p),note=str(s.value(p,SKOS.scopeNote) or ''),allowed=allowed(p),st=q(s.value(p,URIRef('http://purl.org/linked-data/registry#status')))))
+            e['props'].append(dict(p=path(p),n=str(s.value(p,SDO.name) or s.value(p,SH.name) or ''),d=str(s.value(p,SDO.description) or s.value(p,SH.description) or ''),t=targets(p),min=s.value(p,SH.minCount) and int(s.value(p,SH.minCount)),max=s.value(p,SH.maxCount) and int(s.value(p,SH.maxCount)),k=kind(p),message=str(s.value(p,SH.message) or ''),note=str(s.value(p,SKOS.scopeNote) or ''),allowed=allowed(p),st=q(s.value(p,URIRef('http://purl.org/linked-data/registry#status')))))
         e['props'].sort(key=lambda x:x['p'])
 # Properties that tern.ttl defines and no shape uses
 used=set(s.objects(None,SH.path))
@@ -77,7 +85,8 @@ for x in sorted(set(s.objects(None,SH.path))):
     if any(e.values()): about[q(x)]=e
 # Shapes that don't say which class they apply to
 loose=sorted(q(n).split(':')[-1].split('/')[-1] for n in s.subjects(RDF.type,SH.NodeShape) if not s.value(n,SH.targetClass) and str(n).startswith('https://w3id.org/tern/shapes/'))
-json.dump(dict(classes=out,looseShapes=loose,properties=about,unusedProperties=unused),open(Path(__file__).with_name('onto.json'),'w'),indent=1)
+version=str(next(o.objects(None,OWL.versionInfo)))
+json.dump(dict(version=version,classes=out,looseShapes=loose,properties=about,unusedProperties=unused),open(Path(__file__).with_name('onto.json'),'w'),indent=1)
 for k in sorted(out):
     e=out[k]; print('##',k,'<',e['sup'],e['status'],'|',(e['df'] or '')[:110])
     for p in e['props']: print('  ',p['p'],p['min'],p['max'],p['t'],p['k'] if not p['t'] else '')
