@@ -11,22 +11,29 @@ here=Path(__file__).parent; onto=here/'onto.json'; source=here/'source.json'
 REPO='https://github.com/ternaustralia/ontology_tern'
 FILES='docs/tern.ttl','docs/tern.shapes.ttl'
 def compare(a,b):
-    """Say in words how the classes in b differ from those in a."""
-    lines=[]; A,B=a['classes'],b['classes']; on=lambda x:{k for k in x if x[k]['shape']}
-    for k in sorted(on(B)-on(A)): lines.append(f'- New class with a shape: `{k}`')
-    for k in sorted(on(A)-on(B)): lines.append(f'- Class no longer has a shape: `{k}`')
-    for k in sorted(on(A)&on(B)):
-        p,q=({x['p']:x for x in y[k]['props']} for y in (A,B))
-        for x in sorted(q.keys()-p.keys()): lines.append(f'- `{k}`: new property `{x}`')
-        for x in sorted(p.keys()-q.keys()): lines.append(f'- `{k}`: property removed, `{x}`')
+    """Say in words how the ontology in b differs from a: first tern.ttl, then the shapes."""
+    lines=[]; A,B=a['classes'],b['classes']
+    def fields(where,x,y,names):
+        for f,name in names.items():
+            if x.get(f)!=y.get(f): lines.append(f'- {where}: {name} changed'+(f' from {x.get(f)} to {y.get(f)}' if f in ('t','min','max','k','st','range','deprecated','status','shape') else ''))
+    for k in sorted(B.keys()-A.keys()): lines.append(f'- New class: `{k}`')
+    for k in sorted(A.keys()-B.keys()): lines.append(f'- Class removed: `{k}`')
+    for k in sorted(A.keys()&B.keys()):
+        fields(f'`{k}`',A[k],B[k],dict(df='definition',label='label',sup='parent classes',status='status',deprecated='deprecated',note='note',editorial='editorial note',ex='example',see='references'))
+    P,Q=a['properties'],b['properties']
+    for k in sorted(Q.keys()-P.keys()): lines.append(f'- New property: `{k}`')
+    for k in sorted(P.keys()-Q.keys()): lines.append(f'- Property removed: `{k}`')
+    for k in sorted(P.keys()&Q.keys()):
+        fields(f'`{k}`',P[k],Q[k],dict(definition='definition',range='what it links to (range)',domain='domain',parents='parent properties',inverse='inverse',deprecated='deprecated',notes='notes',example='example',see='references'))
+    for k in sorted(A.keys()&B.keys()):
+        fields(f'Shape of `{k}`',A[k],B[k],dict(shape='whether it has a shape',shapeText='description',rules='extra rules'))
+    for k in sorted(B):
+        p,q=({x['p']:x for x in y.get(k,{}).get('props',[])} for y in (A,B))
+        for x in sorted(q.keys()-p.keys()): lines.append(f'- Shape of `{k}`: now uses `{x}`')
+        for x in sorted(p.keys()-q.keys()): lines.append(f'- Shape of `{k}`: no longer uses `{x}`')
         for x in sorted(p.keys()&q.keys()):
-            names=dict(t='value type',min='minimum',max='maximum',d='description',k='kind of value',allowed='allowed values',st='status',note='note',message='rule in words')
-            for f,name in names.items():
-                if p[x].get(f)!=q[x].get(f): lines.append(f'- `{k}`: `{x}`, {name} changed'+(f' from {p[x].get(f)} to {q[x].get(f)}' if f in ('t','min','max','k','st') else ''))
-        for f,name in dict(df='definition',sup='parent classes',status='status',rules='extra rules',note='note',ex='example',see='references').items():
-            if A[k].get(f)!=B[k].get(f): lines.append(f'- `{k}`: {name} changed')
-    if not lines and a!=b: lines.append('- Changes to classes without a shape, or to general property definitions')
-    return lines
+            fields(f'Shape of `{k}`, `{x}`',p[x],q[x],dict(t='value type',min='minimum',max='maximum',d='description',k='kind of value',allowed='allowed values',st='status',note='note',message='rule in words'))
+    return lines or (['- A change that this summary does not describe'] if a!=b else [])
 def main():
     old=json.loads(onto.read_text()); before=json.loads(source.read_text())
     with tempfile.TemporaryDirectory() as tmp:

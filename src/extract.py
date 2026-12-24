@@ -44,6 +44,10 @@ def option(n):
     p=s.value(n,SH.path); d=text(n)
     return f'`{q(p)}`: {d}' if isinstance(p,URIRef) and q(p) not in d else d
 RDFS_NOTE=URIRef(str(RDFS)+'scopeNote')   # TERN uses this once, on Method
+STATUS=URIRef('http://purl.org/linked-data/registry#status')
+def gone(x): return str(o.value(x,OWL.deprecated)).lower()=='true'
+def named(x):   # the classes or datatypes that a range names, also inside a union
+    return [q(x)] if isinstance(x,URIRef) else [q(y) for l in o.objects(x,OWL.unionOf) for y in Collection(o,l)]
 def rules(n):
     # A rule on the whole class: at least one of these options has to hold.
     r=[]
@@ -60,29 +64,31 @@ for c in sorted(set(o.subjects(RDF.type,OWL.Class))):
     if isinstance(c,BNode): continue
     d=lambda p:str(o.value(c,p)) if o.value(c,p) else None
     out[q(c)]=dict(label=d(SKOS.prefLabel) or d(RDFS.label),df=d(SKOS.definition) or d(RDFS.comment),note='\n'.join(str(x) for p in (SKOS.scopeNote,RDFS_NOTE) for x in sorted(o.objects(c,p))) or None,see=sorted(str(x) for x in o.objects(c,RDFS.seeAlso)),ex=sorted(str(x) for x in o.objects(c,SKOS.example)),
-      sup=sorted(q(x) for x in o.objects(c,RDFS.subClassOf) if not isinstance(x,BNode)),status=q(o.value(c,URIRef('http://purl.org/linked-data/registry#status'))),props=[],rules=[],shape=False,general=None)
+      sup=sorted(q(x) for x in o.objects(c,RDFS.subClassOf) if not isinstance(x,BNode)),status=q(o.value(c,URIRef('http://purl.org/linked-data/registry#status'))),props=[],rules=[],shape=False,shapeText='',deprecated=gone(c),editorial=str(o.value(c,SKOS.editorialNote) or ''))
 for n in sorted(s.subjects(RDF.type,SH.NodeShape)):
     for c in s.objects(n,SH.targetClass):
         e=out.setdefault(q(c),dict(label=str(s.value(n,RDFS.label)),df=str(s.value(n,SDO.description)),note=None,see=[],ex=[],sup=[],status=None,props=[],rules=[]))
         e['rules']+=rules(n); e['shape']=True
-        # The shapes win where they and tern.ttl both describe a class
+        # tern.ttl leads. The shape fills in a status that it leaves out, and its description is kept to show where it differs.
         if not str(n).startswith('urn:'):
-            t=str(s.value(n,SDO.description) or ''); st=s.value(n,URIRef('http://purl.org/linked-data/registry#status'))
-            if t: e['general']=e['df'] if e['df']!=t else None; e['df']=t
-            if st: e['status']=q(st)
+            e['shapeText']=str(s.value(n,SDO.description) or '')
+            st=s.value(n,STATUS)
+            if st and not e['status']: e['status']=q(st)
         for p in s.objects(n,SH.property):
             e['props'].append(dict(p=path(p),n=str(s.value(p,SDO.name) or s.value(p,SH.name) or ''),d=str(s.value(p,SDO.description) or s.value(p,SH.description) or ''),t=targets(p),min=s.value(p,SH.minCount) and int(s.value(p,SH.minCount)),max=s.value(p,SH.maxCount) and int(s.value(p,SH.maxCount)),k=kind(p),message=str(s.value(p,SH.message) or ''),note=str(s.value(p,SKOS.scopeNote) or ''),allowed=allowed(p),st=q(s.value(p,URIRef('http://purl.org/linked-data/registry#status')))))
         e['props'].sort(key=lambda x:x['p'])
-# Properties that tern.ttl defines and no shape uses
-used=set(s.objects(None,SH.path))
-unused=sorted({q(x) for t in (OWL.ObjectProperty,OWL.DatatypeProperty,OWL.AnnotationProperty,RDF.Property) for x in o.subjects(RDF.type,t) if x not in used})
 # What tern.ttl itself says about each property. The shapes describe the same property class by class.
 about={}
-for x in sorted(set(s.objects(None,SH.path))):
-    if isinstance(x,BNode): continue
+defined={x for t in (OWL.ObjectProperty,OWL.DatatypeProperty,OWL.AnnotationProperty,OWL.TransitiveProperty,RDF.Property) for x in o.subjects(RDF.type,t)}
+for x in sorted({y for y in s.objects(None,SH.path) if isinstance(y,URIRef)}|defined):
     say=lambda *ps:[str(v) for p in ps for v in sorted(o.objects(x,p))]
-    e=dict(definition=say(SKOS.definition),notes=say(SKOS.scopeNote,SKOS.note),example=say(SKOS.example),see=say(RDFS.seeAlso))
-    if any(e.values()): about[q(x)]=e
+    e=dict(definition=say(SKOS.definition) or say(RDFS.comment),notes=say(SKOS.scopeNote,SKOS.note),example=say(SKOS.example),see=say(RDFS.seeAlso),
+        range=[y for r in sorted(o.objects(x,RDFS.range),key=str) for y in named(r)],domain=[y for r in o.objects(x,RDFS.domain) for y in named(r)],
+        parents=sorted(q(y) for y in o.objects(x,RDFS.subPropertyOf)),inverse=sorted({q(y) for y in o.objects(x,OWL.inverseOf)}|{q(y) for y in o.subjects(OWL.inverseOf,x)}),deprecated=gone(x))
+    if x in defined or any(e.values()): about[q(x)]=e
+# Properties that tern.ttl defines and no class uses. Some have a shape, but one that isn't attached to a class.
+used={s.value(p,SH.path) for n in s.subjects(SH.targetClass,None) for p in s.objects(n,SH.property)}
+unused=sorted(q(x) for x in defined if x not in used)
 # Shapes that don't say which class they apply to
 loose=sorted(q(n).split(':')[-1].split('/')[-1] for n in s.subjects(RDF.type,SH.NodeShape) if not s.value(n,SH.targetClass) and str(n).startswith('https://w3id.org/tern/shapes/'))
 version=str(next(o.objects(None,OWL.versionInfo)))
