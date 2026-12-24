@@ -29,10 +29,9 @@ button{cursor:pointer}button.b{width:auto;font-weight:600}
 #cap .b{border-color:var(--ink);background:var(--bg);color:var(--ink)}
 .scroll{overflow-x:auto;background:var(--field)}
 #map{display:block;width:100%;min-width:820px;height:auto;font-family:inherit}
-
 #map path{fill:none;stroke:var(--line);stroke-width:.8}
 #map path.o,#map path.i,#map path.k{stroke-width:1.2}#map path.o{stroke:var(--out)}#map path.i{stroke:var(--in)}#map path.k{stroke:var(--ink)}#map path.off{opacity:.6}
-#map marker path{stroke:context-stroke;stroke-width:1.2}
+#map marker path{stroke-width:1.2;opacity:1}
 #map g.c{cursor:pointer}#map g.c rect{fill:var(--node);stroke:var(--line);stroke-width:1.4}#map g.c text{font-size:16px;font-weight:600;fill:var(--ink);text-anchor:middle}
 #map g.c:hover rect{stroke:var(--ink);stroke-width:2.4}#map g.c.nb rect{stroke:var(--ink);stroke-width:2}#map g.c.sel rect{fill:var(--sun);stroke:var(--ink);stroke-width:2.4}#map g.c.sel text{fill:var(--dark)}
 #map g.c.dim{opacity:.32}#map g.c:focus-visible{outline:none}#map g.c:focus-visible rect{stroke:var(--out);stroke-width:4}
@@ -53,7 +52,6 @@ td b{overflow-wrap:anywhere}td p{margin:2px 0 0;font-size:14px;color:var(--soft)
 code{font-family:"Overpass Mono",ui-monospace,monospace;font-size:.93em}code{overflow-wrap:anywhere}
 .or{color:var(--soft);margin-right:12px}.note a{color:inherit;overflow-wrap:anywhere}.new{font-size:13px;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 5px;white-space:nowrap}td p,td summary{overflow-wrap:anywhere}td p.own{color:var(--ink)}td p.must{color:var(--out);font-weight:600}td details,.key details{font-size:14px}summary{cursor:pointer;min-height:28px}.note p{margin:0 0 6px}.note ul,.key ul{margin:0;padding-inline-start:20px}#about{max-width:110ch}#about p{margin:0 0 4px}.key a{color:inherit}.key code{overflow-wrap:anywhere}
 .exp{display:inline-block;background:var(--sun);color:var(--dark);font-weight:600;font-size:14px;padding:3px 8px;margin:0 0 10px}
-#card .b{border-color:var(--ink);background:var(--bg);color:var(--ink)}
 footer{background:#ececec;color:#555;padding-block:14px;font-size:11px}footer p{margin:0 0 .5em}footer a{color:inherit}
 @media(min-width:1200px){#pane{font-size:max(11px,.7*var(--button,16px))}footer{font-size:max(9px,.5*var(--button,16px))}#pane :is(.lead,.note,.chip,.ext,.or,.new,.exp,table,td p,details){font-size:1em}
 #pane h2{font-size:1.7em}#pane h3{font-size:1.2em;margin:1.4em 0 .4em}#pane>div{padding:.6em .8em .6em 1em}#card{padding:1em;gap:1.6em 2.4em}#card>div>:first-child{margin-top:0}
@@ -108,8 +106,8 @@ function map(){
  const parts=[[],[]];
  for(const e of vis){const o=e.a===sel,i=e.b===sel,on=o||i;if(on){nb.add(e.a).add(e.b);if(!e.sub){const n=loc(o?e.b:e.a),m=e.ps.map(loc),t=m[0]+(m.length>1?' +'+(m.length-1):'');(lab[n]??=[]).push([o?'o':'i',(o&&i?'↻ ':o?'→ ':'← ')+t])}}
   else if(!lens&&!e.sub&&e.ps.every(p=>hub.test(p)))continue;
-  parts[on?1:0].push(`<path class="${on?(e.sub?'k':o?'o':'i'):'off'}" d="${line(e)}" marker-end="url(#arr)"/>`)}
- $('map').innerHTML=`<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9"/></marker></defs>`
+  parts[on?1:0].push(`<path class="${on?(e.sub?'k':o?'o':'i'):'off'}" d="${line(e)}" marker-end="url(#arr-${on?(e.sub?'k':o?'o':'i'):'off'})"/>`)}
+ $('map').innerHTML=`<defs>${['off','o','i','k'].map(c=>`<marker id="arr-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="${c}" d="M1 1L9 5L1 9"/></marker>`).join('')}</defs>`
  +parts[0].join('')+parts[1].join('')
  +K.map(k=>{const b=box(k),n=loc(k),dim=inL&&!inL.has(n);return`<g class="c${k===sel?' sel':nb.has(k)?' nb':''}${dim?' dim':''}" data-k="${k}" role="button" tabindex="0" aria-label="${k}" aria-pressed="${k===sel}"><rect x="${b.x-b.w/2}" y="${b.y-21}" width="${b.w}" height="42" rx="5"/><text x="${b.x}" y="${b.y+6}">${show(k)}</text></g>`}).join('')
  +Object.entries(lab).map(([n,a])=>a.map(([c,t],i)=>`<text class="lb ${c}" x="${P[n][0]}" y="${P[loc(sel)][1]>P[n][1]?P[n][1]-28-(a.length-1-i)*17:P[n][1]+37+i*17}">${t}</text>`).join('')).join('')}
