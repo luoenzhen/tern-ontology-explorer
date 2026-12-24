@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>TERN ontology explorer</title>
-<meta name="claude:search" content="Interactive map of 38 classes from the TERN ontology for ecological data. Click a class to open its links, properties and cardinalities in a side pane, narrow the map to one of the 17 source diagrams, or search classes and properties. Yellow header, class map. Also: ontology browser, class diagram, schema viewer.">
+<meta name="claude:search" content="Interactive map of <!--N--> classes from the TERN ontology for ecological data. Click a class to open its links, properties and cardinalities in a side pane, narrow the map to the diagram of one class, or search classes and properties. Yellow header, class map. Also: ontology browser, class diagram, schema viewer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap">
 <style>
@@ -35,7 +35,7 @@ button{cursor:pointer}button.b{width:auto;font-weight:600}
 #map g.c{cursor:pointer}#map g.c rect{fill:var(--node);stroke:var(--line);stroke-width:1.4}#map g.c text{font-size:var(--name,13px);font-weight:600;fill:var(--ink);text-anchor:middle}
 #map g.c:hover rect{stroke:var(--ink);stroke-width:2.4}#map g.c.nb rect{stroke:var(--ink);stroke-width:2}#map g.c.sel rect{fill:var(--sun);stroke:var(--ink);stroke-width:2.4}#map g.c.sel text{fill:var(--dark)}
 #map g.c.dim{opacity:.32}#map g.c:focus-visible{outline:none}#map g.c:focus-visible rect{stroke:var(--out);stroke-width:4}
-#map .lb{font-size:var(--label,10px);font-weight:600;text-anchor:middle;paint-order:stroke;stroke:var(--field);stroke-width:3px;pointer-events:none}#map .lb.o{fill:var(--out)}#map .lb.i{fill:var(--in)}
+#map .zt{font-size:var(--name,13px);fill:var(--soft)}#map .lb{font-size:var(--label,10px);font-weight:600;text-anchor:middle;paint-order:stroke;stroke:var(--field);stroke-width:3px;pointer-events:none}#map .lb.o{fill:var(--out)}#map .lb.i{fill:var(--in)}
 .key{font-size:14px;color:var(--soft);margin:10px 0 0}.key b.o{color:var(--out)}.key b.i{color:var(--in)}.key b.k{color:var(--ink)}
 #pane{container-type:inline-size;margin-block:14px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);overflow:hidden}
 #pane>div{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--sun);color:var(--dark);padding:10px 12px 10px 16px}#pane h2{margin:0;font-size:clamp(24px,3vw,30px)}#shut{flex:none}
@@ -44,7 +44,7 @@ button{cursor:pointer}button.b{width:auto;font-weight:600}
 #pane{display:flex;flex-direction:column;align-self:start;height:var(--map-height,70dvh)}#pane>div{flex:none}#card{flex:1;overflow-y:auto;overscroll-behavior:contain}}
 .more>h3:first-child{margin-top:0}.lead{font-size:17px}.note{white-space:pre-line;color:var(--soft);font-size:15px}
 .chip{font:inherit;font-weight:600;font-size:15px;line-height:1.2;border:0;border-bottom:2px solid var(--sun);background:none;color:inherit;padding:6px 0 3px;margin:0 12px 6px 0;min-height:30px;text-align:start;overflow-wrap:anywhere}
-button.chip:hover{background:var(--sun);color:var(--dark)}.ext{color:var(--soft);font-size:15px;margin-right:12px}
+button.chip:hover{background:var(--sun);color:var(--dark)}.ext{color:var(--soft);font-size:15px;margin-right:12px;overflow-wrap:anywhere}
 .opts{display:flex;flex-wrap:wrap;gap:4px 24px}.opts label{display:flex;gap:8px;align-items:center;min-height:44px}.opts input{width:20px;height:20px;accent-color:#b5330d}
 table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:start;border-bottom:3px solid var(--ink);padding:6px 12px 6px 0}td{vertical-align:top;border-bottom:1px solid var(--line);padding:10px 12px 10px 0}
 td:nth-child(1){width:52%}td:nth-child(2){white-space:nowrap;width:100px}tr.g td{font-weight:600;background:var(--field);padding:8px 12px}
@@ -61,40 +61,43 @@ footer{background:#ececec;color:#555;padding-block:14px;font-size:11px}footer p{
 @container(max-width:38.75em){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}#pane .stack td:nth-child(n){display:block;width:auto;border:0;padding:1px 0}#pane .stack tr.g td:nth-child(n){padding:8px}.labels tr:not(.g) td:nth-child(2)::before{content:"How many: ";font-weight:400;color:var(--soft)}.labels tr:not(.g) td:nth-child(3)::before{content:"Value: ";color:var(--soft)}}
 </style></head><body>
 <header><h1>TERN ontology explorer</h1>
-<p>How 38 classes in the TERN ontology for ecological data link together. Click a class to light up its links and open its properties.</p>
+<p>How <!--N--> classes in the TERN ontology for ecological data link together. Click a class to light up its links and open its properties.</p>
 <div class="bar"><div class="find"><input type="search" id="q" placeholder="Find a class or property" aria-label="Find a class or property" autocomplete="off"><div id="hits" hidden></div></div>
-<select id="lens" aria-label="Show the classes in one source diagram"></select></div></header>
+<select id="lens" aria-label="Show one class and its links"></select></div></header>
 <main id="main"><div><div id="cap" aria-live="polite"></div>
-<div class="scroll" id="sc"><svg id="map" viewBox="10 10 1180 760" role="group" aria-label="Map of TERN ontology classes and the links between them"></svg></div>
+<div class="scroll" id="sc"><svg id="map" viewBox="10 10 1180 800" role="group" aria-label="Map of TERN ontology classes and the links between them"></svg></div>
 </div>
 <div id="notes"><div class="key" id="about" hidden></div>
 <p class="key"><b class="o">→ red</b> links go out from the chosen class, <b class="i">← teal</b> links come in. <b class="k">Black</b> links (white in dark mode) point from a class to its parent class. Grey links don’t involve the chosen class. A loop (<b class="o">↻</b>) links one thing to another of the same class, such as one method to another. The labels are TERN’s names for the links. Where a class sits on the map has no meaning in the ontology.</p>
 </div>
 <aside id="pane" aria-labelledby="name" hidden><div><h2 id="name" aria-live="polite"></h2><button class="b" id="shut">Close</button></div><section id="card" tabindex="-1"></section></aside></main>
-<footer><p>Built from version 0.9.0 of the <a href="https://github.com/ternaustralia/ontology_tern">TERN ontology</a>, its SHACL shapes and its <a href="https://github.com/ternaustralia/ontology_tern/tree/master/docs/diagrams">17 diagrams</a>, read on 24 December 2026. Definitions are TERN Australia’s, with markup removed, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. This is an independent page, not an official TERN product.</p>
-<p>The diagrams date from April and May 2025 and the shapes are newer, so some details differ. For example, the diagrams give every Sample exactly one IGSN; the shapes make it optional, and only on MaterialSample. Properties, counts and links follow the shapes. Choosing a diagram limits the map to the classes it draws. There is one exception to the shapes: <code>hasMethod</code> and <code>rdf:value</code> on Procedure link to Method because TERN’s descriptions say so, although the shapes only ask for an IRI.</p>
-<p>The map has the 38 classes from TERN’s shapes that the diagrams draw. It leaves out <!--OTHERCOUNT--> classes that no diagram draws: <!--OTHERS-->. Classes from other ontologies, such as <code>skos:Concept</code>, are left out too.</p>
-<p>The rules come from TERN’s main shapes file, <code>tern.shapes.ttl</code>. Two separate files are left out: <code>tern.ecoplots.shapes.ttl</code>, which has its own rules for IGSN, and <code>dcat-shapes.ttl</code>, which has different rules for Method. So are <!--UNUSEDCOUNT--> properties that TERN defines but its main shapes file does not use: <!--UNUSED-->.</p></footer>
+<footer><p>Built from version 0.9.0 of the <a href="https://github.com/ternaustralia/ontology_tern">TERN ontology</a> and its SHACL shapes, read on 24 December 2026. Definitions are TERN Australia’s, with markup removed, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. This is an independent page, not an official TERN product.</p>
+<p>The map has every class that a SHACL shape in TERN’s <code>tern.shapes.ttl</code> applies to. Properties, counts and links come from those shapes, and parent classes come from <code>tern.ttl</code>. There is one exception: <code>hasMethod</code> and <code>rdf:value</code> on Procedure link to Method because TERN’s descriptions say so, although the shapes only ask for an IRI.</p>
+<p>These <!--OTHERCOUNT--> TERN classes are left out because no shape applies to them: <!--OTHERS-->. TERN has shapes named <!--LOOSE--> that don’t say which class they apply to. Classes from other ontologies, such as <code>skos:Concept</code>, are left out too.</p>
+<p>Two separate shapes files are left out: <code>tern.ecoplots.shapes.ttl</code>, which has its own rules for IGSN, and <code>dcat-shapes.ttl</code>, which has different rules for Method. So are <!--UNUSEDCOUNT--> properties that TERN defines but <code>tern.shapes.ttl</code> does not use: <!--UNUSED-->.</p></footer>
 <script>{
 const D=/*DATA*/null;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
 const loc=k=>k.split(':')[1],K=Object.keys(D),byLoc=Object.fromEntries(K.map(k=>[loc(k),k])),show=k=>k.startsWith('tern:')?loc(k):k;
-const P={Platform:[95,88],Deployment:[245,88],System:[141,169],Sampler:[73,272],Sensor:[273,285],Calibration:[74,362],Procedure:[82,478],Method:[223,448],Input:[146,565],
-Survey:[411,88],SiteVisit:[585,88],Sampling:[461,174],Observation:[469,285],ObservationCollection:[477,437,160],Intervention:[520,588],
-FeatureOfInterest:[785,88,134],Sample:[878,194],Site:[656,268],Transect:[827,401],MaterialSample:[712,517,120],IGSN:[865,614],
-Result:[1122,88],Value:[1073,211],Taxon:[1004,290,80],Float:[1126,290,80],Integer:[1004,342,80],Text:[1126,342,80],Boolean:[1004,394,80],Date:[1126,394,80],DateTime:[1004,446,80],IRI:[1126,446,80],Attribute:[1055,577],
-RDFDataset:[104,706],Association:[261,706,126],Attribution:[540,706,126],Instant:[711,662],Interval:[877,706],Duration:[1082,706,112]};
-const G=/*DIAGRAMS*/null;
+const P={Platform:[100,88],Deployment:[245,88],System:[137,172],Sampler:[74,273],Sensor:[253,276],Calibration:[72,362],Procedure:[84,475],Method:[225,451],Input:[148,562],
+Survey:[411,88],SiteVisit:[589,88],Sampling:[460,174],Observation:[473,287],ObservationCollection:[477,437,160],Intervention:[524,585],
+FeatureOfInterest:[786,88,134],Sample:[878,192],Site:[656,268],Transect:[827,401],MaterialSample:[708,520,120],IGSN:[865,614],
+Result:[1127,88],Value:[1073,211],Taxon:[1004,290,80],Float:[1126,290,80],Integer:[1004,342,80],Text:[1126,342,80],Boolean:[1004,394,80],Date:[1126,394,80],DateTime:[1004,446,80],IRI:[1126,446,80],Attribute:[1055,577],
+RDFDataset:[104,706],Association:[261,706,126],Attribution:[540,706,126],Instant:[701,655],Interval:[877,706],Duration:[1080,706,112],
+FluxTower:[276,195],DigitalCamera:[262,772,112],Dimension:[392,772],MeasurementRange:[536,772,146],ObservableProperty:[698,772,146],VerticalExtent:[852,772,116]};
 // Classes and properties in TERN's files that the page has no place for, so that search can say so
 const H=/*HIDDEN*/null;
 // TERN's general definition, notes, example and references for each property
 const A=/*ABOUT*/null;
 // edges, merged per ordered pair
 const E=[],pair={};
-for(const k of K){for(const s of D[k].s)if(D[s])E.push({a:k,b:s,sub:1});
+for(const k of K){for(const s of D[k].up)E.push({a:k,b:s,sub:1});
  for(const[p,,,t]of D[k].p)for(const x of t)if(D[x]){const id=k+'>'+x;let e=pair[id];if(!e)E.push(e=pair[id]={a:k,b:x,ps:[]});e.ps.push(p)}}
 let sel=byLoc.Observation,lens='',req=false,inh=true;
-const ups=k=>{const r=[],q=[...D[k].s];while(q.length){const s=q.shift();if(D[s]&&!r.includes(s)){r.push(s);q.push(...D[s].s)}}return r};
+const ups=k=>{const r=[],q=[...D[k].up];while(q.length){const s=q.shift();if(!r.includes(s)){r.push(s);q.push(...D[s].up)}}return r};
+// The diagram of a class: the class and every class it links to or from
+const diagram=n=>{const k=byLoc[n],r=new Set([n]);for(const e of E){if(e.a===k)r.add(loc(e.b));if(e.b===k)r.add(loc(e.a))}return r};
+const alone=K.filter(k=>diagram(loc(k)).size===1);
 const box=k=>{const[x,y,w=108]=P[loc(k)];return{x,y,w,h:32}};
 const edge=(b,dx,dy)=>{const s=Math.min(dx?(b.w/2+3)/Math.abs(dx):9e9,dy?(b.h/2+3)/Math.abs(dy):9e9);return[b.x+dx*s,b.y+dy*s]};
 // A link from a class to itself is a small loop on the right of its box.
@@ -105,19 +108,19 @@ function line(e){const id=e.a+'>'+e.b+(e.sub?'^':'');if(routed.has(id))return ro
  const A=box(e.a),B=box(e.b),dx=B.x-A.x,dy=B.y-A.y,n=Math.hypot(dx,dy),base=e.sub?0:Math.min(26,n*.08),others=K.filter(k=>k!==e.a&&k!==e.b).map(box),near=mids[[e.a,e.b].sort()]??=[];let best;
  for(const c of[base,-base,...[20,40,60,80,105,130,160,195,235,280].flatMap(v=>[v,-v])]){
   const mx=(A.x+B.x)/2-dy/n*c,my=(A.y+B.y)/2+dx/n*c,s=edge(A,mx-A.x,my-A.y),f=edge(B,mx-B.x,my-B.y);let cost=Math.abs(c)*.12+(c<0?.5:0);
-  for(let i=1;i<60;i++){const u=i/60,x=(1-u)**2*s[0]+2*u*(1-u)*mx+u*u*f[0],y=(1-u)**2*s[1]+2*u*(1-u)*my+u*u*f[1];if(x<14||x>1186||y<14||y>766||others.some(b=>Math.abs(x-b.x)<b.w/2+4&&Math.abs(y-b.y)<b.h/2+4))cost+=16}
+  for(let i=1;i<60;i++){const u=i/60,x=(1-u)**2*s[0]+2*u*(1-u)*mx+u*u*f[0],y=(1-u)**2*s[1]+2*u*(1-u)*my+u*u*f[1];if(x<14||x>1186||y<14||y>806||others.some(b=>Math.abs(x-b.x)<b.w/2+4&&Math.abs(y-b.y)<b.h/2+4))cost+=16}
   const m=[(s[0]+2*mx+f[0])/4,(s[1]+2*my+f[1])/4];if(near.some(q=>Math.hypot(q[0]-m[0],q[1]-m[1])<9))cost+=12;
   if(!best||cost<best.cost)best={cost,m,d:`M${s.map(Math.round)}Q${Math.round(mx)},${Math.round(my)} ${f.map(Math.round)}`}}
  near.push(best.m);d=best.d}
  routed.set(id,d);return d}
 function map(){
- const inL=lens?new Set(G[lens].classes):null,nb=new Set,lab={};
+ const inL=lens?diagram(lens):null,nb=new Set,lab={};
  const vis=lens?E.filter(e=>inL.has(loc(e.a))&&inL.has(loc(e.b))):E;
  const parts=[[],[]];
  for(const e of vis){const o=e.a===sel,i=e.b===sel,on=o||i;if(on){nb.add(e.a).add(e.b);if(!e.sub){const n=loc(o?e.b:e.a);for(const p of e.ps)(lab[n]??=[]).push([o?'o':'i',(o&&i?'↻ ':o?'→ ':'← ')+loc(p)])}}
   parts[on?1:0].push(`<path class="${on?(e.sub?'k':o?'o':'i'):'off'}" d="${line(e)}" marker-end="url(#arr-${on?(e.sub?'k':o?'o':'i'):'off'})"/>`)}
  $('map').innerHTML=`<defs>${['off','o','i','k'].map(c=>`<marker id="arr-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="${c}" d="M1 1L9 5L1 9"/></marker>`).join('')}</defs>`
- +parts[0].join('')+parts[1].join('')
+ +(lens?'':`<text class="zt" x="24" y="${P[loc(alone[0])][1]}" dy=".35em">Not linked to other classes</text>`)+parts[0].join('')+parts[1].join('')
  +K.map(k=>{const b=box(k),n=loc(k),dim=inL&&!inL.has(n);return`<g class="c${k===sel?' sel':nb.has(k)?' nb':''}${dim?' dim':''}" data-k="${k}" role="button" tabindex="0" aria-label="${k}" aria-pressed="${k===sel}"><rect x="${b.x-b.w/2}" y="${b.y-b.h/2}" width="${b.w}" height="${b.h}" rx="4"/><text x="${b.x}" y="${b.y}" dy=".35em">${show(k)}</text></g>`}).join('')
  +Object.entries(lab).map(([n,a])=>a.map(([c,t],i)=>`<text class="lb ${c}" x="${P[n][0]}" y="${P[loc(sel)][1]>P[n][1]?P[n][1]-21:P[n][1]+18}" dy="${P[loc(sel)][1]>P[n][1]?-(a.length-1-i)*1.25:.95+i*1.25}em">${t}</text>`).join('')).join('')
  // keep long labels inside the map
@@ -138,19 +141,17 @@ function groups(k){const cs=chain(k),seen={},g=cs.map(c=>[c,[]]),any=cs.flatMap(
   if(p[1]>s.a||p[2]&&(!s.b||p[2]<s.b)){s.a=Math.max(s.a,p[1]);s.b=s.b&&p[2]?Math.min(s.b,p[2]):s.b||p[2];s.notes.push(`${show(s.c)} alone says ${plain(s.p[1],s.p[2])}. ${show(c)} says ${plain(p[1],p[2])}, and both apply.`)}
   const t=p[3].join(' or ');if(!p[3].every(x=>vague.includes(x))&&!s.p[3].every(x=>p[3].includes(x))&&s.also!==t){s.also=t;s.notes.push(`${show(c)} also asks for ${t}.`)}}});
  return g.map(([c,r])=>[c,r.filter(s=>!req||s.a||s.any)])}
-function card(){const c=D[sel],kids=K.filter(k=>D[k].s.includes(sel)),refs=E.filter(e=>e.b===sel&&!e.sub),dg=Object.keys(G).filter(l=>G[l].classes.includes(loc(sel))),rules=chain(sel).flatMap(k=>D[k].r.map(r=>[k,...r])),g=groups(sel),n=g.reduce((s,x)=>s+x[1].length,0);
+function card(){const c=D[sel],kids=K.filter(k=>D[k].s.includes(sel)),refs=E.filter(e=>e.b===sel&&!e.sub),rules=chain(sel).flatMap(k=>D[k].r.map(r=>[k,...r])),g=groups(sel),n=g.reduce((s,x)=>s+x[1].length,0);
  $('name').textContent=show(sel);$('card').innerHTML=`<div>${c.x?'<span class="exp">Marked experimental by TERN</span>':''}<p class="lead" style="margin-top:0">${md(c.d)}</p>${c.n?`<p class="note">${md(c.n)}</p>`:''}${rules.length?`<h3>Extra rule${rules.length>1?'s':''}</h3>${rules.map(([k,d,,o])=>`<div class="note"><p>${k!==sel?`From ${show(k)}: `:''}${md(d)}</p>${o.length?`<p>Any one of these is enough:</p><ul>${o.map(x=>`<li>${md(x)}</li>`).join('')}</ul>`:''}</div>`).join('')}`:''}
- ${c.s.length?`<h3>Is a kind of</h3>${c.s.map(kchip).join('')}`:''}${kids.length+c.kids.length?`<h3>Kinds of ${show(sel)}</h3>${kids.concat(c.kids).map(kchip).join('')}${c.kids.length?`<p class="note">${list(c.kids.map(x=>`<code>${x}</code>`))} ${c.kids.length>1?'are':'is'} not on this map.</p>`:''}`:''}</div>
+ ${c.s.length?`<h3>Is a kind of</h3>${c.s.map(kchip).join('')}${c.via.map(([s,u])=>`<p class="note"><code>${s}</code> has no SHACL shape, so it is not on this map.${u.length?` It is a kind of ${list(u.map(x=>`<code>${x}</code>`))}.`:''}</p>`).join('')}`:''}${kids.length+c.kids.length?`<h3>Kinds of ${show(sel)}</h3>${kids.concat(c.kids.map(x=>x[0])).map(kchip).join('')}${c.kids.length?`<p class="note">${list(c.kids.map(x=>`<code>${x[0]}</code>`))} ${c.kids.length>1?'have':'has'} no SHACL shape, so ${c.kids.length>1?'they are':'it is'} not on this map.${c.kids.filter(x=>x[1].length).map(([a,b])=>` ${list(b.map(x=>`<code>${x}</code>`))} ${b.length>1?'are kinds':'is a kind'} of <code>${a}</code>.`).join('')}</p>`:''}`:''}</div>
  <div class="props"><h3 style="margin-top:0">Properties</h3><div class="opts"><label><input type="checkbox" id="req"${req?' checked':''}>Required only</label><label><input type="checkbox" id="inh"${inh?' checked':''}>Include inherited</label></div>${g.some(x=>x[1].some(r=>r.p[5]))?'<p class="note">Experimental is TERN’s own status for a rule that “might be subject to change in the future”.</p>':''}
  ${n?`<table class="stack labels"><thead><tr><th>Property</th><th>How many</th><th>Value</th></tr></thead><tbody>${g.filter(x=>x[1].length).map(([k,r],i)=>(k!==sel?`<tr class="g"><td colspan="3">Inherited from ${k}</td></tr>`:'')+r.map(row).join('')).join('')}</tbody></table>`:'<p>No properties match these settings.</p>'}
- ${refs.length+c.refs.length?`<h3>Pointed to by</h3><table class="stack"><thead><tr><th>Class</th><th></th><th>Through</th></tr></thead><tbody>${refs.map(e=>`<tr><td>${kchip(e.a)}${e.a===sel?'itself':''}</td><td></td><td>${e.ps.join(', ')}</td></tr>`).join('')}${c.refs.map(([k,ps])=>`<tr><td>${kchip(k)}<p>not on this map</p></td><td></td><td>${ps.join(', ')}</td></tr>`).join('')}</tbody></table>`:''}</div>
- <div class="more">${c.e?`<h3>Example</h3><p class="note">${md(c.e)}</p>`:''}<h3>Appears in the diagrams</h3>${dg.map(l=>`<button class="chip" data-l="${l}">${l}</button>`).join('')}${c.see.length?`<h3>See also</h3>${c.see.map(u=>`<p class="note"><a href="${esc(u)}">${esc(u)}</a></p>`).join('')}`:''}</div>`}
+ ${refs.length?`<h3>Pointed to by</h3><table class="stack"><thead><tr><th>Class</th><th></th><th>Through</th></tr></thead><tbody>${refs.map(e=>`<tr><td>${kchip(e.a)}${e.a===sel?'itself':''}</td><td></td><td>${e.ps.join(', ')}</td></tr>`).join('')}</tbody></table>`:''}</div>
+ <div class="more">${c.e.length?`<h3>Example${c.e.length>1?'s':''}</h3>${c.e.map(x=>`<p class="note">${/^https?:\S+$/.test(x)?`<a href="${esc(x)}">${esc(x)}</a>`:md(x)}</p>`).join('')}`:''}<h3>Class diagram</h3>${lens===loc(sel)?`<button class="chip" data-l="">Show all ${K.length} classes</button>`:`<button class="chip" data-l="${loc(sel)}">Show only ${show(sel)} and its links</button>`}${c.see.length?`<h3>See also</h3>${c.see.map(u=>`<p class="note"><a href="${esc(u)}">${esc(u)}</a></p>`).join('')}`:''}</div>`}
 function cap(){$('cap').innerHTML=`<div><p><strong>${show(sel)}.</strong> ${md(D[sel].d)}</p></div><nav><button class="b" id="more">See its properties</button></nav>`}
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-function about(){const g=G[lens],h=$('about');h.hidden=!g;if(!g)return;const has=(a,b,p)=>E.some(e=>loc(e.a)===a&&loc(e.b)===b&&(p==='parent'?e.sub:e.ps?.some(x=>loc(x)===p))),gone=[],extra=[];
- for(const a in g.links)for(const b in g.links[a])for(const p of g.links[a][b])if(!has(a,b,p))gone.push(`${a} to ${b} through <code>${p}</code>`);
- for(const e of E)if(g.classes.includes(loc(e.a))&&g.classes.includes(loc(e.b))){const n=g.links[loc(e.a)]?.[loc(e.b)]||[],ps=(e.sub?['parent']:e.ps).filter(p=>!n.includes(e.sub?p:loc(p)));if(ps.length)extra.push(`${show(e.a)} to ${show(e.b)} (${ps.join(', ')})`)}
- h.innerHTML=`<p>The map now shows the classes in TERN’s <a href="https://github.com/ternaustralia/ontology_tern/blob/master/docs/diagrams/${g.file}">${g.file}</a>, from ${g.date}. The links between them come from TERN’s current rules, which are newer than the diagram.${gone.length?` The diagram also links ${list(gone)}, which the rules no longer have.`:''}${g.outside.length?` ${gone.length?'It':'The diagram'} also draws ${list(g.outside.map(x=>`<code>${x}</code>`))}, which ${g.outside.length>1?'are':'is'} not on this map.`:''}</p>${extra.length?`<details><summary>${extra.length} of these links ${extra.length>1?'are':'is'} in the rules but not in the diagram</summary><ul>${extra.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}`}
+function about(){const h=$('about');h.hidden=!lens;if(!lens)return;const n=diagram(lens).size-1,k=show(byLoc[lens]);
+ h.innerHTML=`<p>This is the class diagram of <b class="k">${k}</b>, drawn from TERN’s SHACL shapes. ${n?`It shows ${k}, the ${n===1?'one class':n+' classes'} linked to it, and the links between them all.`:`${k} has no links to other classes.`} <button class="chip" data-l="">Show all ${K.length} classes</button></p>`}
 function draw(){map();cap();card();about()}
 // The map is redrawn on every pick, so focus goes back to the chosen class by name.
 const onMap=()=>document.querySelector(`#map [data-k="${sel}"]`).focus({preventScroll:true});
@@ -161,10 +162,10 @@ function reveal(from){pane(true);$('card').scrollTop=0;if(wide.matches&&from==='
 function shut(){pane(false);if(!wide.matches)$('sc').scrollIntoView({block:'nearest'});onMap()}
 function center(){const s=$('sc'),z=$('map').getBoundingClientRect().width/1180;s.scrollLeft=(P[loc(sel)][0]-10)*z-s.clientWidth/2}
 // Picking a class outside the chosen diagram goes back to the full map.
-const fit=()=>{if(lens&&!G[lens].classes.includes(loc(sel)))$('lens').value=lens=''};
+const fit=()=>{if(lens&&!diagram(lens).has(loc(sel)))$('lens').value=lens=''};
 function pick(k){sel=k;fit();draw();center();if(location.hash.slice(1)!==loc(k))location.hash=loc(k)}
-$('lens').innerHTML='<option value="">All 38 classes</option>'+Object.keys(G).map(l=>`<option value="${l}">Diagram: ${l}</option>`).join('');
-function setLens(l,move){lens=l;$('lens').value=l;if(l&&move)pick(byLoc[G[l].start]);else draw()}
+$('lens').innerHTML=`<option value="">All ${K.length} classes</option>`+K.map(k=>`<option value="${loc(k)}">Diagram: ${show(k)}</option>`).join('');
+function setLens(l,move){lens=l;$('lens').value=l;if(l&&move)pick(byLoc[l]);else draw()}
 $('lens').onchange=e=>setLens(e.target.value,1);
 const hits=()=>{const q=$('q').value.trim().toLowerCase(),h=$('hits');h.hidden=!q;if(!q)return;const r=[];
  for(const k of K)if(k.toLowerCase().includes(q))r.push([k,'']);
@@ -180,7 +181,7 @@ document.querySelector('.find').addEventListener('keydown',e=>{const all=[$('q')
 document.addEventListener('click',e=>{const t=e.target,k=t.closest('[data-k]'),l=t.closest('[data-l]');
  if(!t.closest('.find')||k)$('hits').hidden=true;
  if(k){if(k.closest('#hits'))$('q').value='';const from=k.closest('#map')?'map':'';pick(k.dataset.k);reveal(from)}
- else if(l){const n=l.dataset.l;setLens(n);$('sc').scrollIntoView({block:'nearest'});wide.matches?document.querySelector(`#card [data-l="${n}"]`).focus({preventScroll:true}):onMap()}
+ else if(l){const n=l.dataset.l;setLens(n);$('sc').scrollIntoView({block:'nearest'});wide.matches?document.querySelector('#card [data-l]').focus({preventScroll:true}):onMap()}
  else if(t.id==='shut')shut();
  else if(t.id==='more')reveal()});
 $('pane').addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
@@ -192,6 +193,6 @@ addEventListener('hashchange',()=>{const k=linked();if(k&&k!==sel){pick(k);$('ca
 // --button is 16 map units. The pane text is 0.7 of it and the footer 0.5 (see the CSS). The pane is as tall as the map.
 new ResizeObserver(()=>{const m=$('map').getScreenCTM(),set=(e,n,v)=>e.style.setProperty(n,v.toFixed(2)+'px');if(!m)return;
  set($('map'),'--name',Math.max(13,9.5/m.a));set($('map'),'--label',Math.max(10,9/m.a));set(document.documentElement,'--button',16*m.a);set(document.documentElement,'--map-height',$('sc').offsetHeight)}).observe($('map'));
-const start=s=>{if(G[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=linked()||sel;fit();draw();pane(s.open??wide.matches)};
+const start=s=>{if(byLoc[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=linked()||sel;fit();draw();pane(s.open??wide.matches)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({lens,req,inh,open:!$('pane').hidden}));hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
 }</script></body></html>

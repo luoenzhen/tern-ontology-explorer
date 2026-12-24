@@ -56,12 +56,12 @@ out={}
 for c in sorted(set(o.subjects(RDF.type,OWL.Class))):
     if isinstance(c,BNode): continue
     d=lambda p:str(o.value(c,p)) if o.value(c,p) else None
-    out[q(c)]=dict(label=d(SKOS.prefLabel) or d(RDFS.label),df=d(SKOS.definition) or d(RDFS.comment),note='\n'.join(str(x) for p in (SKOS.scopeNote,RDFS_NOTE) for x in sorted(o.objects(c,p))) or None,see=sorted(str(x) for x in o.objects(c,RDFS.seeAlso)),ex=d(SKOS.example),
-      sup=sorted(q(x) for x in o.objects(c,RDFS.subClassOf) if not isinstance(x,BNode)),status=q(o.value(c,URIRef('http://purl.org/linked-data/registry#status'))),props=[],rules=[])
+    out[q(c)]=dict(label=d(SKOS.prefLabel) or d(RDFS.label),df=d(SKOS.definition) or d(RDFS.comment),note='\n'.join(str(x) for p in (SKOS.scopeNote,RDFS_NOTE) for x in sorted(o.objects(c,p))) or None,see=sorted(str(x) for x in o.objects(c,RDFS.seeAlso)),ex=sorted(str(x) for x in o.objects(c,SKOS.example)),
+      sup=sorted(q(x) for x in o.objects(c,RDFS.subClassOf) if not isinstance(x,BNode)),status=q(o.value(c,URIRef('http://purl.org/linked-data/registry#status'))),props=[],rules=[],shape=False)
 for n in sorted(s.subjects(RDF.type,SH.NodeShape)):
     for c in s.objects(n,SH.targetClass):
-        e=out.setdefault(q(c),dict(label=str(s.value(n,RDFS.label)),df=str(s.value(n,SDO.description)),note=None,see=[],ex=None,sup=[],status=None,props=[],rules=[]))
-        e['rules']+=rules(n)
+        e=out.setdefault(q(c),dict(label=str(s.value(n,RDFS.label)),df=str(s.value(n,SDO.description)),note=None,see=[],ex=[],sup=[],status=None,props=[],rules=[]))
+        e['rules']+=rules(n); e['shape']=True
         for p in s.objects(n,SH.property):
             e['props'].append(dict(p=path(p),n=str(s.value(p,SDO.name) or s.value(p,SH.name) or ''),d=str(s.value(p,SDO.description) or s.value(p,SH.description) or ''),t=targets(p),min=s.value(p,SH.minCount) and int(s.value(p,SH.minCount)),max=s.value(p,SH.maxCount) and int(s.value(p,SH.maxCount)),k=kind(p),note=str(s.value(p,SKOS.scopeNote) or ''),allowed=allowed(p),st=q(s.value(p,URIRef('http://purl.org/linked-data/registry#status')))))
         e['props'].sort(key=lambda x:x['p'])
@@ -75,7 +75,9 @@ for x in sorted(set(s.objects(None,SH.path))):
     say=lambda *ps:[str(v) for p in ps for v in sorted(o.objects(x,p))]
     e=dict(definition=say(SKOS.definition),notes=say(SKOS.scopeNote,SKOS.note),example=say(SKOS.example),see=say(RDFS.seeAlso))
     if any(e.values()): about[q(x)]=e
-json.dump(dict(classes=out,properties=about,unusedProperties=unused),open(Path(__file__).with_name('onto.json'),'w'),indent=1)
+# Shapes that don't say which class they apply to
+loose=sorted(q(n).split(':')[-1].split('/')[-1] for n in s.subjects(RDF.type,SH.NodeShape) if not s.value(n,SH.targetClass) and str(n).startswith('https://w3id.org/tern/shapes/'))
+json.dump(dict(classes=out,looseShapes=loose,properties=about,unusedProperties=unused),open(Path(__file__).with_name('onto.json'),'w'),indent=1)
 for k in sorted(out):
     e=out[k]; print('##',k,'<',e['sup'],e['status'],'|',(e['df'] or '')[:110])
     for p in e['props']: print('  ',p['p'],p['min'],p['max'],p['t'],p['k'] if not p['t'] else '')
