@@ -5,7 +5,7 @@ An interactive map of 38 classes from the [TERN ontology](https://github.com/ter
 Open `index.html` in a browser. There is nothing to install.
 
 - Click any of the 38 classes to open its links, properties and cardinalities in a pane beside the map, or below it on small screens.
-- Choose one of TERN's 17 source diagrams to show only the links it draws and fade the classes it leaves out.
+- Choose one of TERN's 17 source diagrams to fade the classes it leaves out. The links still come from TERN's current rules.
 - Search by class or property name.
 - A link from a class to itself shows as a small loop.
 
@@ -31,7 +31,7 @@ If TERN has released a new version, also change the version and date in the foot
 
 Class and property definitions come from version 0.9.0 of the TERN ontology by TERN Australia, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Markup was removed from the text. This is an independent page, not an official TERN product.
 
-Properties, counts, rules and the full map follow the SHACL shapes. Choosing a diagram limits the map to the links that diagram draws, and a note lists where it differs from the shapes. There is one exception to the shapes: `hasMethod` and `rdf:value` on `Procedure` link to `Method` because TERN's descriptions say so, although the shapes only ask for an IRI.
+Properties, counts, rules and links follow the SHACL shapes. Choosing a diagram limits the map to the classes it draws, and a note lists where its links differ from the shapes. There is one exception to the shapes: `hasMethod` and `rdf:value` on `Procedure` link to `Method` because TERN's descriptions say so, although the shapes only ask for an IRI.
 
 A class also has to meet its parents' rules, so with "Include inherited" on, each count is the strictest one that applies.
 

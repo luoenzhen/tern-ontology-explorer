@@ -72,7 +72,7 @@ footer{background:#ececec;color:#555;padding-block:14px;font-size:11px}footer p{
 </div>
 <aside id="pane" aria-labelledby="name" hidden><div><h2 id="name" aria-live="polite"></h2><button class="b" id="shut">Close</button></div><section id="card" tabindex="-1"></section></aside></main>
 <footer><p>Built from version 0.9.0 of the <a href="https://github.com/ternaustralia/ontology_tern">TERN ontology</a>, its SHACL shapes and its <a href="https://github.com/ternaustralia/ontology_tern/tree/master/docs/diagrams">17 diagrams</a>, read on 24 December 2026. Definitions are TERN Australia’s, with markup removed, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. This is an independent page, not an official TERN product.</p>
-<p>The diagrams date from April and May 2025 and the shapes are newer, so some details differ. For example, the diagrams give every Sample exactly one IGSN; the shapes make it optional, and only on MaterialSample. Properties, counts and the full map follow the shapes. Choosing a diagram limits the map to the links it draws. There is one exception to the shapes: <code>hasMethod</code> and <code>rdf:value</code> on Procedure link to Method because TERN’s descriptions say so, although the shapes only ask for an IRI.</p>
+<p>The diagrams date from April and May 2025 and the shapes are newer, so some details differ. For example, the diagrams give every Sample exactly one IGSN; the shapes make it optional, and only on MaterialSample. Properties, counts and links follow the shapes. Choosing a diagram limits the map to the classes it draws. There is one exception to the shapes: <code>hasMethod</code> and <code>rdf:value</code> on Procedure link to Method because TERN’s descriptions say so, although the shapes only ask for an IRI.</p>
 <p>The map has the 38 classes from TERN’s shapes that the diagrams draw. It leaves out <!--OTHERCOUNT--> classes that no diagram draws: <!--OTHERS-->. Classes from other ontologies, such as <code>skos:Concept</code>, are left out too.</p>
 <p>The rules come from TERN’s main shapes file, <code>tern.shapes.ttl</code>. Two separate files are left out: <code>tern.ecoplots.shapes.ttl</code>, which has its own rules for IGSN, and <code>dcat-shapes.ttl</code>, which has different rules for Method. So are <!--UNUSEDCOUNT--> properties that TERN defines but its main shapes file does not use: <!--UNUSED-->.</p></footer>
 <script>{
@@ -93,8 +93,6 @@ const A=/*ABOUT*/null;
 const E=[],pair={};
 for(const k of K){for(const s of D[k].s)if(D[s])E.push({a:k,b:s,sub:1});
  for(const[p,,,t]of D[k].p)for(const x of t)if(D[x]){const id=k+'>'+x;let e=pair[id];if(!e)E.push(e=pair[id]={a:k,b:x,ps:[]});e.ps.push(p)}}
-// the part of a link that the chosen diagram draws
-const drawn=e=>{const n=G[lens].links[loc(e.a)]?.[loc(e.b)]||[];if(e.sub)return n.includes('parent')?e:null;const ps=e.ps.filter(p=>n.includes(loc(p)));return ps.length?{...e,ps}:null};
 let sel=byLoc.Observation,lens='',req=false,inh=true;
 const ups=k=>{const r=[],q=[...D[k].s];while(q.length){const s=q.shift();if(D[s]&&!r.includes(s)){r.push(s);q.push(...D[s].s)}}return r};
 const box=k=>{const[x,y,w=108]=P[loc(k)];return{x,y,w,h:32}};
@@ -114,7 +112,7 @@ function line(e){const id=e.a+'>'+e.b+(e.sub?'^':'');if(routed.has(id))return ro
  routed.set(id,d);return d}
 function map(){
  const inL=lens?new Set(G[lens].classes):null,nb=new Set,lab={};
- const vis=lens?E.map(e=>drawn(e)).filter(Boolean):E;
+ const vis=lens?E.filter(e=>inL.has(loc(e.a))&&inL.has(loc(e.b))):E;
  const parts=[[],[]];
  for(const e of vis){const o=e.a===sel,i=e.b===sel,on=o||i;if(on){nb.add(e.a).add(e.b);if(!e.sub){const n=loc(o?e.b:e.a);for(const p of e.ps)(lab[n]??=[]).push([o?'o':'i',(o&&i?'↻ ':o?'→ ':'← ')+loc(p)])}}
   parts[on?1:0].push(`<path class="${on?(e.sub?'k':o?'o':'i'):'off'}" d="${line(e)}" marker-end="url(#arr-${on?(e.sub?'k':o?'o':'i'):'off'})"/>`)}
@@ -152,7 +150,7 @@ const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-
 function about(){const g=G[lens],h=$('about');h.hidden=!g;if(!g)return;const has=(a,b,p)=>E.some(e=>loc(e.a)===a&&loc(e.b)===b&&(p==='parent'?e.sub:e.ps?.some(x=>loc(x)===p))),gone=[],extra=[];
  for(const a in g.links)for(const b in g.links[a])for(const p of g.links[a][b])if(!has(a,b,p))gone.push(`${a} to ${b} through <code>${p}</code>`);
  for(const e of E)if(g.classes.includes(loc(e.a))&&g.classes.includes(loc(e.b))){const n=g.links[loc(e.a)]?.[loc(e.b)]||[],ps=(e.sub?['parent']:e.ps).filter(p=>!n.includes(e.sub?p:loc(p)));if(ps.length)extra.push(`${show(e.a)} to ${show(e.b)} (${ps.join(', ')})`)}
- h.innerHTML=`<p>The map now shows only the links drawn in TERN’s <a href="https://github.com/ternaustralia/ontology_tern/blob/master/docs/diagrams/${g.file}">${g.file}</a>, from ${g.date}.${g.outside.length?` The diagram also draws ${list(g.outside.map(x=>`<code>${x}</code>`))}, which ${g.outside.length>1?'are':'is'} not on this map.`:''}${gone.length?` It links ${list(gone)}, which TERN’s current rules no longer have, so that link is left out.`:''} The property lists always come from the current rules.</p>${extra.length?`<details><summary>${extra.length} ${extra.length>1?'links':'link'} in the current rules that this diagram doesn’t draw</summary><ul>${extra.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}`}
+ h.innerHTML=`<p>The map now shows the classes in TERN’s <a href="https://github.com/ternaustralia/ontology_tern/blob/master/docs/diagrams/${g.file}">${g.file}</a>, from ${g.date}. The links between them come from TERN’s current rules, which are newer than the diagram.${gone.length?` The diagram also links ${list(gone)}, which the rules no longer have.`:''}${g.outside.length?` ${gone.length?'It':'The diagram'} also draws ${list(g.outside.map(x=>`<code>${x}</code>`))}, which ${g.outside.length>1?'are':'is'} not on this map.`:''}</p>${extra.length?`<details><summary>${extra.length} of these links ${extra.length>1?'are':'is'} in the rules but not in the diagram</summary><ul>${extra.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}`}
 function draw(){map();cap();card();about()}
 // The map is redrawn on every pick, so focus goes back to the chosen class by name.
 const onMap=()=>document.querySelector(`#map [data-k="${sel}"]`).focus({preventScroll:true});
