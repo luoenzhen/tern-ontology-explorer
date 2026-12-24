@@ -9,7 +9,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Trebuchet MS",sans-serif;overflow-x:clip;overflow-anchor:none}
-header,main,footer{padding-inline:max(16px,calc((100vw - 1720px)/2))}
+header,main,footer{padding-inline:clamp(16px,1.5vw,32px)}
 header{background:var(--sun);color:var(--dark);padding-block:22px 18px}
 h1{font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:800;margin:0 0 6px}
 h2{font-size:clamp(30px,4vw,42px);line-height:1.05;font-weight:800;margin:0 0 10px;overflow-wrap:anywhere}
@@ -27,9 +27,9 @@ button{cursor:pointer}button.b{width:auto;font-weight:600}
 #cap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding-block:14px;min-height:92px}
 #cap div{flex:1 1 380px}#cap p{margin:0;max-width:90ch}#cap nav{display:flex;gap:8px;align-items:center}
 #cap .b{border-color:var(--ink);background:var(--bg);color:var(--ink)}
-.scroll{overflow-x:auto}
-#map{display:block;width:100%;min-width:820px;max-width:1300px;margin-inline:auto;height:auto;font-family:inherit}
-#map .z{fill:var(--field)}
+.scroll{overflow-x:auto;background:var(--field)}
+#map{display:block;width:100%;min-width:820px;height:auto;font-family:inherit}
+
 #map path{fill:none;stroke:var(--line);stroke-width:.8}
 #map path.o,#map path.i,#map path.k{stroke-width:1.2}#map path.o{stroke:var(--out)}#map path.i{stroke:var(--in)}#map path.k{stroke:var(--ink)}#map path.off{opacity:.6}
 #map marker path{stroke:context-stroke;stroke-width:1.2}
@@ -41,7 +41,7 @@ button{cursor:pointer}button.b{width:auto;font-weight:600}
 #pane{container-type:inline-size;margin-block:14px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);overflow:hidden}
 #pane>div{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--sun);color:var(--dark);padding:10px 12px 10px 16px}#pane h2{margin:0;font-size:clamp(24px,3vw,30px)}#shut{flex:none}
 #card{display:grid;gap:28px 40px;align-content:start;padding:16px}
-@media(min-width:1200px){main.open{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,30vw,520px);gap:20px}main.open #cap{display:none}main.open #sc{margin-top:14px}
+@media(min-width:1200px){main.open{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:20px}#map{min-width:0;max-height:calc(100dvh - 24px)}main.open #cap{display:none}main.open #sc{margin-top:14px}
 #pane{display:flex;flex-direction:column;position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 24px)}#card{overflow-y:auto;overscroll-behavior:contain}}
 .more>h3:first-child{margin-top:0}.lead{font-size:17px}.note{white-space:pre-line;color:var(--soft);font-size:15px}
 .chip{font:inherit;font-weight:600;font-size:15px;line-height:1.2;border:0;border-bottom:2px solid var(--sun);background:none;color:inherit;padding:6px 0 3px;margin:0 12px 6px 0;min-height:30px;text-align:start;overflow-wrap:anywhere}
@@ -101,7 +101,7 @@ function map(){
   else if(!lens&&!e.sub&&e.ps.every(p=>hub.test(p)))continue;
   parts[on?1:0].push(`<path class="${on?(e.sub?'k':o?'o':'i'):'off'}" d="${line(e)}" marker-end="url(#arr)"/>`)}
  $('map').innerHTML=`<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9"/></marker></defs>`
- +'<rect class="z" x="10" y="10" width="1180" height="760"/>'+parts[0].join('')+parts[1].join('')
+ +parts[0].join('')+parts[1].join('')
  +K.map(k=>{const b=box(k),n=loc(k),dim=inL&&!inL.has(n);return`<g class="c${k===sel?' sel':nb.has(k)?' nb':''}${dim?' dim':''}" data-k="${k}" role="button" tabindex="0" aria-label="${k}" aria-pressed="${k===sel}"><rect x="${b.x-b.w/2}" y="${b.y-21}" width="${b.w}" height="42" rx="5"/><text x="${b.x}" y="${b.y+6}">${show(k)}</text></g>`}).join('')
  +Object.entries(lab).map(([n,a])=>a.map(([c,t],i)=>`<text class="lb ${c}" x="${P[n][0]}" y="${P[loc(sel)][1]>P[n][1]?P[n][1]-28-(a.length-1-i)*15:P[n][1]+37+i*15}">${t}</text>`).join('')).join('')}
 const kchip=k=>D[k]?`<button class="chip" data-k="${k}">${k}</button>`:`<span class="ext">${esc(k)}</span>`;
