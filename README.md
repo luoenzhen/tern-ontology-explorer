@@ -4,7 +4,7 @@ An interactive map of 38 classes from the [TERN ontology](https://github.com/ter
 
 Open `index.html` in a browser. There is nothing to install.
 
-- Click any of the 38 classes to open a pop-up with its links, properties and cardinalities.
+- Click any of the 38 classes to open its links, properties and cardinalities in a pane beside the map, or below it on small screens.
 - Choose one of TERN's 17 source diagrams to see only the classes and links it draws.
 - Search by class or property name.
 

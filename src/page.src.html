@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>TERN ontology explorer</title>
-<meta name="claude:search" content="Interactive map of 38 classes from the TERN ontology for ecological data. Click a class to open a pop-up with its links, properties and cardinalities, narrow the map to one of the 17 source diagrams, or search classes and properties. Yellow header, class map. Also: ontology browser, class diagram, schema viewer.">
+<meta name="claude:search" content="Interactive map of 38 classes from the TERN ontology for ecological data. Click a class to open its links, properties and cardinalities in a side pane, narrow the map to one of the 17 source diagrams, or search classes and properties. Yellow header, class map. Also: ontology browser, class diagram, schema viewer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121916);--ink:light-dark(#1b231f,#eef2ea);--soft:light-dark(#526059,#aab8b0);--field:light-dark(#e9eee3,#1b2622);--node:light-dark(#fff,#2a3832);--line:light-dark(#a9b7ab,#4d6057);--out:light-dark(#b5330d,#ff9169);--in:light-dark(#0b6470,#6bcbd8);--sun:#ffc629;--dark:#1b231f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Trebuchet MS",sans-serif;overflow-x:clip}
-header,main,footer{padding-inline:max(16px,calc((100vw - 1240px)/2))}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Trebuchet MS",sans-serif;overflow-x:clip;overflow-anchor:none}
+header,main,footer{padding-inline:max(16px,calc((100vw - 1720px)/2))}
 header{background:var(--sun);color:var(--dark);padding-block:22px 18px}
 h1{font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:800;margin:0 0 6px}
 h2{font-size:clamp(30px,4vw,42px);line-height:1.05;font-weight:800;margin:0 0 10px;overflow-wrap:anywhere}
@@ -28,21 +28,22 @@ button{cursor:pointer}button.b{width:auto;font-weight:600}
 #cap div{flex:1 1 380px}#cap p{margin:0;max-width:90ch}#cap nav{display:flex;gap:8px;align-items:center}
 #cap .b{border-color:var(--ink);background:var(--bg);color:var(--ink)}
 .scroll{overflow-x:auto}
-#map{display:block;width:100%;min-width:1000px;height:auto;font-family:inherit}
+#map{display:block;width:100%;min-width:820px;max-width:1300px;margin-inline:auto;height:auto;font-family:inherit}
 #map .z{fill:var(--field)}
 #map path{fill:none;stroke:var(--line);stroke-width:.8}
 #map path.o,#map path.i,#map path.k{stroke-width:1.2}#map path.o{stroke:var(--out)}#map path.i{stroke:var(--in)}#map path.k{stroke:var(--ink)}#map path.off{opacity:.6}
 #map marker path{stroke:context-stroke;stroke-width:1.2}
-#map g.c{cursor:pointer}#map g.c rect{fill:var(--node);stroke:var(--line);stroke-width:1.4}#map g.c text{font-size:15px;font-weight:600;fill:var(--ink);text-anchor:middle}
+#map g.c{cursor:pointer}#map g.c rect{fill:var(--node);stroke:var(--line);stroke-width:1.4}#map g.c text{font-size:16px;font-weight:600;fill:var(--ink);text-anchor:middle}
 #map g.c:hover rect{stroke:var(--ink);stroke-width:2.4}#map g.c.nb rect{stroke:var(--ink);stroke-width:2}#map g.c.sel rect{fill:var(--sun);stroke:var(--ink);stroke-width:2.4}#map g.c.sel text{fill:var(--dark)}
 #map g.c.dim{opacity:.32}#map g.c:focus-visible{outline:none}#map g.c:focus-visible rect{stroke:var(--out);stroke-width:4}
-#map .lb{font-size:13px;font-weight:600;text-anchor:middle;paint-order:stroke;stroke:var(--field);stroke-width:4px;pointer-events:none}#map .lb.o{fill:var(--out)}#map .lb.i{fill:var(--in)}
+#map .lb{font-size:14px;font-weight:600;text-anchor:middle;paint-order:stroke;stroke:var(--field);stroke-width:4px;pointer-events:none}#map .lb.o{fill:var(--out)}#map .lb.i{fill:var(--in)}
 .key{font-size:14px;color:var(--soft);margin:10px 0 0}.key b.o{color:var(--out)}.key b.i{color:var(--in)}.key b.k{color:var(--ink)}
-#pop{width:min(1120px,100vw - 32px);max-width:none;max-height:min(860px,100dvh - 32px);margin:auto;padding:0;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);overflow:hidden}
-#pop[open]{display:flex;flex-direction:column}#pop::backdrop{background:rgb(10 16 13/.6)}html:has(#pop[open]){overflow:hidden}
-#pop>div{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--sun);color:var(--dark);padding:12px 16px 12px 24px}#pop h2{margin:0;font-size:clamp(24px,4vw,34px)}#shut{flex:none}
-#card{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:0 40px;align-content:start;padding:20px 24px 24px;overflow-y:auto;overscroll-behavior:contain}
-.lead{font-size:17px}.note{white-space:pre-line;color:var(--soft);font-size:15px}
+#pane{container-type:inline-size;margin-block:14px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);overflow:hidden}
+#pane>div{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--sun);color:var(--dark);padding:10px 12px 10px 16px}#pane h2{margin:0;font-size:clamp(24px,3vw,30px)}#shut{flex:none}
+#card{display:grid;gap:28px 40px;align-content:start;padding:16px}
+@media(min-width:1200px){main.open{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,30vw,520px);gap:20px}main.open #cap{display:none}main.open #sc{margin-top:14px}
+#pane{display:flex;flex-direction:column;position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 24px)}#card{overflow-y:auto;overscroll-behavior:contain}}
+.more>h3:first-child{margin-top:0}.lead{font-size:17px}.note{white-space:pre-line;color:var(--soft);font-size:15px}
 .chip{font:inherit;font-weight:600;font-size:15px;line-height:1.2;border:0;border-bottom:2px solid var(--sun);background:none;color:inherit;padding:6px 0 3px;margin:0 12px 6px 0;min-height:30px;text-align:start;overflow-wrap:anywhere}
 button.chip:hover{background:var(--sun);color:var(--dark)}.ext{color:var(--soft);font-size:15px;margin-right:12px}
 .opts{display:flex;flex-wrap:wrap;gap:4px 24px}.opts label{display:flex;gap:8px;align-items:center;min-height:44px}.opts input{width:20px;height:20px;accent-color:#b5330d}
@@ -54,19 +55,19 @@ code{font-family:"Overpass Mono",ui-monospace,monospace;font-size:.93em}code{ove
 .exp{display:inline-block;background:var(--sun);color:var(--dark);font-weight:600;font-size:14px;padding:3px 8px;margin:0 0 10px}
 #card .b{border-color:var(--ink);background:var(--bg);color:var(--ink)}
 footer{background:var(--sun);color:var(--dark);padding-block:24px;font-size:15px}footer p{margin:0 0 8px;max-width:90ch}footer a{color:inherit}
-@media(max-width:860px){#card{grid-template-columns:minmax(0,1fr);row-gap:28px;padding-inline:16px}#pop>div{padding-inline-start:16px}}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td,.stack td:nth-child(n){display:block;width:auto;border:0;padding:2px 0}.stack tr.g td{padding:8px}}
+@container(min-width:860px){#card{grid-template-columns:minmax(0,4fr) minmax(0,8fr);grid-template-rows:auto 1fr;row-gap:0}.props{grid-column:2;grid-row:1/3}.more>h3:first-child{margin-top:28px}}
+@container(max-width:620px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td,.stack td:nth-child(n){display:block;width:auto;border:0;padding:2px 0}.stack tr.g td{padding:8px}.labels tr:not(.g) td:nth-child(2)::before{content:"How many: ";font-weight:400;color:var(--soft)}.labels tr:not(.g) td:nth-child(3)::before{content:"Value: ";color:var(--soft)}}
 </style></head><body>
 <header><h1>TERN ontology explorer</h1>
-<p>How 38 classes in the TERN ontology for ecological data link together. Click a class to open its properties. Its links stay lit on the map when you close them.</p>
+<p>How 38 classes in the TERN ontology for ecological data link together. Click a class to light up its links and open its properties.</p>
 <div class="bar"><div class="find"><input type="search" id="q" placeholder="Find a class or property" aria-label="Find a class or property" autocomplete="off"><div id="hits" hidden></div></div>
 <select id="lens" aria-label="Show the classes in one source diagram"></select></div></header>
-<main><div id="cap" aria-live="polite"></div>
-<div class="scroll" id="sc"><svg id="map" viewBox="0 0 1200 780" role="group" aria-label="Map of TERN ontology classes and the links between them"></svg></div>
+<main id="main"><div><div id="cap" aria-live="polite"></div>
+<div class="scroll" id="sc"><svg id="map" viewBox="10 10 1180 760" role="group" aria-label="Map of TERN ontology classes and the links between them"></svg></div>
 <div class="key" id="about" hidden></div>
 <p class="key"><b class="o">→ red</b> links go out from the chosen class, <b class="i">← teal</b> links come in. <b class="k">Black</b> links (white in dark mode) point from a class to its parent class. With all 38 classes showing, <code>hasAttribute</code> and <code>inDataset</code> links stay hidden until you pick a class that uses them, to keep the map readable. Where a class sits on the map has no meaning in the ontology.</p>
-</main>
-<dialog id="pop" aria-labelledby="name"><div><h2 id="name"></h2><button class="b" id="shut">Close</button></div><section id="card" tabindex="-1"></section></dialog>
+</div>
+<aside id="pane" aria-labelledby="name" hidden><div><h2 id="name" aria-live="polite"></h2><button class="b" id="shut">Close</button></div><section id="card" tabindex="-1"></section></aside></main>
 <footer><p>Built from version 0.9.0 of the <a href="https://github.com/ternaustralia/ontology_tern">TERN ontology</a>, its SHACL shapes and its <a href="https://github.com/ternaustralia/ontology_tern/tree/master/docs/diagrams">17 diagrams</a>, read on 24 December 2026. Definitions are TERN’s, with markup removed, under CC BY 4.0.</p>
 <p>The diagrams date from April and May 2025 and the shapes are newer, so some details differ. For example, the diagrams give every Sample exactly one IGSN; the shapes make it optional, and only on MaterialSample. Properties, counts and the full map follow the shapes. Choosing a diagram limits the map to the links it draws. There is one exception to the shapes: <code>hasMethod</code> and <code>rdf:value</code> on Procedure link to Method because TERN’s descriptions say so, although the shapes only ask for an IRI.</p>
 <p>The map has the 38 classes from TERN’s shapes that the diagrams draw. It leaves out <!--OTHERCOUNT--> classes that no diagram draws: <!--OTHERS-->. Classes from other ontologies, such as <code>skos:Concept</code>, and TERN’s separate EcoPlots shapes are left out too.</p></footer>
@@ -118,25 +119,27 @@ function groups(k){const cs=chain(k),seen={},g=cs.map(c=>[c,[]]),any=cs.flatMap(
   const t=p[3].join(' or ');if(!vague.includes(p[3][0])&&!s.p[3].every(x=>p[3].includes(x))&&s.also!==t){s.also=t;s.notes.push(`${show(c)} also asks for ${t}.`)}}});
  return g.map(([c,r])=>[c,r.filter(s=>!req||s.a||s.any)])}
 function card(){const c=D[sel],kids=K.filter(k=>D[k].s.includes(sel)),refs=E.filter(e=>e.b===sel&&!e.sub),dg=Object.keys(G).filter(l=>G[l].classes.includes(loc(sel))),rules=chain(sel).flatMap(k=>D[k].r.map(r=>[k,...r])),g=groups(sel),n=g.reduce((s,x)=>s+x[1].length,0);
- $('name').textContent=show(sel);$('card').innerHTML=`<div>${c.x?'<span class="exp">Marked experimental by TERN</span>':''}<p class="lead" style="margin-top:0">${md(c.d)}</p>${c.n?`<p class="note">${md(c.n)}</p>`:''}${c.e?`<h3>Example</h3><p class="note">${md(c.e)}</p>`:''}
- ${rules.length?`<h3>Extra rule${rules.length>1?'s':''}</h3>${rules.map(([k,d,,o])=>`<div class="note"><p>${k!==sel?`From ${show(k)}: `:''}${md(d)}</p>${o.length?`<p>Any one of these is enough:</p><ul>${o.map(x=>`<li>${md(x)}</li>`).join('')}</ul>`:''}</div>`).join('')}`:''}
- ${c.s.length?`<h3>Is a kind of</h3>${c.s.map(kchip).join('')}`:''}${kids.length?`<h3>Kinds of ${show(sel)}</h3>${kids.map(kchip).join('')}`:''}
- <h3>Appears in the diagrams</h3>${dg.map(l=>`<button class="chip" data-l="${l}">${l}</button>`).join('')}</div>
- <div><h3 style="margin-top:0">Properties</h3><div class="opts"><label><input type="checkbox" id="req"${req?' checked':''}>Required only</label><label><input type="checkbox" id="inh"${inh?' checked':''}>Include inherited</label></div>
- ${n?`<table class="stack"><thead><tr><th>Property</th><th>How many</th><th>Value</th></tr></thead><tbody>${g.filter(x=>x[1].length).map(([k,r],i)=>(k!==sel?`<tr class="g"><td colspan="3">Inherited from ${k}</td></tr>`:'')+r.map(row).join('')).join('')}</tbody></table>`:'<p>No properties match these settings.</p>'}
- ${refs.length?`<h3>Pointed to by</h3><table class="stack"><thead><tr><th>Class</th><th></th><th>Through</th></tr></thead><tbody>${refs.map(e=>`<tr><td>${kchip(e.a)}</td><td></td><td>${e.ps.join(', ')}</td></tr>`).join('')}</tbody></table>`:''}</div>`}
+ $('name').textContent=show(sel);$('card').innerHTML=`<div>${c.x?'<span class="exp">Marked experimental by TERN</span>':''}<p class="lead" style="margin-top:0">${md(c.d)}</p>${c.n?`<p class="note">${md(c.n)}</p>`:''}${rules.length?`<h3>Extra rule${rules.length>1?'s':''}</h3>${rules.map(([k,d,,o])=>`<div class="note"><p>${k!==sel?`From ${show(k)}: `:''}${md(d)}</p>${o.length?`<p>Any one of these is enough:</p><ul>${o.map(x=>`<li>${md(x)}</li>`).join('')}</ul>`:''}</div>`).join('')}`:''}
+ ${c.s.length?`<h3>Is a kind of</h3>${c.s.map(kchip).join('')}`:''}${kids.length?`<h3>Kinds of ${show(sel)}</h3>${kids.map(kchip).join('')}`:''}</div>
+ <div class="props"><h3 style="margin-top:0">Properties</h3><div class="opts"><label><input type="checkbox" id="req"${req?' checked':''}>Required only</label><label><input type="checkbox" id="inh"${inh?' checked':''}>Include inherited</label></div>
+ ${n?`<table class="stack labels"><thead><tr><th>Property</th><th>How many</th><th>Value</th></tr></thead><tbody>${g.filter(x=>x[1].length).map(([k,r],i)=>(k!==sel?`<tr class="g"><td colspan="3">Inherited from ${k}</td></tr>`:'')+r.map(row).join('')).join('')}</tbody></table>`:'<p>No properties match these settings.</p>'}
+ ${refs.length?`<h3>Pointed to by</h3><table class="stack"><thead><tr><th>Class</th><th></th><th>Through</th></tr></thead><tbody>${refs.map(e=>`<tr><td>${kchip(e.a)}</td><td></td><td>${e.ps.join(', ')}</td></tr>`).join('')}</tbody></table>`:''}</div>
+ <div class="more">${c.e?`<h3>Example</h3><p class="note">${md(c.e)}</p>`:''}<h3>Appears in the diagrams</h3>${dg.map(l=>`<button class="chip" data-l="${l}">${l}</button>`).join('')}</div>`}
 function cap(){$('cap').innerHTML=`<div><p><strong>${show(sel)}.</strong> ${md(D[sel].d)}</p></div><nav><button class="b" id="more">See its properties</button></nav>`}
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function about(){const g=G[lens],h=$('about');h.hidden=!g;if(!g)return;const has=(a,b,p)=>E.some(e=>loc(e.a)===a&&loc(e.b)===b&&(p==='parent'?e.sub:e.ps?.some(x=>loc(x)===p))),gone=[],extra=[];
  for(const a in g.links)for(const b in g.links[a])for(const p of g.links[a][b])if(!has(a,b,p))gone.push(`${a} to ${b} through <code>${p}</code>`);
  for(const e of E)if(g.classes.includes(loc(e.a))&&g.classes.includes(loc(e.b))){const n=g.links[loc(e.a)]?.[loc(e.b)]||[],ps=(e.sub?['parent']:e.ps).filter(p=>!n.includes(e.sub?p:loc(p)));if(ps.length)extra.push(`${show(e.a)} to ${show(e.b)} (${ps.join(', ')})`)}
- h.innerHTML=`<p>The map now shows only the links drawn in TERN’s <a href="https://github.com/ternaustralia/ontology_tern/blob/master/docs/diagrams/${g.file}">${g.file}</a>, from ${g.date}.${g.outside.length?` The diagram also draws ${list(g.outside.map(x=>`<code>${x}</code>`))}, which ${g.outside.length>1?'are':'is'} not on this map.`:''}${gone.length?` It links ${list(gone)}, which TERN’s current rules no longer have, so that link is left out.`:''} Properties in the pop-ups always come from the current rules.</p>${extra.length?`<details><summary>${extra.length} ${extra.length>1?'links':'link'} in the current rules that this diagram doesn’t draw</summary><ul>${extra.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}`}
+ h.innerHTML=`<p>The map now shows only the links drawn in TERN’s <a href="https://github.com/ternaustralia/ontology_tern/blob/master/docs/diagrams/${g.file}">${g.file}</a>, from ${g.date}.${g.outside.length?` The diagram also draws ${list(g.outside.map(x=>`<code>${x}</code>`))}, which ${g.outside.length>1?'are':'is'} not on this map.`:''}${gone.length?` It links ${list(gone)}, which TERN’s current rules no longer have, so that link is left out.`:''} The property lists always come from the current rules.</p>${extra.length?`<details><summary>${extra.length} ${extra.length>1?'links':'link'} in the current rules that this diagram doesn’t draw</summary><ul>${extra.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}`}
 function draw(){map();cap();card();about()}
 // The map is redrawn on every pick, so focus goes back to the chosen class by name.
 const onMap=()=>document.querySelector(`#map [data-k="${sel}"]`).focus({preventScroll:true});
-function popup(){if(!$('pop').open)$('pop').showModal();$('card').scrollTop=0;$('card').focus({preventScroll:true})}
-$('pop').onclose=onMap;
-function center(){const s=$('sc'),z=$('map').getBoundingClientRect().width/1200;s.scrollLeft=P[loc(sel)][0]*z-s.clientWidth/2}
+const wide=matchMedia('(min-width:1200px)');
+// Beside the map on wide screens, below it on narrow ones, where opening it scrolls down to it.
+function pane(open){$('pane').hidden=!open;$('main').classList.toggle('open',open);center()}
+function reveal(from){pane(true);$('card').scrollTop=0;if(wide.matches&&from==='map')return onMap();$('card').focus({preventScroll:true});if(!wide.matches)$('pane').scrollIntoView()}
+function shut(){pane(false);if(!wide.matches)$('sc').scrollIntoView({block:'nearest'});onMap()}
+function center(){const s=$('sc'),z=$('map').getBoundingClientRect().width/1180;s.scrollLeft=(P[loc(sel)][0]-10)*z-s.clientWidth/2}
 // Picking a class outside the chosen diagram goes back to the full map.
 const fit=()=>{if(lens&&!G[lens].classes.includes(loc(sel)))$('lens').value=lens=''};
 function pick(k){sel=k;fit();draw();center();if(location.hash.slice(1)!==loc(k))location.hash=loc(k)}
@@ -149,17 +152,16 @@ const hits=()=>{const q=$('q').value.trim().toLowerCase(),h=$('hits');h.hidden=!
  h.innerHTML=r.slice(0,40).map(([k,p])=>`<button data-k="${k}">${p?`${p} <small>on ${show(k)}</small>`:`<b>${k}</b>`}</button>`).join('')||'<p>No class or property has that name.</p>'};
 $('q').oninput=$('q').onfocus=hits;
 $('q').onkeydown=e=>{if(e.key==='Enter')$('hits').querySelector('button')?.click();if(e.key==='Escape')$('hits').hidden=true};
-// Only a press that starts on the backdrop closes the pop-up, so selecting text past its edge doesn't.
-let down;document.addEventListener('pointerdown',e=>down=e.target);
 document.addEventListener('click',e=>{const t=e.target,k=t.closest('[data-k]'),l=t.closest('[data-l]');
  if(!t.closest('.find')||k)$('hits').hidden=true;
- if(k){if(k.closest('#hits'))$('q').value='';pick(k.dataset.k);popup()}
- else if(l){$('pop').close();setLens(l.dataset.l);scrollTo(0,0);onMap()}
- else if(t.id==='shut'||t===$('pop')&&down===t)$('pop').close();
- else if(t.id==='more')popup()});
+ if(k){if(k.closest('#hits'))$('q').value='';const from=k.closest('#map')?'map':'';pick(k.dataset.k);reveal(from)}
+ else if(l){const n=l.dataset.l;setLens(n);$('sc').scrollIntoView({block:'nearest'});wide.matches?document.querySelector(`#card [data-l="${n}"]`).focus({preventScroll:true}):onMap()}
+ else if(t.id==='shut')shut();
+ else if(t.id==='more')reveal()});
+$('pane').addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 document.addEventListener('change',e=>{if(e.target.id==='req'||e.target.id==='inh'){req=$('req').checked;inh=$('inh').checked;card();$(e.target.id).focus()}});
-$('map').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.k);popup()}});
+$('map').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.k);reveal('map')}});
 addEventListener('hashchange',()=>{const k=byLoc[location.hash.slice(1)];if(k&&k!==sel){pick(k);$('card').scrollTop=0}});
-const start=s=>{if(G[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=byLoc[location.hash.slice(1)]||sel;fit();draw();center()};
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({lens,req,inh}));hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
+const start=s=>{if(G[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=byLoc[location.hash.slice(1)]||sel;fit();draw();pane(s.open??wide.matches)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({lens,req,inh,open:!$('pane').hidden}));hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
 }</script></body></html>
