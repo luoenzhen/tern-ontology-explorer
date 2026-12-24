@@ -30,9 +30,9 @@ button{cursor:pointer}button.b{width:auto;font-weight:600}
 .scroll{overflow-x:auto}
 #map{display:block;width:100%;min-width:1000px;height:auto;font-family:inherit}
 #map .z{fill:var(--field)}
-#map path{fill:none;stroke:var(--line);stroke-width:.8}#map path.sub{stroke-width:1.5}
-#map path.o,#map path.i{stroke-width:1.2}#map path.o{stroke:var(--out)}#map path.i{stroke:var(--in)}#map path.k{stroke:var(--ink);stroke-width:2}#map path.off{opacity:.6}
-#map marker path{stroke:context-stroke;stroke-width:1.2}#map marker .tri{fill:var(--bg)}
+#map path{fill:none;stroke:var(--line);stroke-width:.8}
+#map path.o,#map path.i,#map path.k{stroke-width:1.2}#map path.o{stroke:var(--out)}#map path.i{stroke:var(--in)}#map path.k{stroke:var(--ink)}#map path.off{opacity:.6}
+#map marker path{stroke:context-stroke;stroke-width:1.2}
 #map g.c{cursor:pointer}#map g.c rect{fill:var(--node);stroke:var(--line);stroke-width:1.4}#map g.c text{font-size:15px;font-weight:600;fill:var(--ink);text-anchor:middle}
 #map g.c:hover rect{stroke:var(--ink);stroke-width:2.4}#map g.c.nb rect{stroke:var(--ink);stroke-width:2}#map g.c.sel rect{fill:var(--sun);stroke:var(--ink);stroke-width:2.4}#map g.c.sel text{fill:var(--dark)}
 #map g.c.dim{opacity:.32}#map g.c:focus-visible{outline:none}#map g.c:focus-visible rect{stroke:var(--out);stroke-width:4}
@@ -62,7 +62,7 @@ footer{background:var(--sun);color:var(--dark);padding-block:24px;font-size:15px
 <select id="lens" aria-label="Show the classes in one source diagram"></select></div></header>
 <main><div id="cap" aria-live="polite"></div>
 <div class="scroll" id="sc"><svg id="map" viewBox="0 0 1200 780" role="group" aria-label="Map of TERN ontology classes and the links between them"></svg></div>
-<p class="key"><b class="o">→ red</b> links go out from the chosen class, <b class="i">← teal</b> links come in. Heavier lines point to the parent class, and turn <b class="k">black</b> (white in dark mode) for the chosen class. Until you pick a class that uses them, <code>hasAttribute</code> and <code>inDataset</code> stay hidden to keep the map readable. Where a class sits on the map has no meaning in the ontology.</p>
+<p class="key"><b class="o">→ red</b> links go out from the chosen class, <b class="i">← teal</b> links come in. <b class="k">Black</b> links (white in dark mode) point from a class to its parent class. Until you pick a class that uses them, <code>hasAttribute</code> and <code>inDataset</code> stay hidden to keep the map readable. Where a class sits on the map has no meaning in the ontology.</p>
 </main>
 <dialog id="pop" aria-labelledby="name"><div><h2 id="name"></h2><button class="b" id="shut">Close</button></div><section id="card" tabindex="-1"></section></dialog>
 <footer><p>Built from version 0.9.0 of the <a href="https://github.com/ternaustralia/ontology_tern">TERN ontology</a>, its SHACL shapes and its <a href="https://github.com/ternaustralia/ontology_tern/tree/master/docs/diagrams">17 diagrams</a>, read on 24 December 2026. Definitions are TERN’s, with markup removed, under CC BY 4.0.</p>
@@ -94,8 +94,8 @@ function map(){
  const parts=[[],[]];
  for(const e of vis){const o=e.a===sel,i=e.b===sel,on=o||i;if(on){nb.add(e.a).add(e.b);if(!e.sub){const n=loc(o?e.b:e.a),m=e.ps.map(loc),t=m[0]+(m.length>1?' +'+(m.length-1):'');(lab[n]??=[]).push([o?'o':'i',o?'→ '+t:'← '+t])}}
   else if(!e.sub&&e.ps.every(p=>hub.test(p)))continue;
-  parts[on?1:0].push(`<path class="${e.sub?'sub ':''}${on?(e.sub?'k':o?'o':'i'):'off'}" d="${line(e)}" marker-end="url(#tri)"/>`)}
- $('map').innerHTML=`<defs><marker id="tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path class="tri" d="M1 1L13 7L1 13Z"/></marker></defs>`
+  parts[on?1:0].push(`<path class="${on?(e.sub?'k':o?'o':'i'):'off'}" d="${line(e)}" marker-end="url(#arr)"/>`)}
+ $('map').innerHTML=`<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9"/></marker></defs>`
  +'<rect class="z" x="10" y="10" width="1180" height="760"/>'+parts[0].join('')+parts[1].join('')
  +K.map(k=>{const b=box(k),n=loc(k),dim=inL&&!inL.has(n)&&k!==sel;return`<g class="c${k===sel?' sel':nb.has(k)?' nb':''}${dim?' dim':''}" data-k="${k}" role="button" tabindex="0" aria-label="${k}" aria-pressed="${k===sel}"><rect x="${b.x-b.w/2}" y="${b.y-21}" width="${b.w}" height="42" rx="5"/><text x="${b.x}" y="${b.y+6}">${show(k)}</text></g>`}).join('')
  +Object.entries(lab).map(([n,a])=>a.map(([c,t],i)=>`<text class="lb ${c}" x="${P[n][0]}" y="${P[loc(sel)][1]>P[n][1]?P[n][1]-28-(a.length-1-i)*15:P[n][1]+37+i*15}">${t}</text>`).join('')).join('')}
