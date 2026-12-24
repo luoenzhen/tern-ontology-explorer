@@ -5,7 +5,7 @@ An interactive map of the 44 classes that have a SHACL shape in the [TERN ontolo
 Open `index.html` in a browser. There is nothing to install.
 
 - Click any class to open its links, properties and cardinalities in a pane beside the map, or below it on small screens.
-- Choose a class diagram to show one class, the classes linked to it, and the links between them.
+- Choose a class diagram, such as Site-Transect, to show the classes it is named after, the classes linked to them, and the links between them all.
 - Search by class or property name.
 - A link from a class to itself shows as a small loop.
 
@@ -31,7 +31,7 @@ If TERN has released a new version, also change the version and date in the foot
 
 Class and property definitions come from version 0.9.0 of the TERN ontology by TERN Australia, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Markup was removed from the text. This is an independent page, not an official TERN product.
 
-Everything on the map is worked out from TERN's files, not from the PNG diagrams in its repository, which are older than the shapes:
+The class diagrams have the names of TERN's own [diagram files](https://github.com/ternaustralia/ontology_tern/tree/master/docs/diagrams). Only the names come from those files, which are older than the shapes. What the diagrams show is worked out from TERN's data:
 
 - **Classes:** every class that a shape in `tern.shapes.ttl` applies to.
 - **Links, properties, counts and rules:** from the same shapes.

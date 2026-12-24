@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>TERN ontology explorer</title>
-<meta name="claude:search" content="Interactive map of 44 classes from the TERN ontology for ecological data. Click a class to open its links, properties and cardinalities in a side pane, narrow the map to the diagram of one class, or search classes and properties. Yellow header, class map. Also: ontology browser, class diagram, schema viewer.">
+<meta name="claude:search" content="Interactive map of 44 classes from the TERN ontology for ecological data. Click a class to open its links, properties and cardinalities in a side pane, narrow the map to one class diagram, or search classes and properties. Yellow header, class map. Also: ontology browser, class diagram, schema viewer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap">
 <style>
@@ -44,7 +44,7 @@ button{cursor:pointer}button.b{width:auto;font-weight:600}
 #pane{display:flex;flex-direction:column;align-self:start;height:var(--map-height,70dvh)}#pane>div{flex:none}#card{flex:1;overflow-y:auto;overscroll-behavior:contain}}
 .more>h3:first-child{margin-top:0}.lead{font-size:17px}.note{white-space:pre-line;color:var(--soft);font-size:15px}
 .chip{font:inherit;font-weight:600;font-size:15px;line-height:1.2;border:0;border-bottom:2px solid var(--sun);background:none;color:inherit;padding:6px 0 3px;margin:0 12px 6px 0;min-height:30px;text-align:start;overflow-wrap:anywhere}
-button.chip:hover{background:var(--sun);color:var(--dark)}.ext{color:var(--soft);font-size:15px;margin-right:12px;overflow-wrap:anywhere}
+#pane .chip[aria-current]{background:var(--sun);color:var(--dark);padding-inline:.4em}button.chip:hover{background:var(--sun);color:var(--dark)}.ext{color:var(--soft);font-size:15px;margin-right:12px;overflow-wrap:anywhere}
 .opts{display:flex;flex-wrap:wrap;gap:4px 24px}.opts label{display:flex;gap:8px;align-items:center;min-height:44px}.opts input{width:20px;height:20px;accent-color:#b5330d}
 table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:start;border-bottom:3px solid var(--ink);padding:6px 12px 6px 0}td{vertical-align:top;border-bottom:1px solid var(--line);padding:10px 12px 10px 0}
 td:nth-child(1){width:52%}td:nth-child(2){white-space:nowrap;width:100px}tr.g td{font-weight:600;background:var(--field);padding:8px 12px}
@@ -63,7 +63,7 @@ footer{background:#ececec;color:#555;padding-block:14px;font-size:11px}footer p{
 <header><h1>TERN ontology explorer</h1>
 <p>How 44 classes in the TERN ontology for ecological data link together. Click a class to light up its links and open its properties.</p>
 <div class="bar"><div class="find"><input type="search" id="q" placeholder="Find a class or property" aria-label="Find a class or property" autocomplete="off"><div id="hits" hidden></div></div>
-<select id="lens" aria-label="Show one class and its links"></select></div></header>
+<select id="lens" aria-label="Choose a class diagram"></select></div></header>
 <main id="main"><div><div id="cap" aria-live="polite"></div>
 <div class="scroll" id="sc"><svg id="map" viewBox="10 10 1180 800" role="group" aria-label="Map of TERN ontology classes and the links between them"></svg></div>
 </div>
@@ -72,7 +72,7 @@ footer{background:#ececec;color:#555;padding-block:14px;font-size:11px}footer p{
 </div>
 <aside id="pane" aria-labelledby="name" hidden><div><h2 id="name" aria-live="polite"></h2><button class="b" id="shut">Close</button></div><section id="card" tabindex="-1"></section></aside></main>
 <footer><p>Built from version 0.9.0 of the <a href="https://github.com/ternaustralia/ontology_tern">TERN ontology</a> and its SHACL shapes, read on 24 December 2026. Definitions are TERN Australia’s, with markup removed, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. This is an independent page, not an official TERN product.</p>
-<p>The map has every class that a SHACL shape in TERN’s <code>tern.shapes.ttl</code> applies to. Properties, counts and links come from those shapes, and parent classes come from <code>tern.ttl</code>. There is one exception: <code>hasMethod</code> and <code>rdf:value</code> on Procedure link to Method because TERN’s descriptions say so, although the shapes only ask for an IRI.</p>
+<p>The map has every class that a SHACL shape in TERN’s <code>tern.shapes.ttl</code> applies to. Properties, counts and links come from those shapes, and parent classes come from <code>tern.ttl</code>. There is one exception: <code>hasMethod</code> and <code>rdf:value</code> on Procedure link to Method because TERN’s descriptions say so, although the shapes only ask for an IRI. The diagrams are named after TERN’s <a href="https://github.com/ternaustralia/ontology_tern/tree/master/docs/diagrams">diagram files</a>, but what they show is worked out from the shapes, which are newer than those files.</p>
 <p>These 13 TERN classes are left out because no shape applies to them: <code>CategoricalValue</code>, <code>CosmOzStation</code>, <code>Dataset</code>, <code>dcat:DatasetSeries</code>, <code>Distribution</code>, <code>EarthObservationSatellite</code>, <code>EcosystemProcessesSite</code>, <code>Extent</code>, <code>FixedPlatform</code>, <code>ManagedFeature</code>, <code>MobilePlatform</code>, <code>OnlineResource</code>, <code>Parameter</code>. TERN has shapes named <code>Dataset</code>, <code>Distribution</code>, <code>ManagedFeature</code> that don’t say which class they apply to. Classes from other ontologies, such as <code>skos:Concept</code>, are left out too.</p>
 <p>Two separate shapes files are left out: <code>tern.ecoplots.shapes.ttl</code>, which has its own rules for IGSN, and <code>dcat-shapes.ttl</code>, which has different rules for Method. So are 38 properties that TERN defines but <code>tern.shapes.ttl</code> does not use: <code>area</code>, <code>cardinalDirection</code>, <code>dataManager</code>, <code>domain</code>, <code>globalMatch</code>, <code>globalValue</code>, <code>globalVocabulary</code>, <code>hasEnvironmentalCharacteristic</code>, <code>hasExtent</code>, <code>hasFeatureType</code>, <code>hasObservation</code>, <code>hasObservationTheme</code>, <code>hasSampling</code>, <code>hasSamplingPoint</code>, <code>hasSubActivity</code>, <code>hasSubSample</code>, <code>instrumentType</code>, <code>isGlobalMatchOf</code>, <code>isManagedBy</code>, <code>isOperatedBy</code>, <code>isSamplingPointOf</code>, <code>isSiteOf</code>, <code>isSiteVisitOf</code>, <code>isSubActivityOf</code>, <code>manufacturer</code>, <code>methodType</code>, <code>otherCitationDetails</code>, <code>owner</code>, <code>principalInvestigator</code>, <code>sampleStorageLocation</code>, <code>shortName</code>, <code>soilClassification</code>, <code>soilHorizonClassifier</code>, <code>stratum</code>, <code>swPoint</code>, <code>taxon</code>, <code>technician</code>, <code>valueType</code>.</p></footer>
 <script>{
@@ -95,8 +95,11 @@ for(const k of K){for(const s of D[k].up)E.push({a:k,b:s,sub:1});
  for(const[p,,,t]of D[k].p)for(const x of t)if(D[x]){const id=k+'>'+x;let e=pair[id];if(!e)E.push(e=pair[id]={a:k,b:x,ps:[]});e.ps.push(p)}}
 let sel=byLoc.Observation,lens='',req=false,inh=true;
 const ups=k=>{const r=[],q=[...D[k].up];while(q.length){const s=q.shift();if(!r.includes(s)){r.push(s);q.push(...D[s].up)}}return r};
-// The diagram of a class: the class and every class it links to or from
-const diagram=n=>{const k=byLoc[n],r=new Set([n]);for(const e of E){if(e.a===k)r.add(loc(e.b));if(e.b===k)r.add(loc(e.a))}return r};
+// Diagrams have the names of TERN's own diagram files, which name one or more classes each. Only the names come from
+// those files. A diagram shows the classes it is named after and every class that the shapes link to or from them.
+const T='Attribute Calibration Deployment FeatureOfInterest Intervention Method-Procedure Observation ObservationCollection Platform Result Sample Sampling Site-Transect Survey-SiteVisit System-Sampler-Sensor Value'.split(' ');
+const diagram=name=>{const own=new Set(name.split('-').map(n=>byLoc[n])),r=new Set(name.split('-'));for(const e of E){if(own.has(e.a))r.add(loc(e.b));if(own.has(e.b))r.add(loc(e.a))}return r};
+const named=k=>T.find(n=>n.split('-').includes(loc(k)))||loc(k),inside=Object.fromEntries(T.map(n=>[n,diagram(n)]));
 const alone=K.filter(k=>diagram(loc(k)).size===1);
 const box=k=>{const[x,y,w=108]=P[loc(k)];return{x,y,w,h:32}};
 const edge=(b,dx,dy)=>{const s=Math.min(dx?(b.w/2+3)/Math.abs(dx):9e9,dy?(b.h/2+3)/Math.abs(dy):9e9);return[b.x+dx*s,b.y+dy*s]};
@@ -147,11 +150,11 @@ function card(){const c=D[sel],kids=K.filter(k=>D[k].s.includes(sel)),refs=E.fil
  <div class="props"><h3 style="margin-top:0">Properties</h3><div class="opts"><label><input type="checkbox" id="req"${req?' checked':''}>Required only</label><label><input type="checkbox" id="inh"${inh?' checked':''}>Include inherited</label></div>${g.some(x=>x[1].some(r=>r.p[5]))?'<p class="note">Experimental is TERN’s own status for a rule that “might be subject to change in the future”.</p>':''}
  ${n?`<table class="stack labels"><thead><tr><th>Property</th><th>How many</th><th>Value</th></tr></thead><tbody>${g.filter(x=>x[1].length).map(([k,r],i)=>(k!==sel?`<tr class="g"><td colspan="3">Inherited from ${k}</td></tr>`:'')+r.map(row).join('')).join('')}</tbody></table>`:'<p>No properties match these settings.</p>'}
  ${refs.length?`<h3>Pointed to by</h3><table class="stack"><thead><tr><th>Class</th><th></th><th>Through</th></tr></thead><tbody>${refs.map(e=>`<tr><td>${kchip(e.a)}${e.a===sel?'itself':''}</td><td></td><td>${e.ps.join(', ')}</td></tr>`).join('')}</tbody></table>`:''}</div>
- <div class="more">${c.e.length?`<h3>Example${c.e.length>1?'s':''}</h3>${c.e.map(x=>`<p class="note">${/^https?:\S+$/.test(x)?`<a href="${esc(x)}">${esc(x)}</a>`:md(x)}</p>`).join('')}`:''}<h3>Class diagram</h3>${lens===loc(sel)?`<button class="chip" data-l="">Show all ${K.length} classes</button>`:`<button class="chip" data-l="${loc(sel)}">Show only ${show(sel)} and its links</button>`}${c.see.length?`<h3>See also</h3>${c.see.map(u=>`<p class="note"><a href="${esc(u)}">${esc(u)}</a></p>`).join('')}`:''}</div>`}
+ <div class="more">${c.e.length?`<h3>Example${c.e.length>1?'s':''}</h3>${c.e.map(x=>`<p class="note">${/^https?:\S+$/.test(x)?`<a href="${esc(x)}">${esc(x)}</a>`:md(x)}</p>`).join('')}`:''}<h3>Appears in the diagrams</h3>${[...new Set([named(sel),...T.filter(n=>inside[n].has(loc(sel)))]),''].map(n=>`<button class="chip" data-l="${n}"${n===lens?' aria-current="true"':''}>${n||'Overall'}</button>`).join('')}${c.see.length?`<h3>See also</h3>${c.see.map(u=>`<p class="note"><a href="${esc(u)}">${esc(u)}</a></p>`).join('')}`:''}</div>`}
 function cap(){$('cap').innerHTML=`<div><p><strong>${show(sel)}.</strong> ${md(D[sel].d)}</p></div><nav><button class="b" id="more">See its properties</button></nav>`}
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-function about(){const h=$('about');h.hidden=!lens;if(!lens)return;const n=diagram(lens).size-1,k=show(byLoc[lens]);
- h.innerHTML=`<p>This is the class diagram of <b class="k">${k}</b>, drawn from TERN’s SHACL shapes. ${n?`It shows ${k}, the ${n===1?'one class':n+' classes'} linked to it, and the links between them all.`:`${k} has no links to other classes.`} <button class="chip" data-l="">Show all ${K.length} classes</button></p>`}
+function about(){const h=$('about');h.hidden=!lens;if(!lens)return;const own=lens.split('-').map(n=>show(byLoc[n])),n=diagram(lens).size-own.length;
+ h.innerHTML=`<p>The <b class="k">${lens}</b> diagram shows ${list(own)}${n?`, ${n===1?'the one class':`the ${n} classes`} linked to ${own.length>1?'them':'it'}, and the links between them all`:', which has no links to other classes'}. It is drawn from TERN’s SHACL shapes. <button class="chip" data-l="">Show all ${K.length} classes</button></p>`}
 function draw(){map();cap();card();about()}
 // The map is redrawn on every pick, so focus goes back to the chosen class by name.
 const onMap=()=>document.querySelector(`#map [data-k="${sel}"]`).focus({preventScroll:true});
@@ -164,8 +167,8 @@ function center(){const s=$('sc'),z=$('map').getBoundingClientRect().width/1180;
 // Picking a class outside the chosen diagram goes back to the full map.
 const fit=()=>{if(lens&&!diagram(lens).has(loc(sel)))$('lens').value=lens=''};
 function pick(k){sel=k;fit();draw();center();if(location.hash.slice(1)!==loc(k))location.hash=loc(k)}
-$('lens').innerHTML=`<option value="">All ${K.length} classes</option>`+K.map(k=>`<option value="${loc(k)}">Diagram: ${show(k)}</option>`).join('');
-function setLens(l,move){lens=l;$('lens').value=l;if(l&&move)pick(byLoc[l]);else draw()}
+$('lens').innerHTML=`<option value="">Diagram: Overall (all ${K.length} classes)</option>`+T.map(n=>`<option value="${n}">Diagram: ${n}</option>`).join('')+`<optgroup label="Other classes">${K.filter(k=>named(k)===loc(k)&&!T.includes(loc(k))).map(k=>`<option value="${loc(k)}">Diagram: ${show(k)}</option>`).join('')}</optgroup>`;
+function setLens(l,move){lens=l;$('lens').value=l;if(l&&move)pick(byLoc[l.split('-')[0]]);else draw()}
 $('lens').onchange=e=>setLens(e.target.value,1);
 const hits=()=>{const q=$('q').value.trim().toLowerCase(),h=$('hits');h.hidden=!q;if(!q)return;const r=[];
  for(const k of K)if(k.toLowerCase().includes(q))r.push([k,'']);
@@ -181,7 +184,7 @@ document.querySelector('.find').addEventListener('keydown',e=>{const all=[$('q')
 document.addEventListener('click',e=>{const t=e.target,k=t.closest('[data-k]'),l=t.closest('[data-l]');
  if(!t.closest('.find')||k)$('hits').hidden=true;
  if(k){if(k.closest('#hits'))$('q').value='';const from=k.closest('#map')?'map':'';pick(k.dataset.k);reveal(from)}
- else if(l){const n=l.dataset.l;setLens(n);$('sc').scrollIntoView({block:'nearest'});wide.matches?document.querySelector('#card [data-l]').focus({preventScroll:true}):onMap()}
+ else if(l){const n=l.dataset.l;setLens(n);$('sc').scrollIntoView({block:'nearest'});wide.matches?document.querySelector(`#card [data-l="${n}"]`).focus({preventScroll:true}):onMap()}
  else if(t.id==='shut')shut();
  else if(t.id==='more')reveal()});
 $('pane').addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
@@ -193,6 +196,6 @@ addEventListener('hashchange',()=>{const k=linked();if(k&&k!==sel){pick(k);$('ca
 // --button is 16 map units. The pane text is 0.7 of it and the footer 0.5 (see the CSS). The pane is as tall as the map.
 new ResizeObserver(()=>{const m=$('map').getScreenCTM(),set=(e,n,v)=>e.style.setProperty(n,v.toFixed(2)+'px');if(!m)return;
  set($('map'),'--name',Math.max(13,9.5/m.a));set($('map'),'--label',Math.max(10,9/m.a));set(document.documentElement,'--button',16*m.a);set(document.documentElement,'--map-height',$('sc').offsetHeight)}).observe($('map'));
-const start=s=>{if(byLoc[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=linked()||sel;fit();draw();pane(s.open??wide.matches)};
+const start=s=>{if(T.includes(s.lens)||byLoc[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=linked()||sel;fit();draw();pane(s.open??wide.matches)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({lens,req,inh,open:!$('pane').hidden}));hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
 }</script></body></html>
