@@ -32,10 +32,10 @@ button{cursor:pointer}button.b{width:auto;font-weight:600}
 #map path{fill:none;stroke:var(--line);stroke-width:.8}
 #map path.o,#map path.i,#map path.k{stroke-width:1.2}#map path.o{stroke:var(--out)}#map path.i{stroke:var(--in)}#map path.k{stroke:var(--ink)}#map path.off{opacity:.6}
 #map marker path{stroke-width:1.2;opacity:1}
-#map g.c{cursor:pointer}#map g.c rect{fill:var(--node);stroke:var(--line);stroke-width:1.4}#map g.c text{font-size:16px;font-weight:600;fill:var(--ink);text-anchor:middle}
+#map g.c{cursor:pointer}#map g.c rect{fill:var(--node);stroke:var(--line);stroke-width:1.4}#map g.c text{font-size:var(--name,13px);font-weight:600;fill:var(--ink);text-anchor:middle}
 #map g.c:hover rect{stroke:var(--ink);stroke-width:2.4}#map g.c.nb rect{stroke:var(--ink);stroke-width:2}#map g.c.sel rect{fill:var(--sun);stroke:var(--ink);stroke-width:2.4}#map g.c.sel text{fill:var(--dark)}
 #map g.c.dim{opacity:.32}#map g.c:focus-visible{outline:none}#map g.c:focus-visible rect{stroke:var(--out);stroke-width:4}
-#map .lb{font-size:var(--label,11.2px);font-weight:600;text-anchor:middle;paint-order:stroke;stroke:var(--field);stroke-width:3px;pointer-events:none}#map .lb.o{fill:var(--out)}#map .lb.i{fill:var(--in)}
+#map .lb{font-size:var(--label,10px);font-weight:600;text-anchor:middle;paint-order:stroke;stroke:var(--field);stroke-width:3px;pointer-events:none}#map .lb.o{fill:var(--out)}#map .lb.i{fill:var(--in)}
 .key{font-size:14px;color:var(--soft);margin:10px 0 0}.key b.o{color:var(--out)}.key b.i{color:var(--in)}.key b.k{color:var(--ink)}
 #pane{container-type:inline-size;margin-block:14px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);overflow:hidden}
 #pane>div{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--sun);color:var(--dark);padding:10px 12px 10px 16px}#pane h2{margin:0;font-size:clamp(24px,3vw,30px)}#shut{flex:none}
@@ -68,7 +68,7 @@ footer{background:#ececec;color:#555;padding-block:14px;font-size:11px}footer p{
 <div class="scroll" id="sc"><svg id="map" viewBox="10 10 1180 760" role="group" aria-label="Map of TERN ontology classes and the links between them"></svg></div>
 </div>
 <div id="notes"><div class="key" id="about" hidden></div>
-<p class="key"><b class="o">→ red</b> links go out from the chosen class, <b class="i">← teal</b> links come in. <b class="k">Black</b> links (white in dark mode) point from a class to its parent class. Grey links don’t involve the chosen class. A loop (<b class="o">↻</b>) links one thing to another of the same class, such as one method to another. The labels are TERN’s names for the links. With all 38 classes showing, <code>hasAttribute</code> and <code>inDataset</code> links stay hidden until you pick a class that uses them, to keep the map readable. Where a class sits on the map has no meaning in the ontology.</p>
+<p class="key"><b class="o">→ red</b> links go out from the chosen class, <b class="i">← teal</b> links come in. <b class="k">Black</b> links (white in dark mode) point from a class to its parent class. Grey links don’t involve the chosen class. A loop (<b class="o">↻</b>) links one thing to another of the same class, such as one method to another. The labels are TERN’s names for the links. Where a class sits on the map has no meaning in the ontology.</p>
 </div>
 <aside id="pane" aria-labelledby="name" hidden><div><h2 id="name" aria-live="polite"></h2><button class="b" id="shut">Close</button></div><section id="card" tabindex="-1"></section></aside></main>
 <footer><p>Built from version 0.9.0 of the <a href="https://github.com/ternaustralia/ontology_tern">TERN ontology</a>, its SHACL shapes and its <a href="https://github.com/ternaustralia/ontology_tern/tree/master/docs/diagrams">17 diagrams</a>, read on 24 December 2026. Definitions are TERN Australia’s, with markup removed, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. This is an independent page, not an official TERN product.</p>
@@ -79,17 +79,16 @@ footer{background:#ececec;color:#555;padding-block:14px;font-size:11px}footer p{
 const D=/*DATA*/null;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
 const loc=k=>k.split(':')[1],K=Object.keys(D),byLoc=Object.fromEntries(K.map(k=>[loc(k),k])),show=k=>k.startsWith('tern:')?loc(k):k;
-const P={Platform:[85,95],Deployment:[235,95],System:[160,190],Sampler:[85,300],Sensor:[235,300],Calibration:[160,400],Procedure:[85,515],Method:[235,515],Input:[85,632],
-Survey:[405,95],SiteVisit:[555,95],Sampling:[480,190],Observation:[480,300],ObservationCollection:[480,410,190],Intervention:[480,530],
-FeatureOfInterest:[800,95,160],Sample:[800,190],Site:[688,290],Transect:[876,330],MaterialSample:[800,430],IGSN:[800,540],
-Result:[1080,95],Value:[1080,202],Taxon:[1028,290,96],Float:[1132,290,96],Integer:[1028,342,96],Text:[1132,342,96],Boolean:[1028,394,96],Date:[1132,394,96],DateTime:[1028,446,96],IRI:[1132,446,96],Attribute:[1080,550],
-RDFDataset:[100,700],Association:[275,700,150],Attribution:[450,700,150],Instant:[665,700],Interval:[875,700],Duration:[1085,700]};
+const P={Platform:[95,88],Deployment:[245,88],System:[141,169],Sampler:[73,272],Sensor:[273,285],Calibration:[74,362],Procedure:[82,478],Method:[223,448],Input:[146,565],
+Survey:[411,88],SiteVisit:[585,88],Sampling:[461,174],Observation:[469,285],ObservationCollection:[477,437,160],Intervention:[520,588],
+FeatureOfInterest:[785,88,134],Sample:[878,194],Site:[656,268],Transect:[827,401],MaterialSample:[712,517,120],IGSN:[865,614],
+Result:[1122,88],Value:[1073,211],Taxon:[1004,290,80],Float:[1126,290,80],Integer:[1004,342,80],Text:[1126,342,80],Boolean:[1004,394,80],Date:[1126,394,80],DateTime:[1004,446,80],IRI:[1126,446,80],Attribute:[1055,577],
+RDFDataset:[104,706],Association:[261,706,126],Attribution:[540,706,126],Instant:[711,662],Interval:[877,706],Duration:[1082,706,112]};
 const G=/*DIAGRAMS*/null;
 // Classes and properties in TERN's files that the page has no place for, so that search can say so
 const H=/*HIDDEN*/null;
 // TERN's general definition, notes, example and references for each property
 const A=/*ABOUT*/null;
-const hub=/:(hasAttribute|inDataset)$/;
 // edges, merged per ordered pair
 const E=[],pair={};
 for(const k of K){for(const s of D[k].s)if(D[s])E.push({a:k,b:s,sub:1});
@@ -98,22 +97,31 @@ for(const k of K){for(const s of D[k].s)if(D[s])E.push({a:k,b:s,sub:1});
 const drawn=e=>{const n=G[lens].links[loc(e.a)]?.[loc(e.b)]||[];if(e.sub)return n.includes('parent')?e:null;const ps=e.ps.filter(p=>n.includes(loc(p)));return ps.length?{...e,ps}:null};
 let sel=byLoc.Observation,lens='',req=false,inh=true;
 const ups=k=>{const r=[],q=[...D[k].s];while(q.length){const s=q.shift();if(D[s]&&!r.includes(s)){r.push(s);q.push(...D[s].s)}}return r};
-const box=k=>{const[x,y,w=134]=P[loc(k)];return{x,y,w,h:42}};
+const box=k=>{const[x,y,w=108]=P[loc(k)];return{x,y,w,h:32}};
 const edge=(b,dx,dy)=>{const s=Math.min(dx?(b.w/2+3)/Math.abs(dx):9e9,dy?(b.h/2+3)/Math.abs(dy):9e9);return[b.x+dx*s,b.y+dy*s]};
 // A link from a class to itself is a small loop on the right of its box.
-const loop=e=>{const b=box(e.a),x=b.x+b.w/2+3;return`M${x},${b.y-9}C${x+22},${b.y-20} ${x+22},${b.y+20} ${x},${b.y+9}`};
-function line(e){if(e.a===e.b)return loop(e);const A=box(e.a),B=box(e.b),dx=B.x-A.x,dy=B.y-A.y,n=Math.hypot(dx,dy),c=e.sub?0:Math.min(26,n*.08),mx=(A.x+B.x)/2-dy/n*c,my=(A.y+B.y)/2+dx/n*c,s=edge(A,mx-A.x,my-A.y),t=edge(B,mx-B.x,my-B.y);return`M${s.map(Math.round)}Q${Math.round(mx)},${Math.round(my)} ${t.map(Math.round)}`}
+const loop=e=>{const b=box(e.a),x=b.x+b.w/2+3;return`M${x},${b.y-7}C${x+20},${b.y-17} ${x+20},${b.y+17} ${x},${b.y+7}`};
+// Each link bends just enough to stay out from behind other boxes, and apart from other links between the same two.
+const routed=new Map,mids={};
+function line(e){const id=e.a+'>'+e.b+(e.sub?'^':'');if(routed.has(id))return routed.get(id);let d;if(e.a===e.b)d=loop(e);else{
+ const A=box(e.a),B=box(e.b),dx=B.x-A.x,dy=B.y-A.y,n=Math.hypot(dx,dy),base=e.sub?0:Math.min(26,n*.08),others=K.filter(k=>k!==e.a&&k!==e.b).map(box),near=mids[[e.a,e.b].sort()]??=[];let best;
+ for(const c of[base,-base,...[20,40,60,80,105,130,160,195,235,280].flatMap(v=>[v,-v])]){
+  const mx=(A.x+B.x)/2-dy/n*c,my=(A.y+B.y)/2+dx/n*c,s=edge(A,mx-A.x,my-A.y),f=edge(B,mx-B.x,my-B.y);let cost=Math.abs(c)*.12+(c<0?.5:0);
+  for(let i=1;i<60;i++){const u=i/60,x=(1-u)**2*s[0]+2*u*(1-u)*mx+u*u*f[0],y=(1-u)**2*s[1]+2*u*(1-u)*my+u*u*f[1];if(x<14||x>1186||y<14||y>766||others.some(b=>Math.abs(x-b.x)<b.w/2+4&&Math.abs(y-b.y)<b.h/2+4))cost+=16}
+  const m=[(s[0]+2*mx+f[0])/4,(s[1]+2*my+f[1])/4];if(near.some(q=>Math.hypot(q[0]-m[0],q[1]-m[1])<9))cost+=12;
+  if(!best||cost<best.cost)best={cost,m,d:`M${s.map(Math.round)}Q${Math.round(mx)},${Math.round(my)} ${f.map(Math.round)}`}}
+ near.push(best.m);d=best.d}
+ routed.set(id,d);return d}
 function map(){
  const inL=lens?new Set(G[lens].classes):null,nb=new Set,lab={};
  const vis=lens?E.map(e=>drawn(e)).filter(Boolean):E;
  const parts=[[],[]];
  for(const e of vis){const o=e.a===sel,i=e.b===sel,on=o||i;if(on){nb.add(e.a).add(e.b);if(!e.sub){const n=loc(o?e.b:e.a);for(const p of e.ps)(lab[n]??=[]).push([o?'o':'i',(o&&i?'↻ ':o?'→ ':'← ')+loc(p)])}}
-  else if(!lens&&!e.sub&&e.ps.every(p=>hub.test(p)))continue;
   parts[on?1:0].push(`<path class="${on?(e.sub?'k':o?'o':'i'):'off'}" d="${line(e)}" marker-end="url(#arr-${on?(e.sub?'k':o?'o':'i'):'off'})"/>`)}
  $('map').innerHTML=`<defs>${['off','o','i','k'].map(c=>`<marker id="arr-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="${c}" d="M1 1L9 5L1 9"/></marker>`).join('')}</defs>`
  +parts[0].join('')+parts[1].join('')
- +K.map(k=>{const b=box(k),n=loc(k),dim=inL&&!inL.has(n);return`<g class="c${k===sel?' sel':nb.has(k)?' nb':''}${dim?' dim':''}" data-k="${k}" role="button" tabindex="0" aria-label="${k}" aria-pressed="${k===sel}"><rect x="${b.x-b.w/2}" y="${b.y-21}" width="${b.w}" height="42" rx="5"/><text x="${b.x}" y="${b.y+6}">${show(k)}</text></g>`}).join('')
- +Object.entries(lab).map(([n,a])=>a.map(([c,t],i)=>`<text class="lb ${c}" x="${P[n][0]}" y="${P[loc(sel)][1]>P[n][1]?P[n][1]-27:P[n][1]+23}" dy="${P[loc(sel)][1]>P[n][1]?-(a.length-1-i)*1.25:.95+i*1.25}em">${t}</text>`).join('')).join('')
+ +K.map(k=>{const b=box(k),n=loc(k),dim=inL&&!inL.has(n);return`<g class="c${k===sel?' sel':nb.has(k)?' nb':''}${dim?' dim':''}" data-k="${k}" role="button" tabindex="0" aria-label="${k}" aria-pressed="${k===sel}"><rect x="${b.x-b.w/2}" y="${b.y-b.h/2}" width="${b.w}" height="${b.h}" rx="4"/><text x="${b.x}" y="${b.y}" dy=".35em">${show(k)}</text></g>`}).join('')
+ +Object.entries(lab).map(([n,a])=>a.map(([c,t],i)=>`<text class="lb ${c}" x="${P[n][0]}" y="${P[loc(sel)][1]>P[n][1]?P[n][1]-21:P[n][1]+18}" dy="${P[loc(sel)][1]>P[n][1]?-(a.length-1-i)*1.25:.95+i*1.25}em">${t}</text>`).join('')).join('')
  // keep long labels inside the map
  for(const l of $('map').querySelectorAll('.lb')){const b=l.getBBox(),d=Math.max(0,16-b.x)-Math.max(0,b.x+b.width-1184);if(d)l.setAttribute('x',+l.getAttribute('x')+d)}}
 const kchip=k=>D[k]?`<button class="chip" data-k="${k}">${k}</button>`:`<span class="ext">${esc(k)}</span>`;
@@ -182,9 +190,10 @@ document.addEventListener('change',e=>{if(e.target.id==='req'||e.target.id==='in
 $('map').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.k);reveal('map')}});
 const linked=()=>{const h=location.hash.slice(1).toLowerCase();return K.find(k=>loc(k).toLowerCase()===h)};
 addEventListener('hashchange',()=>{const k=linked();if(k&&k!==sel){pick(k);$('card').scrollTop=0}});
-// The class button text scales with the map. The pane text is 0.7 of it and the footer 0.5 (see the CSS).
-// The pane is also as tall as the map, and scrolls inside. Link names on the map are 0.7 too, but never under 9px on screen.
-new ResizeObserver(()=>{const m=$('map').getScreenCTM();if(m)document.documentElement.style.setProperty('--button',(16*m.a).toFixed(2)+'px');if(m)$('map').style.setProperty('--label',Math.max(11.2,9/m.a).toFixed(2)+'px');document.documentElement.style.setProperty('--map-height',$('sc').offsetHeight+'px')}).observe($('map'));
+// Text sizes follow the map's scale: class names 13 map units, link names 10, but never under 9.5px and 9px on screen.
+// --button is 16 map units. The pane text is 0.7 of it and the footer 0.5 (see the CSS). The pane is as tall as the map.
+new ResizeObserver(()=>{const m=$('map').getScreenCTM(),set=(e,n,v)=>e.style.setProperty(n,v.toFixed(2)+'px');if(!m)return;
+ set($('map'),'--name',Math.max(13,9.5/m.a));set($('map'),'--label',Math.max(10,9/m.a));set(document.documentElement,'--button',16*m.a);set(document.documentElement,'--map-height',$('sc').offsetHeight)}).observe($('map'));
 const start=s=>{if(G[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=linked()||sel;fit();draw();pane(s.open??wide.matches)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({lens,req,inh,open:!$('pane').hidden}));hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
 }</script></body></html>
