@@ -35,7 +35,7 @@ button{cursor:pointer}button.b{width:auto;font-weight:600}
 #map g.c{cursor:pointer}#map g.c rect{fill:var(--node);stroke:var(--line);stroke-width:1.4}#map g.c text{font-size:16px;font-weight:600;fill:var(--ink);text-anchor:middle}
 #map g.c:hover rect{stroke:var(--ink);stroke-width:2.4}#map g.c.nb rect{stroke:var(--ink);stroke-width:2}#map g.c.sel rect{fill:var(--sun);stroke:var(--ink);stroke-width:2.4}#map g.c.sel text{fill:var(--dark)}
 #map g.c.dim{opacity:.32}#map g.c:focus-visible{outline:none}#map g.c:focus-visible rect{stroke:var(--out);stroke-width:4}
-#map .lb{font-size:14px;font-weight:600;text-anchor:middle;paint-order:stroke;stroke:var(--field);stroke-width:4px;pointer-events:none}#map .lb.o{fill:var(--out)}#map .lb.i{fill:var(--in)}
+#map .lb{font-size:var(--label,11.2px);font-weight:600;text-anchor:middle;paint-order:stroke;stroke:var(--field);stroke-width:3px;pointer-events:none}#map .lb.o{fill:var(--out)}#map .lb.i{fill:var(--in)}
 .key{font-size:14px;color:var(--soft);margin:10px 0 0}.key b.o{color:var(--out)}.key b.i{color:var(--in)}.key b.k{color:var(--ink)}
 #pane{container-type:inline-size;margin-block:14px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);overflow:hidden}
 #pane>div{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--sun);color:var(--dark);padding:10px 12px 10px 16px}#pane h2{margin:0;font-size:clamp(24px,3vw,30px)}#shut{flex:none}
@@ -112,7 +112,7 @@ function map(){
  $('map').innerHTML=`<defs>${['off','o','i','k'].map(c=>`<marker id="arr-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="${c}" d="M1 1L9 5L1 9"/></marker>`).join('')}</defs>`
  +parts[0].join('')+parts[1].join('')
  +K.map(k=>{const b=box(k),n=loc(k),dim=inL&&!inL.has(n);return`<g class="c${k===sel?' sel':nb.has(k)?' nb':''}${dim?' dim':''}" data-k="${k}" role="button" tabindex="0" aria-label="${k}" aria-pressed="${k===sel}"><rect x="${b.x-b.w/2}" y="${b.y-21}" width="${b.w}" height="42" rx="5"/><text x="${b.x}" y="${b.y+6}">${show(k)}</text></g>`}).join('')
- +Object.entries(lab).map(([n,a])=>a.map(([c,t],i)=>`<text class="lb ${c}" x="${P[n][0]}" y="${P[loc(sel)][1]>P[n][1]?P[n][1]-28-(a.length-1-i)*17:P[n][1]+37+i*17}">${t}</text>`).join('')).join('')
+ +Object.entries(lab).map(([n,a])=>a.map(([c,t],i)=>`<text class="lb ${c}" x="${P[n][0]}" y="${P[loc(sel)][1]>P[n][1]?P[n][1]-27:P[n][1]+23}" dy="${P[loc(sel)][1]>P[n][1]?-(a.length-1-i)*1.25:.95+i*1.25}em">${t}</text>`).join('')).join('')
  // keep long labels inside the map
  for(const l of $('map').querySelectorAll('.lb')){const b=l.getBBox(),d=Math.max(0,16-b.x)-Math.max(0,b.x+b.width-1184);if(d)l.setAttribute('x',+l.getAttribute('x')+d)}}
 const kchip=k=>D[k]?`<button class="chip" data-k="${k}">${k}</button>`:`<span class="ext">${esc(k)}</span>`;
@@ -182,8 +182,8 @@ $('map').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(
 const linked=()=>{const h=location.hash.slice(1).toLowerCase();return K.find(k=>loc(k).toLowerCase()===h)};
 addEventListener('hashchange',()=>{const k=linked();if(k&&k!==sel){pick(k);$('card').scrollTop=0}});
 // The class button text scales with the map. The pane text is 0.7 of it and the footer 0.5 (see the CSS).
-// The pane is also as tall as the map, and scrolls inside.
-new ResizeObserver(()=>{const m=$('map').getScreenCTM();if(m)document.documentElement.style.setProperty('--button',(16*m.a).toFixed(2)+'px');document.documentElement.style.setProperty('--map-height',$('sc').offsetHeight+'px')}).observe($('map'));
+// The pane is also as tall as the map, and scrolls inside. Link names on the map are 0.7 too, but never under 9px on screen.
+new ResizeObserver(()=>{const m=$('map').getScreenCTM();if(m)document.documentElement.style.setProperty('--button',(16*m.a).toFixed(2)+'px');if(m)$('map').style.setProperty('--label',Math.max(11.2,9/m.a).toFixed(2)+'px');document.documentElement.style.setProperty('--map-height',$('sc').offsetHeight+'px')}).observe($('map'));
 const start=s=>{if(G[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=linked()||sel;fit();draw();pane(s.open??wide.matches)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({lens,req,inh,open:!$('pane').hidden}));hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
 }</script></body></html>
