@@ -5,12 +5,12 @@ An interactive map of 38 classes from the [TERN ontology](https://github.com/ter
 Open `index.html` in a browser. There is nothing to install.
 
 - Click any of the 38 classes to open a pop-up with its links, properties and cardinalities.
-- Show only the classes in one of TERN's 17 source diagrams.
+- Choose one of TERN's 17 source diagrams to see only the classes and links it draws.
 - Search by class or property name.
 
 ## Rebuild
 
-After editing `src/page.src.html`:
+After editing `src/page.src.html` or `src/diagrams.json`:
 
 ```
 python3 src/build.py
@@ -28,6 +28,10 @@ python3 src/build.py
 
 Class and property definitions come from version 0.9.0 of the TERN ontology by TERN Australia, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Markup was removed from the text. This is an independent page, not an official TERN product.
 
-Where the diagrams and the SHACL shapes differ, the page follows the shapes. There is one exception: `hasMethod` on `Procedure` links to `Method` because TERN's description says so, although the shape only asks for an IRI.
+Properties, counts, rules and the full map follow the SHACL shapes. Choosing a diagram limits the map to the links that diagram draws, and a note lists where it differs from the shapes. There is one exception to the shapes: `hasMethod` and `rdf:value` on `Procedure` link to `Method` because TERN's descriptions say so, although the shapes only ask for an IRI.
 
-Which classes appear in each diagram was read from the diagram images by hand. The layout of the map is this page's own and has no meaning in the ontology.
+A class also has to meet its parents' rules, so with "Include inherited" on, each count is the strictest one that applies.
+
+`src/diagrams.json` lists the classes and links in each diagram. The links were worked out from the shapes at TERN commit `453e009`, the one that added the last diagram, and checked by eye against the images. `extract.py` does not update this file, so check it by hand if TERN changes a diagram.
+
+The map has 38 classes. It leaves out the classes that no diagram draws (the page footer lists them), classes from other ontologies such as `skos:Concept`, and TERN's separate EcoPlots shapes. The layout of the map is this page's own and has no meaning in the ontology.

@@ -29,17 +29,40 @@ def path(p):
         i=s.value(x,SH.inversePath)
         return '^'+q(i) if i else 'complex'
     return q(x)
+def kind(p):
+    x=s.value(p,SH.nodeKind)   # a few shapes put a blank node here, which names no kind
+    return None if isinstance(x,BNode) else q(x)
+def allowed(p):
+    r=[q(x) for l in s.objects(p,SH['in']) for x in Collection(s,l)]+[q(x) for x in s.objects(p,SH.hasValue)]
+    return [str(x) for x in r]
+def text(n): return str(s.value(n,SDO.description) or s.value(n,SH.description) or s.value(n,SDO.name) or '')
+def option(n):
+    # Name the property when TERN's own text leaves it out.
+    p=s.value(n,SH.path); d=text(n)
+    return f'`{q(p)}`: {d}' if isinstance(p,URIRef) and q(p) not in d else d
+def rules(n):
+    # A rule on the whole class: at least one of these options has to hold.
+    r=[]
+    for l in s.objects(n,SH['or']):
+        paths=[]; options=list(Collection(s,l))
+        for i in options:
+            ps=[p for p in s.objects(i,SH.property)]
+            if len(ps)==1 and s.value(ps[0],SH.minCount) and isinstance(s.value(ps[0],SH.path),URIRef) and not s.value(ps[0],SH.qualifiedValueShape): paths.append(path(ps[0]))
+        if len(paths)==len(options): r.append(dict(d=str(s.value(n,SH.message)),any=paths,options=[]))
+        else: r.append(dict(d=text(n),any=[],options=[option(i) for i in options]))
+    return r
 out={}
-for c in set(o.subjects(RDF.type,OWL.Class)):
+for c in sorted(set(o.subjects(RDF.type,OWL.Class))):
     if isinstance(c,BNode): continue
     d=lambda p:str(o.value(c,p)) if o.value(c,p) else None
     out[q(c)]=dict(label=d(SKOS.prefLabel) or d(RDFS.label),df=d(SKOS.definition) or d(RDFS.comment),note=d(SKOS.scopeNote),ex=d(SKOS.example),
-      sup=[q(x) for x in o.objects(c,RDFS.subClassOf) if not isinstance(x,BNode)],status=q(o.value(c,URIRef('http://purl.org/linked-data/registry#status'))),props=[])
-for n in s.subjects(RDF.type,SH.NodeShape):
+      sup=sorted(q(x) for x in o.objects(c,RDFS.subClassOf) if not isinstance(x,BNode)),status=q(o.value(c,URIRef('http://purl.org/linked-data/registry#status'))),props=[],rules=[])
+for n in sorted(s.subjects(RDF.type,SH.NodeShape)):
     for c in s.objects(n,SH.targetClass):
-        e=out.setdefault(q(c),dict(label=str(s.value(n,RDFS.label)),df=str(s.value(n,SDO.description)),note=None,ex=None,sup=[],status=None,props=[]))
+        e=out.setdefault(q(c),dict(label=str(s.value(n,RDFS.label)),df=str(s.value(n,SDO.description)),note=None,ex=None,sup=[],status=None,props=[],rules=[]))
+        e['rules']+=rules(n)
         for p in s.objects(n,SH.property):
-            e['props'].append(dict(p=path(p),n=str(s.value(p,SDO.name) or s.value(p,SH.name) or ''),d=str(s.value(p,SDO.description) or s.value(p,SH.description) or ''),t=targets(p),min=s.value(p,SH.minCount) and int(s.value(p,SH.minCount)),max=s.value(p,SH.maxCount) and int(s.value(p,SH.maxCount)),k=q(s.value(p,SH.nodeKind)),st=q(s.value(p,URIRef('http://purl.org/linked-data/registry#status')))))
+            e['props'].append(dict(p=path(p),n=str(s.value(p,SDO.name) or s.value(p,SH.name) or ''),d=str(s.value(p,SDO.description) or s.value(p,SH.description) or ''),t=targets(p),min=s.value(p,SH.minCount) and int(s.value(p,SH.minCount)),max=s.value(p,SH.maxCount) and int(s.value(p,SH.maxCount)),k=kind(p),allowed=allowed(p),st=q(s.value(p,URIRef('http://purl.org/linked-data/registry#status')))))
         e['props'].sort(key=lambda x:x['p'])
 json.dump(out,open(Path(__file__).with_name('onto.json'),'w'),indent=1)
 for k in sorted(out):
