@@ -35,7 +35,7 @@ button{cursor:pointer}button.b{width:auto;font-weight:600}
 #map g.c{cursor:pointer}#map g.c rect{fill:var(--node);stroke:var(--line);stroke-width:1.4}#map g.c text{font-size:var(--name,13px);font-weight:600;fill:var(--ink);text-anchor:middle}
 #map g.c:hover rect{stroke:var(--ink);stroke-width:2.4}#map g.c.nb rect{stroke:var(--ink);stroke-width:2}#map g.c.sel rect{fill:var(--sun);stroke:var(--ink);stroke-width:2.4}#map g.c.sel text{fill:var(--dark)}
 #map g.c.dim{opacity:.32}#map g.c:focus-visible{outline:none}#map g.c:focus-visible rect{stroke:var(--out);stroke-width:4}
-#map .zt{font-size:var(--name,13px);fill:var(--soft)}#map .lb{font-size:var(--label,10px);font-weight:600;text-anchor:middle;paint-order:stroke;stroke:var(--field);stroke-width:3px;pointer-events:none}#map .lb.o{fill:var(--out)}#map .lb.i{fill:var(--in)}
+#map g.c .tag.tag rect{fill:var(--sun);stroke:var(--dark);stroke-width:.8}#map g.c .tag.tag text{font-size:var(--label,10px);fill:var(--dark)}#map .zt{font-size:var(--name,13px);fill:var(--soft)}#map .lb{font-size:var(--label,10px);font-weight:600;text-anchor:middle;paint-order:stroke;stroke:var(--field);stroke-width:3px;pointer-events:none}#map .lb.o{fill:var(--out)}#map .lb.i{fill:var(--in)}
 .key{font-size:14px;color:var(--soft);margin:10px 0 0}.key b.o{color:var(--out)}.key b.i{color:var(--in)}.key b.k{color:var(--ink)}
 #loose{container-type:inline-size}#pane{container-type:inline-size;margin-block:14px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);overflow:hidden}
 #pane>div{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--sun);color:var(--dark);padding:10px 12px 10px 16px}#pane h2{margin:0;font-size:clamp(24px,3vw,30px)}#shut{flex:none}
@@ -50,10 +50,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:start;bor
 td:nth-child(1){width:52%}td:nth-child(2){white-space:nowrap;width:100px}tr.g td{font-weight:600;background:var(--field);padding:8px 12px}
 td b{overflow-wrap:anywhere}td p{margin:2px 0 0;font-size:14px;color:var(--soft)}.must{font-weight:800;color:var(--out)}
 code{font-family:"Overpass Mono",ui-monospace,monospace;font-size:.93em}code{overflow-wrap:anywhere}
-.or{color:var(--soft);margin-right:12px}:is(.note,td) a{color:inherit;overflow-wrap:anywhere}.new{font-size:13px;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 5px;white-space:nowrap}td p,td summary{overflow-wrap:anywhere}td p.own{color:var(--ink)}td p.must{color:var(--out);font-weight:600}td details,.key details{font-size:14px}summary{cursor:pointer;min-height:28px}.note p{margin:0 0 6px}.note ul,.key ul{margin:0;padding-inline-start:20px}#about p{margin:0 0 4px}.key a{color:inherit}.key code{overflow-wrap:anywhere}
+.or{color:var(--soft);margin-right:12px}:is(.note,td) a{color:inherit;overflow-wrap:anywhere}.gone{font-size:13px;background:var(--sun);color:var(--dark);font-weight:600;border-radius:4px;padding:1px 6px;white-space:nowrap}.new{font-size:13px;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 5px;white-space:nowrap}td p,td summary{overflow-wrap:anywhere}td p.own{color:var(--ink)}td p.must{color:var(--out);font-weight:600}td details,.key details{font-size:14px}summary{cursor:pointer;min-height:28px}.note p{margin:0 0 6px}.note ul,.key ul{margin:0;padding-inline-start:20px}#about p{margin:0 0 4px}.key a{color:inherit}.key code{overflow-wrap:anywhere}
 .exp{display:inline-block;background:var(--sun);color:var(--dark);font-weight:600;font-size:14px;padding:3px 8px;margin:0 0 10px}
 footer{background:#ececec;color:#555;padding-block:14px;font-size:11px}footer p{margin:0 0 .5em}footer a{color:inherit}
-@media(min-width:1200px){#pane{font-size:max(11px,.7*var(--button,16px))}footer{font-size:max(9px,.5*var(--button,16px))}#pane :is(.lead,.note,.chip,.ext,.or,.new,.exp,table,td p,details){font-size:1em}
+@media(min-width:1200px){#pane{font-size:max(11px,.7*var(--button,16px))}footer{font-size:max(9px,.5*var(--button,16px))}#pane :is(.lead,.note,.chip,.ext,.or,.new,.gone,.exp,table,td p,details){font-size:1em}
 #pane h2{font-size:1.7em}#pane h3{font-size:1.2em;margin:1.4em 0 .4em}#pane>div{padding:.6em .8em .6em 1em}#card{padding:1em;gap:1.6em 2.4em}#card>div>:first-child{margin-top:0}
 #pane .b{min-height:28px;padding:.2em .8em}#pane .chip{min-height:24px;padding:.2em 0 .1em;margin:0 .8em .3em 0}#pane :is(.ext,.or){margin-right:.8em}.opts label{min-height:28px}.opts input{width:1.2em;height:1.2em}#pane summary{min-height:24px}
 #pane :is(th,td){padding-block:.6em}#pane td:nth-child(2){width:6.7em}}
@@ -120,6 +120,8 @@ function line(e){const id=e.a+'>'+e.b+(e.sub?'^':'');if(routed.has(id))return ro
   if(!best||cost<best.cost)best={cost,m,d:`M${s.map(Math.round)}Q${Math.round(mx)},${Math.round(my)} ${f.map(Math.round)}`}}
  near.push(best.m);d=best.d}
  routed.set(id,d);return d}
+// fit the background of each "deprecated" tag to its text
+function tags(){for(const g of $('map').querySelectorAll('.tag')){const b=g.lastChild.getBBox(),q=g.firstChild;for(const[n,v]of Object.entries({x:b.x-5,y:b.y,width:b.width+10,height:b.height,rx:3}))q.setAttribute(n,v)}}
 function map(){
  const inL=lens?diagram(lens):null,nb=new Set,lab={};
  const vis=lens?E.filter(e=>inL.has(loc(e.a))&&inL.has(loc(e.b))):E;
@@ -128,11 +130,13 @@ function map(){
   parts[on?1:0].push(`<path class="${on?(e.sub?'k':o?'o':'i'):'off'}" d="${line(e)}" marker-end="url(#arr-${on?(e.sub?'k':o?'o':'i'):'off'})"/>`)}
  $('map').innerHTML=`<defs>${['off','o','i','k'].map(c=>`<marker id="arr-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="${c}" d="M1 1L9 5L1 9"/></marker>`).join('')}</defs>`
  +(lens||!alone.length?'':`<text class="zt" x="24" y="${Math.min(...alone.map(k=>P[loc(k)][1]))}" dy=".35em">Not linked to other classes</text>`)+parts[0].join('')+parts[1].join('')
- +K.map(k=>{const b=box(k),n=loc(k),dim=inL&&!inL.has(n);return`<g class="c${k===sel?' sel':nb.has(k)?' nb':''}${dim?' dim':''}" data-k="${k}" role="button" tabindex="0" aria-label="${k}" aria-pressed="${k===sel}"><rect x="${b.x-b.w/2}" y="${b.y-b.h/2}" width="${b.w}" height="${b.h}" rx="4"/><text x="${b.x}" y="${b.y}" dy=".35em">${show(k)}</text></g>`}).join('')
- +Object.entries(lab).map(([n,a])=>a.map(([c,t],i)=>`<text class="lb ${c}" x="${P[n][0]}" y="${P[loc(sel)][1]>P[n][1]?P[n][1]-21:P[n][1]+18}" dy="${P[loc(sel)][1]>P[n][1]?-(a.length-1-i)*1.25:.95+i*1.25}em">${t}</text>`).join('')).join('')
+ +K.map(k=>{const b=box(k),n=loc(k),dim=inL&&!inL.has(n);return`<g class="c${k===sel?' sel':nb.has(k)?' nb':''}${dim?' dim':''}" data-k="${k}" role="button" tabindex="0" aria-label="${k}${D[k].old?' deprecated':''}" aria-pressed="${k===sel}"><rect x="${b.x-b.w/2}" y="${b.y-b.h/2}" width="${b.w}" height="${b.h}" rx="4"/><text x="${b.x}" y="${b.y}" dy=".35em">${show(k)}</text>${D[k].old?` <g class="tag"><rect/><text x="${b.x}" y="${b.y-b.h/2-5}" dy=".35em">deprecated</text></g>`:''}</g>`}).join('')
+ +Object.entries(lab).map(([n,a])=>a.map(([c,t],i)=>`<text class="lb ${c}" x="${P[n][0]}" y="${P[loc(sel)][1]>P[n][1]?P[n][1]-(D[byLoc[n]].old?34:21):P[n][1]+18}" dy="${P[loc(sel)][1]>P[n][1]?-(a.length-1-i)*1.25:.95+i*1.25}em">${t}</text>`).join('')).join('')
+ tags();
  // keep long labels inside the map
  for(const l of $('map').querySelectorAll('.lb')){const b=l.getBBox(),d=Math.max(0,16-b.x)-Math.max(0,b.x+b.width-1184);if(d)l.setAttribute('x',+l.getAttribute('x')+d)}}
-const kchip=k=>D[k]?`<button class="chip" data-k="${k}">${k}</button>`:`<span class="ext">${esc(k)}</span>`;
+const gone=' <span class="gone">deprecated</span>';
+const kchip=k=>D[k]?`<button class="chip" data-k="${k}">${k}${D[k].old?gone:''}</button>`:`<span class="ext">${esc(k)}</span>`;
 const many=(a,b)=>a===1&&b===1?'<span class="must">exactly 1</span>':a&&!b?'<span class="must">1 or more</span>':b===1?'0 or 1':'any number';
 const plain=(a,b)=>many(a,b).replace(/<[^>]*>/g,''),vague=['any value','IRI','Literal','IRI or literal','IRI or blank node'];
 const short=v=>v.startsWith('http')?v.split(/[/#]/).pop():v;
@@ -142,7 +146,7 @@ const same=s=>s.replace(/[\W_]+/g,'').toLowerCase();
 // What a property means: tern.ttl's own definition, then the shape's description where it says something else
 const meaning=(p,d)=>{const a=A[p]||{d:[],n:[],e:[],see:[],up:[],inv:[]},all=(x,c,w)=>x.map(v=>`<p class="${c}">${w}${md(v)}</p>`).join('');
  return all(a.d,'pdef','')+(d&&!a.d.some(v=>same(v)===same(d))?`<p class="shp">Shape: ${md(d)}</p>`:'')+all(a.n,'pnote','Note: ')+all(a.e,'pex','Example: ')+(a.up.length?`<p class="pup">Is a kind of ${a.up.join(', ')}</p>`:'')+(a.inv.length?`<p class="pinv">Inverse of ${a.inv.join(', ')}</p>`:'')+a.see.map(v=>`<p class="psee">See also: <a href="${esc(v)}">${esc(v)}</a></p>`).join('')};
-const row=({p:[p,,,t,d,x,iri,v,note,asks,words],a,b,notes,any})=>`<tr><td><b>${p}</b>${A[p]?.old?' <span class="new">deprecated</span>':''}${x?' <span class="new">experimental</span>':''}${meaning(p,d)}${note?`<p class="pnote">Shape note: ${md(note)}</p>`:''}${any?`<p class="must">${any.length===2?`This or ${any.find(q=>q!==p)} is required.`:`At least one of the ${any.length} properties in the extra rule is required.`}</p>`:''}${notes.map(n=>`<p class="own">${n}</p>`).join('')}</td><td>${many(a,b)}</td><td>${t.map(kchip).join(' <span class="or">or</span> ')}${iri?`<p>given as an IRI${iri>1?' or blank node':''}</p>`:''}${asks.length?`<p>Shape: ${asks.join(' or ')}</p>`:''}${words?`<p>Shape: ${md(words)}</p>`:''}${vals(v)}</td></tr>`;
+const row=({p:[p,,,t,d,x,iri,v,note,asks,words],a,b,notes,any})=>`<tr><td><b>${p}</b>${A[p]?.old?gone:''}${x?' <span class="new">experimental</span>':''}${meaning(p,d)}${note?`<p class="pnote">Shape note: ${md(note)}</p>`:''}${any?`<p class="must">${any.length===2?`This or ${any.find(q=>q!==p)} is required.`:`At least one of the ${any.length} properties in the extra rule is required.`}</p>`:''}${notes.map(n=>`<p class="own">${n}</p>`).join('')}</td><td>${many(a,b)}</td><td>${t.map(kchip).join(' <span class="or">or</span> ')}${iri?`<p>given as an IRI${iri>1?' or blank node':''}</p>`:''}${asks.length?`<p>Shape: ${asks.join(' or ')}</p>`:''}${words?`<p>Shape: ${md(words)}</p>`:''}${vals(v)}</td></tr>`;
 const chain=k=>[k,...(inh?ups(k):[])];
 // A class has to meet its parents' rules too, so each count is the strictest one along the chain.
 function groups(k){const cs=chain(k),seen={},g=cs.map(c=>[c,[]]),any=cs.flatMap(c=>D[c].r.map(r=>r[1])).filter(r=>r.length);
@@ -173,15 +177,15 @@ function center(){const s=$('sc'),z=$('map').getBoundingClientRect().width/1180;
 // Picking a class outside the chosen diagram goes back to the full map.
 const fit=()=>{if(lens&&!diagram(lens).has(loc(sel)))$('lens').value=lens=''};
 function pick(k){sel=k;fit();draw();center();if(location.hash.slice(1)!==loc(k))location.hash=loc(k)}
-$('loose').innerHTML=`<summary>${H.length} properties that TERN defines without saying which class uses them</summary><table class="stack"><thead><tr><th>Property</th><th></th><th>Value</th></tr></thead><tbody>${H.map(p=>`<tr><td><b>${p}</b>${A[p].old?' <span class="new">deprecated</span>':''}${meaning(p,'')}</td><td></td><td>${A[p].r.map(kchip).join(' <span class="or">or</span> ')||'<span class="ext">not stated</span>'}</td></tr>`).join('')}</tbody></table>`;
-$('lens').innerHTML=`<option value="">Diagram: Overall (all ${K.length} classes)</option>`+T.map(n=>`<option value="${n}">Diagram: ${n}</option>`).join('')+`<optgroup label="Other classes">${K.filter(k=>named(k)===loc(k)&&!T.includes(loc(k))).map(k=>`<option value="${loc(k)}">Diagram: ${show(k)}</option>`).join('')}</optgroup>`;
+$('loose').innerHTML=`<summary>${H.length} properties that TERN defines without saying which class uses them</summary><table class="stack"><thead><tr><th>Property</th><th></th><th>Value</th></tr></thead><tbody>${H.map(p=>`<tr><td><b>${p}</b>${A[p].old?gone:''}${meaning(p,'')}</td><td></td><td>${A[p].r.map(kchip).join(' <span class="or">or</span> ')||'<span class="ext">not stated</span>'}</td></tr>`).join('')}</tbody></table>`;
+$('lens').innerHTML=`<option value="">Diagram: Overall (all ${K.length} classes)</option>`+T.map(n=>`<option value="${n}">Diagram: ${n}</option>`).join('')+`<optgroup label="Other classes">${K.filter(k=>named(k)===loc(k)&&!T.includes(loc(k))).map(k=>`<option value="${loc(k)}">Diagram: ${show(k)}${D[k].old?' (deprecated)':''}</option>`).join('')}</optgroup>`;
 function setLens(l,move){lens=l;$('lens').value=l;if(l&&move)pick(byLoc[l.split('-')[0]]);else draw()}
 $('lens').onchange=e=>setLens(e.target.value,1);
 const hits=()=>{const q=$('q').value.trim().toLowerCase(),h=$('hits');h.hidden=!q;if(!q)return;const r=[];
  for(const k of K)if(k.toLowerCase().includes(q))r.push([k,'']);
  for(const k of K)for(const[p]of D[k].p)if(p.toLowerCase().includes(q))r.push([k,p]);
  const off=H.filter(x=>x.toLowerCase().includes(q));
- h.innerHTML=(r.slice(0,40).map(([k,p])=>`<button data-k="${k}">${p?`${p} <small>on ${show(k)}</small>`:`<b>${k}</b>`}</button>`).join('')||`<p>No class, or property of a class, has that name.</p>`)+(r.length>40?`<p>Showing 40 of ${r.length}. Type more to narrow the list.</p>`:'')+(off.length?`<p>Not tied to a class, so listed under the map: ${off.slice(0,12).map(esc).join(', ')}${off.length>12?` and ${off.length-12} more`:''}.</p>`:'')};
+ h.innerHTML=(r.slice(0,40).map(([k,p])=>`<button data-k="${k}">${p?`${p} <small>on ${show(k)}</small>${A[p]?.old?gone:''}`:`<b>${k}</b>${D[k].old?gone:''}`}</button>`).join('')||`<p>No class, or property of a class, has that name.</p>`)+(r.length>40?`<p>Showing 40 of ${r.length}. Type more to narrow the list.</p>`:'')+(off.length?`<p>Not tied to a class, so listed under the map: ${off.slice(0,12).map(p=>esc(p)+(A[p].old?' (deprecated)':'')).join(', ')}${off.length>12?` and ${off.length-12} more`:''}.</p>`:'')};
 $('q').oninput=$('q').onfocus=hits;
 $('q').onkeydown=e=>{if(e.key==='Enter')$('hits').querySelector('button')?.click()};
 // Arrow keys move between the search box and its results. Escape closes them.
@@ -202,7 +206,7 @@ addEventListener('hashchange',()=>{const k=linked();if(k&&k!==sel){pick(k);$('ca
 // Text sizes follow the map's scale: class names 13 map units, link names 10, but never under 9.5px and 9px on screen.
 // --button is 16 map units. The pane text is 0.7 of it and the footer 0.5 (see the CSS). The pane is as tall as the map.
 new ResizeObserver(()=>{const m=$('map').getScreenCTM(),set=(e,n,v)=>e.style.setProperty(n,v.toFixed(2)+'px');if(!m)return;
- set($('map'),'--name',Math.max(13,9.5/m.a));set($('map'),'--label',Math.max(10,9/m.a));set(document.documentElement,'--button',16*m.a);set(document.documentElement,'--map-height',$('sc').offsetHeight)}).observe($('map'));
+ set($('map'),'--name',Math.max(13,9.5/m.a));set($('map'),'--label',Math.max(10,9/m.a));tags();set(document.documentElement,'--button',16*m.a);set(document.documentElement,'--map-height',$('sc').offsetHeight)}).observe($('map'));
 const start=s=>{if(T.includes(s.lens)||byLoc[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=linked()||sel;fit();draw();pane(s.open??wide.matches)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({lens,req,inh,open:!$('pane').hidden}));hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
 }</script></body></html>
