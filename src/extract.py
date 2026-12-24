@@ -21,7 +21,7 @@ def targets(p):
     for x in s.objects(p,SH.node): r.append('node:'+q(x))
     for k in (SH['or'],SH.xone):
         for l in s.objects(p,k):
-            for i in Collection(s,l): r+=targets(i)
+            for i in Collection(s,l): r+=targets(i) or [k for k in [kind(i)] if k]   # an option can be just "any literal"
     return list(dict.fromkeys(r))
 def path(p):
     x=s.value(p,SH.path)
@@ -40,6 +40,7 @@ def option(n):
     # Name the property when TERN's own text leaves it out.
     p=s.value(n,SH.path); d=text(n)
     return f'`{q(p)}`: {d}' if isinstance(p,URIRef) and q(p) not in d else d
+RDFS_NOTE=URIRef(str(RDFS)+'scopeNote')   # TERN uses this once, on Method
 def rules(n):
     # A rule on the whole class: at least one of these options has to hold.
     r=[]
@@ -55,16 +56,19 @@ out={}
 for c in sorted(set(o.subjects(RDF.type,OWL.Class))):
     if isinstance(c,BNode): continue
     d=lambda p:str(o.value(c,p)) if o.value(c,p) else None
-    out[q(c)]=dict(label=d(SKOS.prefLabel) or d(RDFS.label),df=d(SKOS.definition) or d(RDFS.comment),note=d(SKOS.scopeNote),ex=d(SKOS.example),
+    out[q(c)]=dict(label=d(SKOS.prefLabel) or d(RDFS.label),df=d(SKOS.definition) or d(RDFS.comment),note='\n'.join(str(x) for p in (SKOS.scopeNote,RDFS_NOTE) for x in sorted(o.objects(c,p))) or None,see=sorted(str(x) for x in o.objects(c,RDFS.seeAlso)),ex=d(SKOS.example),
       sup=sorted(q(x) for x in o.objects(c,RDFS.subClassOf) if not isinstance(x,BNode)),status=q(o.value(c,URIRef('http://purl.org/linked-data/registry#status'))),props=[],rules=[])
 for n in sorted(s.subjects(RDF.type,SH.NodeShape)):
     for c in s.objects(n,SH.targetClass):
-        e=out.setdefault(q(c),dict(label=str(s.value(n,RDFS.label)),df=str(s.value(n,SDO.description)),note=None,ex=None,sup=[],status=None,props=[],rules=[]))
+        e=out.setdefault(q(c),dict(label=str(s.value(n,RDFS.label)),df=str(s.value(n,SDO.description)),note=None,see=[],ex=None,sup=[],status=None,props=[],rules=[]))
         e['rules']+=rules(n)
         for p in s.objects(n,SH.property):
-            e['props'].append(dict(p=path(p),n=str(s.value(p,SDO.name) or s.value(p,SH.name) or ''),d=str(s.value(p,SDO.description) or s.value(p,SH.description) or ''),t=targets(p),min=s.value(p,SH.minCount) and int(s.value(p,SH.minCount)),max=s.value(p,SH.maxCount) and int(s.value(p,SH.maxCount)),k=kind(p),allowed=allowed(p),st=q(s.value(p,URIRef('http://purl.org/linked-data/registry#status')))))
+            e['props'].append(dict(p=path(p),n=str(s.value(p,SDO.name) or s.value(p,SH.name) or ''),d=str(s.value(p,SDO.description) or s.value(p,SH.description) or ''),t=targets(p),min=s.value(p,SH.minCount) and int(s.value(p,SH.minCount)),max=s.value(p,SH.maxCount) and int(s.value(p,SH.maxCount)),k=kind(p),note=str(s.value(p,SKOS.scopeNote) or ''),allowed=allowed(p),st=q(s.value(p,URIRef('http://purl.org/linked-data/registry#status')))))
         e['props'].sort(key=lambda x:x['p'])
-json.dump(out,open(Path(__file__).with_name('onto.json'),'w'),indent=1)
+# Properties that tern.ttl defines and no shape uses
+used=set(s.objects(None,SH.path))
+unused=sorted({q(x) for t in (OWL.ObjectProperty,OWL.DatatypeProperty,OWL.AnnotationProperty,RDF.Property) for x in o.subjects(RDF.type,t) if x not in used})
+json.dump(dict(classes=out,unusedProperties=unused),open(Path(__file__).with_name('onto.json'),'w'),indent=1)
 for k in sorted(out):
     e=out[k]; print('##',k,'<',e['sup'],e['status'],'|',(e['df'] or '')[:110])
     for p in e['props']: print('  ',p['p'],p['min'],p['max'],p['t'],p['k'] if not p['t'] else '')

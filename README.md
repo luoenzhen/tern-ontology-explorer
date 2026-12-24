@@ -7,6 +7,7 @@ Open `index.html` in a browser. There is nothing to install.
 - Click any of the 38 classes to open its links, properties and cardinalities in a pane beside the map, or below it on small screens.
 - Choose one of TERN's 17 source diagrams to see only the classes and links it draws.
 - Search by class or property name.
+- A link from a class to itself shows as a small loop.
 
 ## Rebuild
 
@@ -34,4 +35,4 @@ A class also has to meet its parents' rules, so with "Include inherited" on, eac
 
 `src/diagrams.json` lists the classes and links in each diagram. The links were worked out from the shapes at TERN commit `453e009`, the one that added the last diagram, and checked by eye against the images. `extract.py` does not update this file, so check it by hand if TERN changes a diagram.
 
-The map has 38 classes. It leaves out the classes that no diagram draws (the page footer lists them), classes from other ontologies such as `skos:Concept`, and TERN's separate EcoPlots shapes. The layout of the map is this page's own and has no meaning in the ontology.
+The map has 38 classes. It leaves out the classes that no diagram draws (the page footer lists them), classes from other ontologies such as `skos:Concept`, properties that TERN defines but its main shapes file does not use, and TERN's separate EcoPlots and DCAT shapes. The layout of the map is this page's own and has no meaning in the ontology.

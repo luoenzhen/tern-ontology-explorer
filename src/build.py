@@ -4,7 +4,7 @@ Usage: python src/build.py
 """
 from pathlib import Path
 import json,re
-d=json.load(open(Path(__file__).with_name('onto.json')))
+src=json.load(open(Path(__file__).with_name('onto.json'))); d=src['classes']
 diagrams=json.load(open(Path(__file__).with_name('diagrams.json')))
 def clean(t):
     if not t: return ''
@@ -20,14 +20,19 @@ for k in keys:
     for p in e['props']:
         if p['p']=='complex': rules.append([clean(p['d']),[],[]]); continue
         mn=int(p['min'] or 0); mx=int(p['max']) if p['max'] else 0
-        t=[fix(x) for x in p['t']]
+        kinds={'sh:IRI':'IRI','sh:Literal':'Literal','sh:IRIOrLiteral':'IRI or literal','sh:BlankNodeOrIRI':'IRI or blank node'}
+        t=[kinds.get(x) or fix(x) for x in p['t']]
         if not t and 'given as the IRI of a `tern:Method`' in p['d']: t=['tern:Method']   # TERN's description says so, the shape only asks for an IRI
-        if not t: t=[{'sh:IRI':'IRI','sh:Literal':'Literal','sh:IRIOrLiteral':'IRI or literal','sh:BlankNodeOrIRI':'IRI or blank node'}.get(p['k'],'any value')]
+        if not t: t=[kinds.get(p['k'],'any value')]
         iri=int(p['k']=='sh:IRI' and t!=['IRI']); new=int((p['st'] or '').endswith('Experimental'))
-        ps.append([fix(p['p']),mn,mx,t,clean(p['d']),new,iri,p['allowed']])
-    out[k]=dict(d=clean(e['df']),n=clean(e['note']),e=clean(e['ex']).replace('**','').replace('\n',' '),s=[x for x in e['sup']],x=(e['status'] or '').endswith('Experimental'),p=ps,r=rules)
+        ps.append([fix(p['p']),mn,mx,t,clean(p['d']),new,iri,p['allowed'],clean(p['note'])])
+    out[k]=dict(d=clean(e['df']),n=clean(e['note']),e=clean(e['ex']).replace('**','').replace('\n',' '),s=[x for x in e['sup']],x=(e['status'] or '').endswith('Experimental'),p=ps,r=rules,see=e['see'],
+        kids=sorted(c for c in d if c not in keys and k in d[c]['sup']),   # subclasses and links from classes that are not on the map
+        refs=[[c,[fix(p['p']) for p in d[c]['props'] if k in p['t']]] for c in sorted(d) if c not in keys and any(k in p['t'] for p in d[c]['props'])])
 js=lambda x:json.dumps(x,separators=(',',':'),ensure_ascii=False).replace('</','<\\/')
 others=sorted(set(d)-set(keys),key=lambda k:k.split(':')[1])
 html=open(Path(__file__).with_name('page.src.html')).read().replace('/*DATA*/null',js(out)).replace('/*DIAGRAMS*/null',js(diagrams))
 html=html.replace('<!--OTHERS-->',', '.join(f'<code>{k.removeprefix("tern:")}</code>' for k in others)).replace('<!--OTHERCOUNT-->',str(len(others)))
+unused=src['unusedProperties']
+html=html.replace('<!--UNUSED-->',', '.join(f'<code>{x.removeprefix("tern:")}</code>' for x in unused)).replace('<!--UNUSEDCOUNT-->',str(len(unused)))
 (Path(__file__).parent.parent/'index.html').write_text(html); print(len(out),sum(len(v['p']) for v in out.values()),len(html))
