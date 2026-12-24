@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>TERN ontology explorer</title>
-<meta name="claude:search" content="Interactive map of the 38 main classes in the TERN ontology for ecological data. Click a class to open a pop-up with its links, properties, cardinalities and a Turtle starter, narrow the map to one of the 17 source diagrams, search classes and properties, or step through a worked field visit. Yellow header, class map in grouped regions. Also: ontology browser, class diagram, schema viewer.">
+<meta name="claude:search" content="Interactive map of the 38 main classes in the TERN ontology for ecological data. Click a class to open a pop-up with its links, properties, cardinalities and a Turtle starter, narrow the map to one of the 17 source diagrams, or search classes and properties. Yellow header, class map in grouped regions. Also: ontology browser, class diagram, schema viewer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap">
 <style>
@@ -19,14 +19,14 @@ header p{margin:0;max-width:66ch}
 .find{position:relative;flex:1 1 240px}
 input[type=search],select,button.b{font:inherit;min-height:44px;border:2px solid var(--dark);border-radius:6px;background:#fff;color:var(--dark);padding:6px 12px;width:100%}
 .bar select{flex:1 1 200px;width:auto}
-button{cursor:pointer}button.b{width:auto;font-weight:600}button.dk{background:var(--dark);color:#fff}
+button{cursor:pointer}button.b{width:auto;font-weight:600}
 #card:focus{outline:none}:focus-visible{outline:3px solid var(--out);outline-offset:2px}
 #hits{position:absolute;z-index:5;inset:48px 0 auto;background:#fff;color:var(--dark);border:2px solid var(--dark);border-radius:6px;max-height:320px;overflow:auto}
 #hits button{display:block;width:100%;min-height:44px;text-align:start;border:0;background:none;color:inherit;font:inherit;padding:8px 12px}
 #hits button:hover,#hits button:focus{background:#fff0c2}#hits p{margin:12px}#hits small{font-size:14px;color:#526059}
 #cap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding-block:14px;min-height:92px}
 #cap div{flex:1 1 380px}#cap p{margin:0;max-width:90ch}#cap nav{display:flex;gap:8px;align-items:center}
-#cap .b{border-color:var(--ink);background:var(--bg);color:var(--ink)}#cap .b:disabled{opacity:.4}
+#cap .b{border-color:var(--ink);background:var(--bg);color:var(--ink)}
 .scroll{overflow-x:auto}
 #map{display:block;width:100%;min-width:1000px;height:auto;font-family:inherit}
 #map .z{fill:var(--field)}#map .zt{font-size:15px;font-weight:600;fill:var(--soft)}
@@ -60,8 +60,7 @@ footer{background:var(--sun);color:var(--dark);padding-block:24px;font-size:15px
 <header><h1>TERN ontology explorer</h1>
 <p>How the classes for Australian ecological data fit together. Click a class to open its properties. Its links stay lit on the map when you close them.</p>
 <div class="bar"><div class="find"><input type="search" id="q" placeholder="Find a class or property" aria-label="Find a class or property" autocomplete="off"><div id="hits" hidden></div></div>
-<select id="lens" aria-label="Show the classes in one source diagram"></select>
-<button class="b dk" id="walk">Walk through a field visit</button></div></header>
+<select id="lens" aria-label="Show the classes in one source diagram"></select></div></header>
 <main><div id="cap" aria-live="polite"></div>
 <div class="scroll" id="sc"><svg id="map" viewBox="0 0 1200 780" role="group" aria-label="Map of TERN ontology classes and the links between them"></svg></div>
 <p class="key"><b class="o">→ red</b> links go out from the chosen class, <b class="i">← teal</b> links come in. Heavy lines with a hollow arrow point to the parent class. Until you pick a class that uses them, <code>hasAttribute</code> and <code>inDataset</code> stay hidden, because nearly everything has them.</p>
@@ -81,21 +80,12 @@ Result:[1080,95],Value:[1080,185],Taxon:[1028,290,96],Float:[1132,290,96],Intege
 RDFDataset:[100,700],Association:[275,700,150],Attribution:[450,700,150],Instant:[665,700],Interval:[875,700],Duration:[1085,700]};
 const V='Value Taxon Float Integer Text Boolean Date DateTime IRI ';
 const L={'Attribute':'RDFDataset Value Attribute Site SiteVisit Observation Sampling FeatureOfInterest','Calibration':'Calibration Procedure Method Value','Deployment':'Platform System Deployment Sampler Sensor','Feature of interest':'FeatureOfInterest Attribution Site MaterialSample Sample Transect Intervention Observation Sampling Sampler','Intervention':'Intervention Method RDFDataset Association Procedure Attribute','Method and procedure':'Method Input Procedure Intervention Calibration Observation Sampling System Deployment','Observation':'Observation Sample Method Site Association Procedure Sensor SiteVisit Value Instant FeatureOfInterest','Observation collection':'ObservationCollection Attribute Instant Observation FeatureOfInterest','Platform':'Platform Site System Deployment Sampler Sensor','Result':'Result Sample Observation Sampling','Sample':'Sample FeatureOfInterest IGSN MaterialSample Site Transect Observation Sampling','Sampling':'Sampling FeatureOfInterest Transect Sample MaterialSample Site Method SiteVisit Association Sampler Procedure','Site and transect':'Site Transect Platform FeatureOfInterest Sample SiteVisit Observation Sampling','Survey and site visit':'Survey SiteVisit Association RDFDataset','System, sampler and sensor':'System Sampler Sensor Method Procedure Platform Calibration Deployment','Value':V+'Calibration Attribute Observation'};
-const T=[['Survey','A team runs a two-week vegetation survey. The survey is the activity that everything else happens within.','ex:survey tern:hasSiteVisit ex:visit .'],
-['SiteVisit','On the first morning they arrive at a plot. A site visit is itself a kind of survey, tied to exactly one place.','ex:visit tern:hasSite ex:plot .'],
-['Site','The plot stands in for the wider landscape, so a site is a sample. It can also host equipment, so it is a platform too.','ex:plot tern:hasSiteVisit ex:visit .'],
-['Sampling','Someone cuts a twig from a shrub in the plot, following a written procedure. That act is a sampling.','ex:cutting sosa:hasFeatureOfInterest ex:plot ; sosa:hasResult ex:twig .'],
-['MaterialSample','The twig goes into a bag. It is a physical sample, so it can carry an IGSN and be split into sub-samples.','ex:twig sosa:isSampleOf ex:plot .'],
-['Observation','Back at camp a botanist identifies the twig. The observation says what was looked at, which property, when and how.','ex:identification sosa:hasFeatureOfInterest ex:twig ; sosa:hasResult ex:species .'],
-['Taxon','The answer is a species name, so the value is a taxon. A height would be a float with a unit.','ex:species dwc:scientificName "Acacia aneura" .'],
-['Attribute','The plot was fenced. Nobody ran a procedure to find that out, so it is recorded as an attribute rather than an observation.','ex:plot tern:hasAttribute ex:fenced .'],
-['RDFDataset','Everything is published together, and most records must name the one dataset they belong to.','ex:identification void:inDataset ex:dataset .']];
 const hub=/:(hasAttribute|inDataset)$/;
 // edges, merged per ordered pair
 const E=[],pair={};
 for(const k of K){for(const s of D[k].s)if(D[s])E.push({a:k,b:s,sub:1});
  for(const[p,,,t]of D[k].p)for(const x of t)if(D[x]&&x!==k){const id=k+'>'+x;let e=pair[id];if(!e)E.push(e=pair[id]={a:k,b:x,ps:[]});e.ps.push(p)}}
-let sel=byLoc.Observation,lens='',step=-1,req=false,inh=true;
+let sel=byLoc.Observation,lens='',req=false,inh=true;
 const ups=k=>{const r=[],q=[...D[k].s];while(q.length){const s=q.shift();if(D[s]&&!r.includes(s)){r.push(s);q.push(...D[s].s)}}return r};
 const box=k=>{const[x,y,w=134]=P[loc(k)];return{x,y,w,h:42}};
 const edge=(b,dx,dy)=>{const s=Math.min(dx?(b.w/2+3)/Math.abs(dx):9e9,dy?(b.h/2+3)/Math.abs(dy):9e9);return[b.x+dx*s,b.y+dy*s]};
@@ -129,22 +119,18 @@ function card(){const c=D[sel],kids=K.filter(k=>D[k].s.includes(sel)),refs=E.fil
  ${n?`<table class="stack"><thead><tr><th>Property</th><th>How many</th><th>Value</th></tr></thead><tbody>${g.filter(x=>x[1].length).map(([k,r],i)=>(k!==sel?`<tr class="g"><td colspan="3">Inherited from ${k}</td></tr>`:'')+r.map(row).join('')).join('')}</tbody></table>`:'<p>No properties match these settings.</p>'}
  ${refs.length?`<h3>Pointed to by</h3><table class="stack"><thead><tr><th>Class</th><th></th><th>Through</th></tr></thead><tbody>${refs.map(e=>`<tr><td>${kchip(e.a)}</td><td></td><td>${e.ps.join(', ')}</td></tr>`).join('')}</tbody></table>`:''}
  <h3>Turtle starter</h3><p class="note">The required properties with placeholder values, including inherited ones. Not checked against the shapes.</p><pre id="ttl">${esc(ttl(sel))}</pre><button class="b" id="copy">Copy Turtle</button></div>`}
-function cap(){if(step>=0){const[k,t,x]=T[step];$('cap').innerHTML=`<div><p><strong>Step ${step+1} of ${T.length}, ${show(byLoc[k])}.</strong> ${t}</p><p><code>${esc(x)}</code></p></div><nav aria-label="Walkthrough"><button class="b" id="prev"${step?'':' disabled'}>Back</button><button class="b" id="next">${step<T.length-1?'Next':'Finish'}</button></nav>`}
- else $('cap').innerHTML=`<div><p><strong>${show(sel)}.</strong> ${md(D[sel].d)}</p></div><nav><button class="b" id="more">See its properties</button></nav>`;
- $('walk').textContent=step<0?'Walk through a field visit':'Stop the walkthrough'}
+function cap(){$('cap').innerHTML=`<div><p><strong>${show(sel)}.</strong> ${md(D[sel].d)}</p></div><nav><button class="b" id="more">See its properties</button></nav>`}
 function draw(){map();cap();card()}
 // The map is redrawn on every pick, so focus goes back to the chosen class by name.
 const onMap=()=>document.querySelector(`#map [data-k="${sel}"]`).focus({preventScroll:true});
 function popup(){if(!$('pop').open)$('pop').showModal();$('card').scrollTop=0;$('card').focus({preventScroll:true})}
 $('pop').onclose=onMap;
 function center(){const s=$('sc'),z=$('map').getBoundingClientRect().width/1200;s.scrollLeft=P[loc(sel)][0]*z-s.clientWidth/2}
-function pick(k,keep){if(!keep)step=-1;sel=k;draw();center();if(location.hash.slice(1)!==loc(k))location.hash=loc(k)}
-function go(i){step=i;const k=byLoc[T[i][0]];lens='';$('lens').value='';pick(k,1)}
+function pick(k){sel=k;draw();center();if(location.hash.slice(1)!==loc(k))location.hash=loc(k)}
 $('lens').innerHTML='<option value="">Diagram: Overall</option>'+Object.keys(L).map(l=>`<option value="${l}">Diagram: ${l}</option>`).join('');
 const lensHome={'Feature of interest':'FeatureOfInterest','Method and procedure':'Method','Observation collection':'ObservationCollection','Site and transect':'Site','Survey and site visit':'Survey','System, sampler and sensor':'System'};
-function setLens(l,move){lens=l;$('lens').value=l;if(l&&move)pick(byLoc[lensHome[l]||l]);else{step=-1;draw()}}
+function setLens(l,move){lens=l;$('lens').value=l;if(l&&move)pick(byLoc[lensHome[l]||l]);else draw()}
 $('lens').onchange=e=>setLens(e.target.value,1);
-$('walk').onclick=()=>{if(step<0)go(0);else{step=-1;draw()}};
 const hits=()=>{const q=$('q').value.trim().toLowerCase(),h=$('hits');h.hidden=!q;if(!q)return;const r=[];
  for(const k of K)if(k.toLowerCase().includes(q))r.push([k,'']);
  for(const k of K)for(const[p]of D[k].p)if(p.toLowerCase().includes(q))r.push([k,p]);
@@ -159,12 +145,10 @@ document.addEventListener('click',e=>{const t=e.target,k=t.closest('[data-k]'),l
  else if(l){$('pop').close();setLens(l.dataset.l);scrollTo(0,0);onMap()}
  else if(t.id==='shut'||t===$('pop')&&down===t)$('pop').close();
  else if(t.id==='more')popup();
- else if(t.id==='prev'){go(step-1);($('prev').disabled?$('next'):$('prev')).focus()}
- else if(t.id==='next'){if(step<T.length-1){go(step+1);$('next').focus()}else{step=-1;draw();$('walk').focus()}}
  else if(t.id==='copy')navigator.clipboard.writeText($('ttl').textContent).then(()=>t.textContent='Copied',()=>{getSelection().selectAllChildren($('ttl'));t.textContent='Selected, press copy'})});
 document.addEventListener('change',e=>{if(e.target.id==='req'||e.target.id==='inh'){req=$('req').checked;inh=$('inh').checked;card();$(e.target.id).focus()}});
 $('map').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.k);popup()}});
 addEventListener('hashchange',()=>{const k=byLoc[location.hash.slice(1)];if(k&&k!==sel){pick(k);$('card').scrollTop=0}});
-const start=s=>{if(L[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=byLoc[location.hash.slice(1)]||sel;if(T[s.step])step=s.step;draw();center()};
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({lens,req,inh,step}));hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
+const start=s=>{if(L[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=byLoc[location.hash.slice(1)]||sel;draw();center()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({lens,req,inh}));hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
 }</script></body></html>
