@@ -7,7 +7,6 @@ Open `index.html` in a browser. There is nothing to install.
 - Click any of the 38 classes to open a pop-up with its links, properties and cardinalities.
 - Show only the classes in one of TERN's 17 source diagrams.
 - Search by class or property name.
-- Step through an invented field visit.
 - Copy a Turtle starter for a class. The starters are not validated against the SHACL shapes.
 
 ## Rebuild
