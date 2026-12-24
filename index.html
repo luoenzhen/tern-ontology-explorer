@@ -54,8 +54,8 @@ code{font-family:"Overpass Mono",ui-monospace,monospace;font-size:.93em}code{ove
 .new{font-size:13px;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 5px;white-space:nowrap}td p,td summary{overflow-wrap:anywhere}td p.own{color:var(--ink)}td p.must{color:var(--out);font-weight:600}td details,.key details{font-size:14px}summary{cursor:pointer;min-height:28px}.note p{margin:0 0 6px}.note ul,.key ul{margin:0;padding-inline-start:20px}#about{max-width:110ch}#about p{margin:0 0 4px}.key a{color:inherit}.key code{overflow-wrap:anywhere}
 .exp{display:inline-block;background:var(--sun);color:var(--dark);font-weight:600;font-size:14px;padding:3px 8px;margin:0 0 10px}
 #card .b{border-color:var(--ink);background:var(--bg);color:var(--ink)}
-footer{background:#ececec;color:#555;padding-block:24px;font-size:15px}footer p{margin:0 0 8px;max-width:90ch}footer a{color:inherit}
-@media(min-width:1200px){#pane{font-size:var(--detail,16px)}#pane :is(.lead,.note,.chip,.ext,.new,.exp,table,td p,details){font-size:1em}
+footer{background:#ececec;color:#555;padding-block:14px;font-size:11px}footer p{margin:0 0 .5em}footer a{color:inherit}
+@media(min-width:1200px){#pane{font-size:max(11px,.7*var(--button,16px))}footer{font-size:max(9px,.5*var(--button,16px))}#pane :is(.lead,.note,.chip,.ext,.new,.exp,table,td p,details){font-size:1em}
 #pane h2{font-size:1.7em}#pane h3{font-size:1.2em;margin:1.4em 0 .4em}#pane>div{padding:.6em .8em .6em 1em}#card{padding:1em;gap:1.6em 2.4em}#card>div>:first-child{margin-top:0}
 #pane .b{min-height:28px;padding:.2em .8em}#pane .chip{min-height:24px;padding:.2em 0 .1em;margin:0 .8em .3em 0}#pane .ext{margin-right:.8em}.opts label{min-height:28px}.opts input{width:1.2em;height:1.2em}#pane summary{min-height:24px}
 #pane :is(th,td){padding-block:.6em}#pane td:nth-child(2){width:6.7em}}
@@ -166,8 +166,8 @@ $('pane').addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 document.addEventListener('change',e=>{if(e.target.id==='req'||e.target.id==='inh'){req=$('req').checked;inh=$('inh').checked;card();$(e.target.id).focus()}});
 $('map').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.k);reveal('map')}});
 addEventListener('hashchange',()=>{const k=byLoc[location.hash.slice(1)];if(k&&k!==sel){pick(k);$('card').scrollTop=0}});
-// Detail text is 0.7 of the class button text, which scales with the map, but never under 11px.
-new ResizeObserver(()=>{const m=$('map').getScreenCTM();if(m)$('pane').style.setProperty('--detail',Math.max(11,16*m.a*.7).toFixed(2)+'px')}).observe($('map'));
+// The class button text scales with the map. The pane text is 0.7 of it and the footer 0.5 (see the CSS).
+new ResizeObserver(()=>{const m=$('map').getScreenCTM();if(m)document.documentElement.style.setProperty('--button',(16*m.a).toFixed(2)+'px')}).observe($('map'));
 const start=s=>{if(G[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=byLoc[location.hash.slice(1)]||sel;fit();draw();pane(s.open??wide.matches)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({lens,req,inh,open:!$('pane').hidden}));hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
 }</script></body></html>
