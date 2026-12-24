@@ -50,7 +50,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:start;bor
 td:nth-child(1){width:52%}td:nth-child(2){white-space:nowrap;width:100px}tr.g td{font-weight:600;background:var(--field);padding:8px 12px}
 td b{overflow-wrap:anywhere}td p{margin:2px 0 0;font-size:14px;color:var(--soft)}.must{font-weight:800;color:var(--out)}
 code{font-family:"Overpass Mono",ui-monospace,monospace;font-size:.93em}code{overflow-wrap:anywhere}
-.or{color:var(--soft);margin-right:12px}.note a{color:inherit;overflow-wrap:anywhere}.new{font-size:13px;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 5px;white-space:nowrap}td p,td summary{overflow-wrap:anywhere}td p.own{color:var(--ink)}td p.must{color:var(--out);font-weight:600}td details,.key details{font-size:14px}summary{cursor:pointer;min-height:28px}.note p{margin:0 0 6px}.note ul,.key ul{margin:0;padding-inline-start:20px}#about{max-width:110ch}#about p{margin:0 0 4px}.key a{color:inherit}.key code{overflow-wrap:anywhere}
+.or{color:var(--soft);margin-right:12px}:is(.note,td) a{color:inherit;overflow-wrap:anywhere}.new{font-size:13px;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 5px;white-space:nowrap}td p,td summary{overflow-wrap:anywhere}td p.own{color:var(--ink)}td p.must{color:var(--out);font-weight:600}td details,.key details{font-size:14px}summary{cursor:pointer;min-height:28px}.note p{margin:0 0 6px}.note ul,.key ul{margin:0;padding-inline-start:20px}#about{max-width:110ch}#about p{margin:0 0 4px}.key a{color:inherit}.key code{overflow-wrap:anywhere}
 .exp{display:inline-block;background:var(--sun);color:var(--dark);font-weight:600;font-size:14px;padding:3px 8px;margin:0 0 10px}
 footer{background:#ececec;color:#555;padding-block:14px;font-size:11px}footer p{margin:0 0 .5em}footer a{color:inherit}
 @media(min-width:1200px){#pane{font-size:max(11px,.7*var(--button,16px))}footer{font-size:max(9px,.5*var(--button,16px))}#pane :is(.lead,.note,.chip,.ext,.or,.new,.exp,table,td p,details){font-size:1em}
@@ -86,6 +86,8 @@ RDFDataset:[100,700],Association:[275,700,150],Attribution:[450,700,150],Instant
 const G=/*DIAGRAMS*/null;
 // Classes and properties in TERN's files that the page has no place for, so that search can say so
 const H=/*HIDDEN*/null;
+// TERN's general definition, notes, example and references for each property
+const A=/*ABOUT*/null;
 const hub=/:(hasAttribute|inDataset)$/;
 // edges, merged per ordered pair
 const E=[],pair={};
@@ -119,7 +121,9 @@ const plain=(a,b)=>many(a,b).replace(/<[^>]*>/g,''),vague=['any value','IRI','Li
 const short=v=>v.startsWith('http')?v.split(/[/#]/).pop():v;
 const base=v=>v.slice(0,v.length-short(v).length);
 const vals=v=>!v.length?'':v.length===1?`<p>Must be ${v[0].startsWith('http')?`<a href="${esc(v[0])}">${esc(v[0])}</a>`:`<code>${esc(v[0])}</code>`}</p>`:v.length<9?`<p>One of ${v.map(x=>`<code>${esc(short(x))}</code>`).join(', ')}</p>`:`<details><summary>One of ${v.length} values</summary>${[...new Set(v.map(base))].map(b=>{const r=v.filter(x=>base(x)===b);return`<p>${r.length} from ${esc(b)}: ${r.map(x=>`<code>${esc(short(x))}</code>`).join(', ')}</p>`}).join('')}</details>`;
-const row=({p:[p,,,t,d,x,iri,v,note],a,b,notes,any})=>`<tr><td><b>${p}</b>${x?' <span class="new">experimental</span>':''}${d?`<p>${md(d)}</p>`:''}${note?`<p class="pnote">Note: ${md(note)}</p>`:''}${any?`<p class="must">${any.length===2?`This or ${any.find(q=>q!==p)} is required.`:`At least one of the ${any.length} properties in the extra rule is required.`}</p>`:''}${notes.map(n=>`<p class="own">${n}</p>`).join('')}</td><td>${many(a,b)}</td><td>${t.map(kchip).join(' <span class="or">or</span> ')}${iri?'<p>given as an IRI</p>':''}${vals(v)}</td></tr>`;
+const same=s=>s.replace(/[\W_]+/g,'').toLowerCase();
+const general=(p,d)=>{const[f,n,x,u]=A[p]||[[],[],[],[]],all=(a,c,w)=>a.map(v=>`<p class="${c}">${w}: ${md(v)}</p>`).join('');return all(f.filter(v=>same(v)!==same(d)),'pdef','In general')+all(n,'pnote','Note')+all(x,'pex','Example')+u.map(v=>`<p class="psee">See also: <a href="${esc(v)}">${esc(v)}</a></p>`).join('')};
+const row=({p:[p,,,t,d,x,iri,v,note],a,b,notes,any})=>`<tr><td><b>${p}</b>${x?' <span class="new">experimental</span>':''}${d?`<p>${md(d)}</p>`:''}${general(p,d)}${note?`<p class="pnote">Note: ${md(note)}</p>`:''}${any?`<p class="must">${any.length===2?`This or ${any.find(q=>q!==p)} is required.`:`At least one of the ${any.length} properties in the extra rule is required.`}</p>`:''}${notes.map(n=>`<p class="own">${n}</p>`).join('')}</td><td>${many(a,b)}</td><td>${t.map(kchip).join(' <span class="or">or</span> ')}${iri?'<p>given as an IRI</p>':''}${vals(v)}</td></tr>`;
 const chain=k=>[k,...(inh?ups(k):[])];
 // A class has to meet its parents' rules too, so each count is the strictest one along the chain.
 function groups(k){const cs=chain(k),seen={},g=cs.map(c=>[c,[]]),any=cs.flatMap(c=>D[c].r.map(r=>r[1])).filter(r=>r.length);

@@ -68,7 +68,14 @@ for n in sorted(s.subjects(RDF.type,SH.NodeShape)):
 # Properties that tern.ttl defines and no shape uses
 used=set(s.objects(None,SH.path))
 unused=sorted({q(x) for t in (OWL.ObjectProperty,OWL.DatatypeProperty,OWL.AnnotationProperty,RDF.Property) for x in o.subjects(RDF.type,t) if x not in used})
-json.dump(dict(classes=out,unusedProperties=unused),open(Path(__file__).with_name('onto.json'),'w'),indent=1)
+# What tern.ttl itself says about each property. The shapes describe the same property class by class.
+about={}
+for x in sorted(set(s.objects(None,SH.path))):
+    if isinstance(x,BNode): continue
+    say=lambda *ps:[str(v) for p in ps for v in sorted(o.objects(x,p))]
+    e=dict(definition=say(SKOS.definition),notes=say(SKOS.scopeNote,SKOS.note),example=say(SKOS.example),see=say(RDFS.seeAlso))
+    if any(e.values()): about[q(x)]=e
+json.dump(dict(classes=out,properties=about,unusedProperties=unused),open(Path(__file__).with_name('onto.json'),'w'),indent=1)
 for k in sorted(out):
     e=out[k]; print('##',k,'<',e['sup'],e['status'],'|',(e['df'] or '')[:110])
     for p in e['props']: print('  ',p['p'],p['min'],p['max'],p['t'],p['k'] if not p['t'] else '')

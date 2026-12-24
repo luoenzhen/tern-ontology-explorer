@@ -29,9 +29,13 @@ for k in keys:
     out[k]=dict(d=clean(e['df']),n=clean(e['note']),e=clean(e['ex']).replace('**','').replace('\n',' '),s=[x for x in e['sup']],x=(e['status'] or '').endswith('Experimental'),p=ps,r=rules,see=e['see'],
         kids=sorted(c for c in d if c not in keys and k in d[c]['sup']),   # subclasses and links from classes that are not on the map
         refs=[[c,[fix(p['p']) for p in d[c]['props'] if k in p['t']]] for c in sorted(d) if c not in keys and any(k in p['t'] for p in d[c]['props'])])
+# TERN's general definition, notes, example and references for a property
+flat=lambda x:clean(x).replace('**','').replace('\n',' ')
+about={fix(k):[[flat(x) for x in v['definition']],[flat(x) for x in v['notes']],[flat(x) for x in v['example']],v['see']] for k,v in src['properties'].items()}
+about={k:v for k,v in about.items() if any(p[0]==k for e in out.values() for p in e['p'])}
 js=lambda x:json.dumps(x,separators=(',',':'),ensure_ascii=False).replace('</','<\\/')
 others=sorted(set(d)-set(keys),key=lambda k:k.split(':')[1])
-html=open(Path(__file__).with_name('page.src.html')).read().replace('/*DATA*/null',js(out)).replace('/*DIAGRAMS*/null',js(diagrams))
+html=open(Path(__file__).with_name('page.src.html')).read().replace('/*DATA*/null',js(out)).replace('/*DIAGRAMS*/null',js(diagrams)).replace('/*ABOUT*/null',js(about))
 shown={p[0] for v in out.values() for p in v['p']}
 hidden=others+sorted(({fix(p['p']) for k in others for p in d[k]['props'] if p['p']!='complex'}|set(src['unusedProperties']))-shown)
 html=html.replace('/*HIDDEN*/null',js(hidden)).replace('<!--OTHERS-->',', '.join(f'<code>{k.removeprefix("tern:")}</code>' for k in others)).replace('<!--OTHERCOUNT-->',str(len(others)))

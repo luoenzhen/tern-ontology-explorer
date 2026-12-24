@@ -5746,6 +5746,619 @@
    "rules": []
   }
  },
+ "properties": {
+  "dwc:materialSampleID": {
+   "definition": [],
+   "notes": [],
+   "example": [
+    "IGSN:ASR000001 (Resulting URI: http://igsn.org/ASR000001) \nis a globally unique and persistent identifier of a soil sample."
+   ],
+   "see": []
+  },
+  "tern:attribute": {
+   "definition": [
+    "Point to a concept representing the attribute."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:calibratedBy": {
+   "definition": [
+    "The entity that calibrates a System."
+   ],
+   "notes": [],
+   "example": [
+    "The temperature sensor was calibrated by TERN's calibration laboratory on 2024-01-15."
+   ],
+   "see": []
+  },
+  "tern:calibrationActualResult": {
+   "definition": [
+    "Links to the actual measured value obtained during calibration. This represents the value returned by the system or device being calibrated."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:calibrationOffset": {
+   "definition": [
+    "Links to a value representing the difference between the reference and actual results during calibration. This offset can be used for measurement corrections."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:calibrationReferenceResult": {
+   "definition": [
+    "Links to a reference value used during calibration. This represents the known, standard, or expected value against which the actual measurement is compared."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:centroidPoint": {
+   "definition": [
+    "The centroid point of an object-of-interest."
+   ],
+   "notes": [],
+   "example": [
+    "The geometric center of 1-ha vegetation plot expressed \nas [sf:Point](http://www.opengis.net/ont/sf#Point)."
+   ],
+   "see": [
+    "https://en.wikipedia.org/wiki/List_of_centroids"
+   ]
+  },
+  "tern:climateCode": {
+   "definition": [
+    "The K\u00f6ppen Climate Classification code that categorizes climates based on temperature, precipitation, and seasonal patterns. It was developed by Wladimir K\u00f6ppen in 1884 and has been refined over time."
+   ],
+   "notes": [],
+   "example": [
+    "Bwh - Desert: warm winter"
+   ],
+   "see": [
+    "https://fluxnet.org/data/badm-data-templates/koppen-climate-classification/"
+   ]
+  },
+  "tern:collaborator": {
+   "definition": [
+    "The collaborator of a project."
+   ],
+   "notes": [],
+   "example": [
+    "Alice Smith is one of collaborators for ant survey project."
+   ],
+   "see": []
+  },
+  "tern:dateCommissioned": {
+   "definition": [
+    "The date when, e.g., a Site is ready to commence its operations, after it is successfully installed and tested."
+   ],
+   "notes": [
+    "Use ISO 8601 international standard for representing dates and times. Missing start date may be set to the first of the month."
+   ],
+   "example": [
+    "1 August 2017 is the date commisioned of the \n[Collie flux station](http://ozflux.org.au/monitoringsites/collie/index.html)"
+   ],
+   "see": []
+  },
+  "tern:dateDecommissioned": {
+   "definition": [
+    "The date when, e.g., a Site is decommissioned or stopped operating."
+   ],
+   "notes": [
+    "Use ISO 8601 international standard for representing dates and times. Missing end date may be set to the end of the month."
+   ],
+   "example": [
+    "30 Nov 2019 is the date decommisioned of the \n[Collie flux station](http://ozflux.org.au/monitoringsites/collie/index.html)"
+   ],
+   "see": []
+  },
+  "tern:dimension": {
+   "definition": [
+    "Dimension in metres."
+   ],
+   "notes": [],
+   "example": [
+    "100x100"
+   ],
+   "see": []
+  },
+  "tern:editor": {
+   "definition": [
+    "The editor of a dataset."
+   ],
+   "notes": [],
+   "example": [
+    "Alice Smith is one of editors for ant survey dataset."
+   ],
+   "see": []
+  },
+  "tern:environmentDescription": {
+   "definition": [
+    "The environment description of a dataset."
+   ],
+   "notes": [],
+   "example": [
+    "A dataset collected from weather monitoring stations across the country."
+   ],
+   "see": []
+  },
+  "tern:equipment": {
+   "definition": [
+    "Describe the equipment used as text."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:featureType": {
+   "definition": [
+    "The feature type of a [Feature of Interest](#FeatureofInterest)."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:fluxnetID": {
+   "definition": [
+    "The unique identifier for flux towers registered with FLUXNET."
+   ],
+   "notes": [],
+   "example": [
+    "AU-ASM"
+   ],
+   "see": [
+    "https://fluxnet.org/"
+   ]
+  },
+  "tern:funder": {
+   "definition": [
+    "The funder of a project."
+   ],
+   "notes": [],
+   "example": [
+    "Environment department is one of funders for ant survey project."
+   ],
+   "see": []
+  },
+  "tern:hasAttribute": {
+   "definition": [
+    "Link to an Attribute."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:hasCalibration": {
+   "definition": [
+    "A link to a [tern:Calibration](https://w3id.org/tern/ontologies/tern/Calibration) which represents a calibration activity performed on this System's properties to ensure accurate measurements and proper functioning."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:hasCategoricalCollection": {
+   "definition": [
+    "A property that links a concept to a collection containing its categorical values."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:hasIGSN": {
+   "definition": [
+    "A link to a [tern:IGSN](https://w3id.org/tern/ontologies/tern/IGSN) which represents a globally unique identifier assigned to physical samples to enable traceability, citation, and reuse in scientific research, adhering to FAIR data principles."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:hasMethod": {
+   "definition": [
+    "A property that links a `Concept` or `Procedure` to a `Method`."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:hasOutlookZone": {
+   "definition": [
+    "Link to an outlook zone from which observations are made (e.g., the field of view of a vantage-point fauna count)."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:hasParameter": {
+   "definition": [
+    "A property that links a concept to a parameter."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:hasSimpleValue": {
+   "definition": [
+    "The direct link to the value either as an IRI or an RDF literal. The simple value is always equivalent to the value captured in [rdf:value](http://www.w3.org/1999/02/22-rdf-syntax-ns#value) of the tern:Value instance."
+   ],
+   "notes": [],
+   "example": [
+    "An IRI, true, false, 1, \"string\", or a \"string with language\"@en, etc."
+   ],
+   "see": []
+  },
+  "tern:hasSite": {
+   "definition": [
+    "A property that links, e.g., a Site Visit to a Site."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:hasSiteVisit": {
+   "definition": [
+    "A property that links, e.g., a Site to a [Site Visit](#EcologicalSiteVisit)."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:hasSurvey": {
+   "definition": [
+    "Link to a [Survey](https://w3id.org/tern/ontologies/tern/Survey) under which the subject activity was conducted."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:hasValue": {
+   "definition": [
+    "A link to a [tern:Value](https://w3id.org/tern/ontologies/tern/Value) which encapulates the value of this thing."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:igbpCode": {
+   "definition": [
+    "The IGBP classification code that identifies the biome type and land cover characteristics of a flux tower site."
+   ],
+   "notes": [],
+   "example": [
+    "GRA - Grasslands: Lands with herbaceous types of cover. Tree and shrub cover is less than 10%."
+   ],
+   "see": [
+    "https://fluxnet.org/data/badm-data-templates/igbp-classification/"
+   ]
+  },
+  "tern:instructions": {
+   "definition": [
+    "Describe the instructions of the procedure/method."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:interventionType": {
+   "definition": [
+    "The type of intervention act."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:isAttributeOf": {
+   "definition": [
+    "Link from an [Attribute](https://w3id.org/tern/ontologies/tern/Attribute) to some individual."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:isSubSampleOf": {
+   "definition": [
+    "Link from a [MaterialSample](https://w3id.org/tern/ontologies/tern/MaterialSample) to its parent sample."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:length": {
+   "definition": [
+    "A measure of distance."
+   ],
+   "notes": [],
+   "example": [],
+   "see": [
+    "http://qudt.org/vocab/quantitykind/Length"
+   ]
+  },
+  "tern:locationDescription": {
+   "definition": [
+    "The description of the location."
+   ],
+   "notes": [],
+   "example": [
+    "Location description of the AusPlots site NTABRT0004 in the Alice Mulga SuperSite: \nPine Hill Station. 25km South East of Ti-Tree. 20km East of Stuart Highway. \nSouth west corner of the site is 200m north west of proposed supersite flux tower"
+   ],
+   "see": []
+  },
+  "tern:locationProcedure": {
+   "definition": [
+    "Link to a procedure used to obtain the location."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:maxAltitude": {
+   "definition": [
+    "The maximum altitude of a vertical extent in a given context."
+   ],
+   "notes": [],
+   "example": [
+    "The maximum altitude of a mountain range is 1000m."
+   ],
+   "see": []
+  },
+  "tern:minAltitude": {
+   "definition": [
+    "The minimum altitude of a vertical extent in a given context."
+   ],
+   "notes": [],
+   "example": [
+    "The minimum altitude of a mountain range is 100m."
+   ],
+   "see": []
+  },
+  "tern:observationType": {
+   "definition": [
+    "The type of observation."
+   ],
+   "notes": [],
+   "example": [
+    "human observation, machine observation."
+   ],
+   "see": []
+  },
+  "tern:ozfluxID": {
+   "definition": [
+    "The unique identifier for flux towers in the OzFlux network, which provides observations of energy, carbon and water exchange between the atmosphere and Australian/NZ ecosystems."
+   ],
+   "notes": [],
+   "example": [
+    "YarIrr"
+   ],
+   "see": [
+    "https://www.ozflux.org.au/"
+   ]
+  },
+  "tern:platformType": {
+   "definition": [
+    "The type of platform to conduct surveys."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:producer": {
+   "definition": [
+    "The producer of a dataset."
+   ],
+   "notes": [],
+   "example": [
+    "Alice Smith is one of producers for ant survey dataset."
+   ],
+   "see": []
+  },
+  "tern:purpose": {
+   "definition": [
+    "Describe the purpose of something."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:resourceSpecificUsage": {
+   "definition": [
+    "The specific usage of resources."
+   ],
+   "notes": [],
+   "example": [
+    "Data analysis for marketing research."
+   ],
+   "see": []
+  },
+  "tern:resultDateTime": {
+   "definition": [
+    "The result time is the instant of time when the Observation, Actuation or Sampling activity was completed."
+   ],
+   "notes": [
+    "A change request has been submitted to SOSA at https://github.com/w3c/sdw/issues/1338. Once the change request is submitted, this property `tern:resultDateTime` should be deprecated in favour of `sosa:resultTime`.",
+    "At the time of writing (2022-03-02), SOSA specifies `sosa:resultTime` with an `rdfs:range` of `xsd:dateTime`. This means that all values of `sosa:resultTime` must have the datatype `xsd:dateTime`. This is problematic for the BDR because most ecological surveys only have a precision of day and not date time. Ingestion of data may fail due to internal validators from TopQuadrant's EDG."
+   ],
+   "example": [],
+   "see": []
+  },
+  "tern:sampleCollectionTime": {
+   "definition": [
+    "The date and time at which a sample was collected during a [Sampling](https://w3id.org/tern/ontologies/tern/Sampling) activity."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:sampleSubType": {
+   "definition": [
+    "The sample sub type of an [IGSN](#IGSN)."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:sampleType": {
+   "definition": [
+    "The sample type of an [IGSN](#IGSN)."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:samplingType": {
+   "definition": [
+    "The type of sampling act."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:scope": {
+   "definition": [
+    "Describe the scope of something."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:siteDescription": {
+   "definition": [
+    "Contextual information is collected at each site. This includes measures of slope an aspect, surface strew and lithology, and information on the grazing and fire history of the site (Credit: TERN AusPlots)."
+   ],
+   "notes": [
+    "Value is usually a summary sentence of the site."
+   ],
+   "example": [
+    "http://ozflux.org.au/monitoringsites/alicesprings/alicesprings_description.html"
+   ],
+   "see": []
+  },
+  "tern:supplementalInformation": {
+   "definition": [
+    "The supplemental information of a dataset."
+   ],
+   "notes": [],
+   "example": [
+    "This dataset includes metadata about the data collection process and quality control measures."
+   ],
+   "see": []
+  },
+  "tern:systemType": {
+   "definition": [
+    "The type of system. Values are from some controlled vocabulary."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:transectDirection": {
+   "definition": [
+    "Describes the direction of the transect."
+   ],
+   "notes": [],
+   "example": [
+    "S-W"
+   ],
+   "see": []
+  },
+  "tern:transectEndPoint": {
+   "definition": [
+    "Refers to the [sf:Point](http://www.opengis.net/ont/sf#Point) representing the end of a transect."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:transectStartPoint": {
+   "definition": [
+    "Refers to the [sf:Point](http://www.opengis.net/ont/sf#Point) representing the start of a transect."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:uncertainty": {
+   "definition": [
+    "Uncertainty for a quantitative value."
+   ],
+   "notes": [
+    "measurement = (best estimate \u00b1 uncertainty) units "
+   ],
+   "example": [],
+   "see": [
+    "https://www.webassign.net/question_assets/unccolphysmechl1/measurements/manual.html"
+   ]
+  },
+  "tern:undertakenAfter": {
+   "definition": [
+    "Relation to Method that should be taken before current one."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:undertakenBefore": {
+   "definition": [
+    "Relation to Method that should be taken after current one."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:undertakenComplementarily": {
+   "definition": [
+    "Relation to Method that could be taken complementarily."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:undertakenConcurrently": {
+   "definition": [
+    "Relation to Method that could be undertaken concurrently."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:unit": {
+   "definition": [
+    "The unit of measure of the value. Use [QUDT units of measure vocabulary](http://qudt.org/vocab/unit/)."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:verticalExtent": {
+   "definition": [
+    "The vertical extent of an object or phenomenon in a given context."
+   ],
+   "notes": [],
+   "example": [
+    "The vertical extent of a mountain range."
+   ],
+   "see": []
+  },
+  "tern:vocabulary": {
+   "definition": [
+    "Controlled vocabulary, taxonomy etc."
+   ],
+   "notes": [],
+   "example": [],
+   "see": []
+  },
+  "tern:width": {
+   "definition": [
+    "The measurement or extent of something from side to side."
+   ],
+   "notes": [],
+   "example": [],
+   "see": [
+    "http://qudt.org/vocab/quantitykind/Width"
+   ]
+  }
+ },
  "unusedProperties": [
   "tern:area",
   "tern:cardinalDirection",
