@@ -82,10 +82,12 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const loc=k=>k.split(':')[1],K=Object.keys(D),byLoc=Object.fromEntries(K.map(k=>[loc(k),k])),show=k=>k.startsWith('tern:')?loc(k):k;
 const P={Platform:[85,95],Deployment:[235,95],System:[160,190],Sampler:[85,300],Sensor:[235,300],Calibration:[160,400],Procedure:[85,515],Method:[235,515],Input:[160,590],
 Survey:[405,95],SiteVisit:[555,95],Sampling:[480,190],Observation:[480,300],ObservationCollection:[480,410,190],Intervention:[480,530],
-FeatureOfInterest:[800,95,160],Sample:[800,190],Site:[725,310],Transect:[875,310],MaterialSample:[800,430],IGSN:[800,540],
+FeatureOfInterest:[800,95,160],Sample:[800,190],Site:[700,310],Transect:[884,310],MaterialSample:[800,430],IGSN:[800,540],
 Result:[1080,95],Value:[1080,185],Taxon:[1028,290,96],Float:[1132,290,96],Integer:[1028,342,96],Text:[1132,342,96],Boolean:[1028,394,96],Date:[1132,394,96],DateTime:[1028,446,96],IRI:[1132,446,96],Attribute:[1080,550],
 RDFDataset:[100,700],Association:[275,700,150],Attribution:[450,700,150],Instant:[665,700],Interval:[875,700],Duration:[1085,700]};
 const G=/*DIAGRAMS*/null;
+// Classes and properties in TERN's files that the page has no place for, so that search can say so
+const H=/*HIDDEN*/null;
 const hub=/:(hasAttribute|inDataset)$/;
 // edges, merged per ordered pair
 const E=[],pair={};
@@ -110,7 +112,7 @@ function map(){
  $('map').innerHTML=`<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9"/></marker></defs>`
  +parts[0].join('')+parts[1].join('')
  +K.map(k=>{const b=box(k),n=loc(k),dim=inL&&!inL.has(n);return`<g class="c${k===sel?' sel':nb.has(k)?' nb':''}${dim?' dim':''}" data-k="${k}" role="button" tabindex="0" aria-label="${k}" aria-pressed="${k===sel}"><rect x="${b.x-b.w/2}" y="${b.y-21}" width="${b.w}" height="42" rx="5"/><text x="${b.x}" y="${b.y+6}">${show(k)}</text></g>`}).join('')
- +Object.entries(lab).map(([n,a])=>a.map(([c,t],i)=>`<text class="lb ${c}" x="${P[n][0]}" y="${P[loc(sel)][1]>P[n][1]?P[n][1]-28-(a.length-1-i)*15:P[n][1]+37+i*15}">${t}</text>`).join('')).join('')}
+ +Object.entries(lab).map(([n,a])=>a.map(([c,t],i)=>`<text class="lb ${c}" x="${P[n][0]}" y="${P[loc(sel)][1]>P[n][1]?P[n][1]-28-(a.length-1-i)*17:P[n][1]+37+i*17}">${t}</text>`).join('')).join('')}
 const kchip=k=>D[k]?`<button class="chip" data-k="${k}">${k}</button>`:`<span class="ext">${esc(k)}</span>`;
 const many=(a,b)=>a===1&&b===1?'<span class="must">exactly 1</span>':a&&!b?'<span class="must">1 or more</span>':b===1?'0 or 1':'any number';
 const plain=(a,b)=>many(a,b).replace(/<[^>]*>/g,''),vague=['any value','IRI','Literal','IRI or literal','IRI or blank node'];
@@ -156,9 +158,14 @@ $('lens').onchange=e=>setLens(e.target.value,1);
 const hits=()=>{const q=$('q').value.trim().toLowerCase(),h=$('hits');h.hidden=!q;if(!q)return;const r=[];
  for(const k of K)if(k.toLowerCase().includes(q))r.push([k,'']);
  for(const k of K)for(const[p]of D[k].p)if(p.toLowerCase().includes(q))r.push([k,p]);
- h.innerHTML=r.slice(0,40).map(([k,p])=>`<button data-k="${k}">${p?`${p} <small>on ${show(k)}</small>`:`<b>${k}</b>`}</button>`).join('')||'<p>No class or property has that name.</p>'};
+ const off=H.filter(x=>x.toLowerCase().includes(q));
+ h.innerHTML=(r.slice(0,40).map(([k,p])=>`<button data-k="${k}">${p?`${p} <small>on ${show(k)}</small>`:`<b>${k}</b>`}</button>`).join('')||`<p>No class or property on this map has that name.</p>`)+(r.length>40?`<p>Showing 40 of ${r.length}. Type more to narrow the list.</p>`:'')+(off.length?`<p>In TERN’s files but not on this map: ${off.slice(0,12).map(esc).join(', ')}${off.length>12?` and ${off.length-12} more`:''}.</p>`:'')};
 $('q').oninput=$('q').onfocus=hits;
-$('q').onkeydown=e=>{if(e.key==='Enter')$('hits').querySelector('button')?.click();if(e.key==='Escape')$('hits').hidden=true};
+$('q').onkeydown=e=>{if(e.key==='Enter')$('hits').querySelector('button')?.click()};
+// Arrow keys move between the search box and its results. Escape closes them.
+document.querySelector('.find').addEventListener('keydown',e=>{const all=[$('q'),...$('hits').querySelectorAll('button')],i=all.indexOf(document.activeElement);
+ if(e.key==='Escape'){$('q').focus();$('hits').hidden=true}
+ else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!$('hits').hidden){e.preventDefault();all[Math.max(0,Math.min(all.length-1,i+(e.key==='ArrowDown'?1:-1)))].focus()}});
 document.addEventListener('click',e=>{const t=e.target,k=t.closest('[data-k]'),l=t.closest('[data-l]');
  if(!t.closest('.find')||k)$('hits').hidden=true;
  if(k){if(k.closest('#hits'))$('q').value='';const from=k.closest('#map')?'map':'';pick(k.dataset.k);reveal(from)}
@@ -168,10 +175,11 @@ document.addEventListener('click',e=>{const t=e.target,k=t.closest('[data-k]'),l
 $('pane').addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 document.addEventListener('change',e=>{if(e.target.id==='req'||e.target.id==='inh'){req=$('req').checked;inh=$('inh').checked;card();$(e.target.id).focus()}});
 $('map').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.k);reveal('map')}});
-addEventListener('hashchange',()=>{const k=byLoc[location.hash.slice(1)];if(k&&k!==sel){pick(k);$('card').scrollTop=0}});
+const linked=()=>{const h=location.hash.slice(1).toLowerCase();return K.find(k=>loc(k).toLowerCase()===h)};
+addEventListener('hashchange',()=>{const k=linked();if(k&&k!==sel){pick(k);$('card').scrollTop=0}});
 // The class button text scales with the map. The pane text is 0.7 of it and the footer 0.5 (see the CSS).
 // The pane is also as tall as the map, and scrolls inside.
 new ResizeObserver(()=>{const m=$('map').getScreenCTM();if(m)document.documentElement.style.setProperty('--button',(16*m.a).toFixed(2)+'px');document.documentElement.style.setProperty('--map-height',$('sc').offsetHeight+'px')}).observe($('map'));
-const start=s=>{if(G[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=byLoc[location.hash.slice(1)]||sel;fit();draw();pane(s.open??wide.matches)};
+const start=s=>{if(G[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=linked()||sel;fit();draw();pane(s.open??wide.matches)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({lens,req,inh,open:!$('pane').hidden}));hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
 }</script></body></html>

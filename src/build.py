@@ -32,7 +32,9 @@ for k in keys:
 js=lambda x:json.dumps(x,separators=(',',':'),ensure_ascii=False).replace('</','<\\/')
 others=sorted(set(d)-set(keys),key=lambda k:k.split(':')[1])
 html=open(Path(__file__).with_name('page.src.html')).read().replace('/*DATA*/null',js(out)).replace('/*DIAGRAMS*/null',js(diagrams))
-html=html.replace('<!--OTHERS-->',', '.join(f'<code>{k.removeprefix("tern:")}</code>' for k in others)).replace('<!--OTHERCOUNT-->',str(len(others)))
+shown={p[0] for v in out.values() for p in v['p']}
+hidden=others+sorted(({fix(p['p']) for k in others for p in d[k]['props'] if p['p']!='complex'}|set(src['unusedProperties']))-shown)
+html=html.replace('/*HIDDEN*/null',js(hidden)).replace('<!--OTHERS-->',', '.join(f'<code>{k.removeprefix("tern:")}</code>' for k in others)).replace('<!--OTHERCOUNT-->',str(len(others)))
 unused=src['unusedProperties']
 html=html.replace('<!--UNUSED-->',', '.join(f'<code>{x.removeprefix("tern:")}</code>' for x in unused)).replace('<!--UNUSEDCOUNT-->',str(len(unused)))
 (Path(__file__).parent.parent/'index.html').write_text(html); print(len(out),sum(len(v['p']) for v in out.values()),len(html))
