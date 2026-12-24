@@ -30,9 +30,9 @@ button{cursor:pointer}button.b{width:auto;font-weight:600}
 .scroll{overflow-x:auto}
 #map{display:block;width:100%;min-width:1000px;height:auto;font-family:inherit}
 #map .z{fill:var(--field)}
-#map path{fill:none;stroke:var(--line);stroke-width:1.2}#map path.sub{stroke-width:2.4}
-#map path.o{stroke:var(--out);stroke-width:2.2}#map path.i{stroke:var(--in);stroke-width:2.2}#map path.k{stroke:var(--ink);stroke-width:3.2}#map path.off{opacity:.6}
-#map marker path{stroke:context-stroke;stroke-width:1.5}#map marker .tri{fill:var(--bg)}
+#map path{fill:none;stroke:var(--line);stroke-width:.8}#map path.sub{stroke-width:1.5}
+#map path.o,#map path.i{stroke-width:1.2}#map path.o{stroke:var(--out)}#map path.i{stroke:var(--in)}#map path.k{stroke:var(--ink);stroke-width:2}#map path.off{opacity:.6}
+#map marker path{stroke:context-stroke;stroke-width:1.2}#map marker .tri{fill:var(--bg)}
 #map g.c{cursor:pointer}#map g.c rect{fill:var(--node);stroke:var(--line);stroke-width:1.4}#map g.c text{font-size:15px;font-weight:600;fill:var(--ink);text-anchor:middle}
 #map g.c:hover rect{stroke:var(--ink);stroke-width:2.4}#map g.c.nb rect{stroke:var(--ink);stroke-width:2}#map g.c.sel rect{fill:var(--sun);stroke:var(--ink);stroke-width:2.4}#map g.c.sel text{fill:var(--dark)}
 #map g.c.dim{opacity:.32}#map g.c:focus-visible{outline:none}#map g.c:focus-visible rect{stroke:var(--out);stroke-width:4}
