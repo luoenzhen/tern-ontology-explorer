@@ -6,6 +6,7 @@ Open `index.html` in a browser. There is nothing to install.
 
 - Click any class to open its links, properties and cardinalities in a pane beside the map, or below it on small screens.
 - Choose a class diagram, such as Site-Transect, to show the classes it is named after, the classes linked to them, and the links between them all.
+- A chosen class also shows the links it inherits from its parent classes, with their names in italics. For example, `Sample` gets `hasSite` from `FeatureOfInterest`.
 - Class names and TERN's own links in the descriptions are clickable.
 - Search by class or property name.
 - Below the map, a list shows the properties that TERN defines without saying which class uses them.

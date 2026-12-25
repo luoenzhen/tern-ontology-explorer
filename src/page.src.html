@@ -35,7 +35,7 @@ button{cursor:pointer}button.b{width:auto;font-weight:600}
 #map g.c{cursor:pointer}#map g.c rect{fill:var(--node);stroke:var(--line);stroke-width:1.4}#map g.c text{font-size:var(--name,13px);font-weight:600;fill:var(--ink);text-anchor:middle}
 #map g.c:hover rect{stroke:var(--ink);stroke-width:2.4}#map g.c.nb rect{stroke:var(--ink);stroke-width:2}#map g.c.sel rect{fill:var(--sun);stroke:var(--ink);stroke-width:2.4}#map g.c.sel text{fill:var(--dark)}
 #map g.c.dim{opacity:.32}#map g.c:focus-visible{outline:none}#map g.c:focus-visible rect{stroke:var(--out);stroke-width:4}
-#map g.c .tag.tag rect{fill:var(--sun);stroke:var(--dark);stroke-width:.8}#map g.c .tag.tag text{font-size:var(--label,10px);fill:var(--dark)}#map .zt{font-size:var(--name,13px);fill:var(--soft)}#map .lb{font-size:var(--label,10px);font-weight:600;text-anchor:middle;paint-order:stroke;stroke:var(--field);stroke-width:3px;pointer-events:none}#map .lb.o{fill:var(--out)}#map .lb.i{fill:var(--in)}
+#map g.c .tag.tag rect{fill:var(--sun);stroke:var(--dark);stroke-width:.8}#map g.c .tag.tag text{font-size:var(--label,10px);fill:var(--dark)}#map .zt{font-size:var(--name,13px);fill:var(--soft)}#map .lb{font-size:var(--label,10px);font-weight:600;text-anchor:middle;paint-order:stroke;stroke:var(--field);stroke-width:3px;pointer-events:none}#map .lb.h{font-style:italic}#map .lb.o{fill:var(--out)}#map .lb.i{fill:var(--in)}
 .key{font-size:14px;color:var(--soft);margin:10px 0 0}.key b.o{color:var(--out)}.key b.i{color:var(--in)}.key b.k{color:var(--ink)}
 #loose{container-type:inline-size}#pane{container-type:inline-size;margin-block:14px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);overflow:hidden}
 #pane>div{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--sun);color:var(--dark);padding:10px 12px 10px 16px}#pane h2{margin:0;font-size:clamp(24px,3vw,30px)}#shut{flex:none}
@@ -68,7 +68,7 @@ footer{background:#ececec;color:#555;padding-block:14px;font-size:11px}footer p{
 <div class="scroll" id="sc"><svg id="map" viewBox="10 10 1180 944" role="group" aria-label="Map of TERN ontology classes and the links between them"></svg></div>
 </div>
 <div id="notes"><div class="key" id="about" hidden></div>
-<p class="key"><b class="o">→ red</b> links go out from the chosen class, <b class="i">← teal</b> links come in. <b class="k">Black</b> links (white in dark mode) point from a class to its parent class, as <code>tern.ttl</code> states. The other links come from TERN’s SHACL shapes. Grey links don’t involve the chosen class. A loop (<b class="o">↻</b>) links one thing to another of the same class, such as one method to another. In the descriptions, underlined class names go to that class. The labels are property names. Where a class sits on the map has no meaning in the ontology.</p>
+<p class="key"><b class="o">→ red</b> links go out from the chosen class, <b class="i">← teal</b> links come in. <b class="k">Black</b> links (white in dark mode) point from a class to its parent class, as <code>tern.ttl</code> states. The other links come from TERN’s SHACL shapes. A class also has the links of its parent classes, and those names are in <i>italics</i>. They show when you choose either end. Grey links don’t involve the chosen class. A loop (<b class="o">↻</b>) links one thing to another of the same class, such as one method to another. In the descriptions, underlined class names go to that class. The labels are property names. Where a class sits on the map has no meaning in the ontology.</p>
 <details class="key" id="loose"></details>
 </div>
 <aside id="pane" aria-labelledby="name" hidden><div><h2 id="name" aria-live="polite"></h2><button class="b" id="shut">Close</button></div><section id="card" tabindex="-1"></section></aside></main>
@@ -81,7 +81,7 @@ const D=/*DATA*/null;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const loc=k=>k.split(':')[1],K=Object.keys(D),byLoc=Object.fromEntries(K.map(k=>[loc(k),k])),show=k=>k.startsWith('tern:')?loc(k):k;
 const P={Platform:[73,178],Deployment:[225,178],System:[142,268],Sampler:[86,363],Sensor:[281,380],Calibration:[72,452],Procedure:[84,565],Method:[225,545],Input:[154,649],
-Survey:[407,178],SiteVisit:[589,178],Sampling:[465,259],Observation:[469,379],ObservationCollection:[478,527,160],Intervention:[527,674],
+Survey:[407,178],SiteVisit:[589,178],Sampling:[465,259],Observation:[469,392],ObservationCollection:[478,527,160],Intervention:[527,674],
 FeatureOfInterest:[779,178,134],Sample:[878,276],Site:[648,359],Transect:[827,491],MaterialSample:[715,604,120],IGSN:[864,703],
 Result:[1127,178],Value:[1073,301],Taxon:[1004,380,80],Float:[1126,380,80],Integer:[1004,432,80],Text:[1126,432,80],Boolean:[1004,484,80],Date:[1126,484,80],DateTime:[1004,536,80],IRI:[1126,536,80],Attribute:[1044,656],
 RDFDataset:[108,796],Association:[261,796,126],Attribution:[540,796,126],Instant:[702,745],Interval:[877,796],Duration:[1080,796,112],
@@ -99,10 +99,12 @@ for(const k of K){for(const s of D[k].up)E.push({a:k,b:s,sub:1});
  for(const[p,,,t]of D[k].p)for(const x of t)if(D[x]){const id=k+'>'+x;let e=pair[id];if(!e)E.push(e=pair[id]={a:k,b:x,ps:[]});e.ps.push(p)}}
 let sel=byLoc.Observation||K[0],lens='',req=false,inh=true;
 const ups=k=>{const r=[],q=[...D[k].up];while(q.length){const s=q.shift();if(!r.includes(s)){r.push(s);q.push(...D[s].up)}}return r};
+// Links that a class inherits: those of its parent classes, unless the class or a nearer parent has its own version of the property.
+const X=[];for(const k of K){const seen=new Set(D[k].p.map(q=>q[0]));for(const u of ups(k))for(const[p,,,t]of D[u].p.filter(q=>!seen.has(q[0]))){seen.add(p);for(const b of t)if(D[b]){let e=X.find(e=>e.a===k&&e.b===b);if(!e)X.push(e={a:k,b,ps:[],from:[]});e.ps.push(p);e.from.push(u)}}}
 // Diagrams have the names of TERN's own diagram files, which name one or more classes each. Only the names come from
-// those files. A diagram shows the classes it is named after and every class that the shapes link to or from them.
+// those files. A diagram shows the classes it is named after and every class linked to or from them, inherited links included.
 const T=/*NAMES*/null.filter(n=>n.split('-').every(x=>byLoc[x]));   // drops Overall, which is the full map
-const diagram=name=>{const own=new Set(name.split('-').map(n=>byLoc[n])),r=new Set(name.split('-'));for(const e of E){if(own.has(e.a))r.add(loc(e.b));if(own.has(e.b))r.add(loc(e.a))}return r};
+const diagram=name=>{const own=new Set(name.split('-').map(n=>byLoc[n])),r=new Set(name.split('-'));for(const e of[...E,...X]){if(own.has(e.a))r.add(loc(e.b));if(own.has(e.b))r.add(loc(e.a))}return r};
 const named=k=>T.find(n=>n.split('-').includes(loc(k)))||loc(k),inside=Object.fromEntries(T.map(n=>[n,diagram(n)]));
 const alone=K.filter(k=>diagram(loc(k)).size===1);
 const box=k=>{const[x,y,w=108]=P[loc(k)];return{x,y,w,h:32}};
@@ -110,28 +112,33 @@ const edge=(b,dx,dy)=>{const s=Math.min(dx?(b.w/2+3)/Math.abs(dx):9e9,dy?(b.h/2+
 // A link from a class to itself is a small loop on the right of its box.
 const loop=e=>{const b=box(e.a),x=b.x+b.w/2+3;return`M${x},${b.y-7}C${x+20},${b.y-17} ${x+20},${b.y+17} ${x},${b.y+7}`};
 // Each link bends just enough to stay out from behind other boxes, and apart from other links between the same two.
-const routed=new Map,mids={};
+const routed=new Map,mids={},bends=[0,20,40,60,80,105,130,160,195,235,280,330,390].flatMap(v=>v?[v,-v]:[0]);
 function line(e){const id=e.a+'>'+e.b+(e.sub?'^':'');if(routed.has(id))return routed.get(id);let d;if(e.a===e.b)d=loop(e);else{
  const A=box(e.a),B=box(e.b),dx=B.x-A.x,dy=B.y-A.y,n=Math.hypot(dx,dy),base=e.sub?0:Math.min(26,n*.08),others=K.filter(k=>k!==e.a&&k!==e.b).map(box),near=mids[[e.a,e.b].sort()]??=[];let best;
- for(const c of[base,-base,...[20,40,60,80,105,130,160,195,235,280].flatMap(v=>[v,-v])]){
-  const mx=(A.x+B.x)/2-dy/n*c,my=(A.y+B.y)/2+dx/n*c,s=edge(A,mx-A.x,my-A.y),f=edge(B,mx-B.x,my-B.y);let cost=Math.abs(c)*.12+(c<0?.5:0);
-  for(let i=1;i<60;i++){const u=i/60,x=(1-u)**2*s[0]+2*u*(1-u)*mx+u*u*f[0],y=(1-u)**2*s[1]+2*u*(1-u)*my+u*u*f[1];if(x<14||x>1186||y<14||y>H0+6||others.some(b=>Math.abs(x-b.x)<b.w/2+4&&Math.abs(y-b.y)<b.h/2+4))cost+=16}
-  const m=[(s[0]+2*mx+f[0])/4,(s[1]+2*my+f[1])/4];if(near.some(q=>Math.hypot(q[0]-m[0],q[1]-m[1])<9))cost+=12;
-  if(!best||cost<best.cost)best={cost,m,d:`M${s.map(Math.round)}Q${Math.round(mx)},${Math.round(my)} ${f.map(Math.round)}`}}
+ // a curve pulled towards each [how far along, how far sideways], and what is wrong with it
+ const at=(q,u)=>q.length>1?at(q.slice(1).map((v,i)=>[q[i][0]+(v[0]-q[i][0])*u,q[i][1]+(v[1]-q[i][1])*u]),u):q[0];
+ const attempt=pull=>{const c=pull.map(([f,v])=>[A.x+dx*f-dy/n*v,A.y+dy*f+dx/n*v]),z=c[c.length-1],q=[edge(A,c[0][0]-A.x,c[0][1]-A.y),...c,edge(B,z[0]-B.x,z[1]-B.y)],v=Math.max(...pull.map(x=>Math.abs(x[1])));let cost=v*.12+(pull[0][1]<0?.5:0),hit=0;
+  for(let i=1;i<160;i++){const[x,y]=at(q,i/160);if(x<14||x>1186||y<14||y>H0+6||others.some(b=>Math.abs(x-b.x)<b.w/2+4&&Math.abs(y-b.y)<b.h/2+4)){cost+=80;hit++}if(best&&cost>=best.cost)return}
+  const m=at(q,.5);if(near.some(o=>Math.hypot(o[0]-m[0],o[1]-m[1])<9))cost+=60;
+  if(!best||cost<best.cost)best={cost,hit,m,d:`M${q[0].map(Math.round)}${c.length>1?'C':'Q'}${q.slice(1).map(v=>v.map(Math.round)).join(' ')}`}};
+ for(const v of[base,-base,...bends.slice(1)])attempt([[.5,v]]);
+ for(const[f,g]of[[.33,.67],[.2,.6],[.4,.8],[.2,.8]])if(best.hit)for(const v of bends)for(const w of bends)attempt([[f,v],[g,w]]);   // one bend isn't enough
  near.push(best.m);d=best.d}
  routed.set(id,d);return d}
 // fit the background of each "deprecated" tag to its text
 function tags(){for(const g of $('map').querySelectorAll('.tag')){const b=g.lastChild.getBBox(),q=g.firstChild;for(const[n,v]of Object.entries({x:b.x-5,y:b.y,width:b.width+10,height:b.height,rx:3}))q.setAttribute(n,v)}}
 function map(){
  const inL=lens?diagram(lens):null,nb=new Set,lab={};
- const vis=lens?E.filter(e=>inL.has(loc(e.a))&&inL.has(loc(e.b))):E;
+ // inherited links would double their parents' grey ones, so they only show for the chosen class
+ const vis=[...E,...X.filter(e=>e.a===sel||e.b===sel)].filter(e=>!lens||inL.has(loc(e.a))&&inL.has(loc(e.b)));
  const parts=[[],[]];
- for(const e of vis){const o=e.a===sel,i=e.b===sel,on=o||i;if(on){nb.add(e.a).add(e.b);if(!e.sub){const n=loc(o?e.b:e.a);for(const p of e.ps)(lab[n]??=[]).push([o?'o':'i',(o&&i?'↻ ':o?'→ ':'← ')+loc(p)])}}
-  parts[on?1:0].push(`<path class="${on?(e.sub?'k':o?'o':'i'):'off'}" d="${line(e)}" marker-end="url(#arr-${on?(e.sub?'k':o?'o':'i'):'off'})"/>`)}
+ for(const e of vis){const o=e.a===sel,i=e.b===sel,on=o||i;if(on){nb.add(e.a).add(e.b);if(!e.sub){const n=loc(o?e.b:e.a);for(const p of e.ps)(lab[n]??=[]).push([(o?'o':'i')+(e.from?' h':''),(o&&i?'↻ ':o?'→ ':'← ')+loc(p)])}}
+  if(!e.from||!pair[e.a+'>'+e.b])parts[on?1:0].push(`<path class="${on?(e.sub?'k':o?'o':'i'):'off'}" d="${line(e)}" marker-end="url(#arr-${on?(e.sub?'k':o?'o':'i'):'off'})"/>`)}
  $('map').innerHTML=`<defs>${['off','o','i','k'].map(c=>`<marker id="arr-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="${c}" d="M1 1L9 5L1 9"/></marker>`).join('')}</defs>`
  +(lens||!alone.length?'':`<text class="zt" x="24" y="${Math.min(...alone.map(k=>P[loc(k)][1]))}" dy=".35em">Not linked to other classes</text>`)+parts[0].join('')+parts[1].join('')
  +K.map(k=>{const b=box(k),n=loc(k),dim=inL&&!inL.has(n);return`<g class="c${k===sel?' sel':nb.has(k)?' nb':''}${dim?' dim':''}" data-k="${k}" role="button" tabindex="0" aria-label="${k}${D[k].old?' deprecated':''}" aria-pressed="${k===sel}"><rect x="${b.x-b.w/2}" y="${b.y-b.h/2}" width="${b.w}" height="${b.h}" rx="4"/><text x="${b.x}" y="${b.y}" dy=".35em">${show(k)}</text>${D[k].old?` <g class="tag"><rect/><text x="${b.x}" y="${b.y-b.h/2-5}" dy=".35em">deprecated</text></g>`:''}</g>`}).join('')
- +Object.entries(lab).map(([n,a])=>a.map(([c,t],i)=>`<text class="lb ${c}" x="${P[n][0]}" y="${P[loc(sel)][1]>P[n][1]?P[n][1]-(D[byLoc[n]].old?34:21):P[n][1]+18}" dy="${P[loc(sel)][1]>P[n][1]?-(a.length-1-i)*1.25:.95+i*1.25}em">${t}</text>`).join('')).join('')
+ // names go on the far side of the box from the chosen class, or below it when there are too many to fit above
+ +Object.entries(lab).map(([n,a])=>{const[x,y]=P[n],up=P[loc(sel)][1]>y&&a.length<4;return a.map(([c,t],i)=>`<text class="lb ${c}" x="${x}" y="${up?y-(D[byLoc[n]].old?34:21):y+18}" dy="${up?-(a.length-1-i)*1.25:.95+i*1.25}em">${t}</text>`).join('')}).join('')
  tags();
  // keep long labels inside the map
  for(const l of $('map').querySelectorAll('.lb')){const b=l.getBBox(),d=Math.max(0,16-b.x)-Math.max(0,b.x+b.width-1184);if(d)l.setAttribute('x',+l.getAttribute('x')+d)}}
@@ -170,12 +177,12 @@ function groups(k){const cs=chain(k),seen={},g=cs.map(c=>[c,[]]),any=cs.flatMap(
   if(p[1]>s.a||p[2]&&(!s.b||p[2]<s.b)){s.a=Math.max(s.a,p[1]);s.b=s.b&&p[2]?Math.min(s.b,p[2]):s.b||p[2];s.notes.push(`${show(s.c)} alone says ${plain(s.p[1],s.p[2])}. ${show(c)} says ${plain(p[1],p[2])}, and both apply.`)}
   const t=p[3].join(' or ');if(!p[3].every(x=>vague.includes(x))&&!s.p[3].every(x=>p[3].includes(x))&&s.also!==t){s.also=t;s.notes.push(`${show(c)} also asks for ${t}.`)}}});
  return g.map(([c,r])=>[c,r.filter(s=>!req||s.a||s.any)])}
-function card(){const c=D[sel],kids=K.filter(k=>D[k].s.includes(sel)),refs=E.filter(e=>e.b===sel&&!e.sub),any=H.filter(p=>A[p].r.includes(sel)),rules=chain(sel).flatMap(k=>D[k].r.map(r=>[k,...r])),g=groups(sel),n=g.reduce((s,x)=>s+x[1].length,0);
+function card(){const c=D[sel],kids=K.filter(k=>D[k].s.includes(sel)),refs=[...E,...X].filter(e=>e.b===sel&&!e.sub),by=[...new Set(refs.map(e=>e.a))],any=H.filter(p=>A[p].r.includes(sel)),rules=chain(sel).flatMap(k=>D[k].r.map(r=>[k,...r])),g=groups(sel),n=g.reduce((s,x)=>s+x[1].length,0);
  $('name').textContent=show(sel);$('card').innerHTML=`<div>${c.old?'<span class="exp">Deprecated by TERN</span> ':''}${c.x?'<span class="exp">Marked experimental by TERN</span>':''}<p class="lead" style="margin-top:0">${md(c.d)||'TERN gives no definition.'}</p>${c.l?`<p class="note">Label: ${md(c.l)}</p>`:''}${c.g?`<p class="note">Shape: ${md(c.g)}</p>`:''}${c.ed?`<p class="note">Editorial note: ${md(c.ed)}</p>`:''}${c.n?`<p class="note">${md(c.n)}</p>`:''}${rules.length?`<h3>Extra rule${rules.length>1?'s':''} in the shapes</h3>${rules.map(([k,d,,o])=>`<div class="note"><p>${k!==sel?`From ${show(k)}: `:''}${md(d)}</p>${o.length?`<p>Any one of these is enough:</p><ul>${o.map(x=>`<li>${md(x)}</li>`).join('')}</ul>`:''}</div>`).join('')}`:''}
  ${c.s.length?`<h3>Is a kind of</h3>${c.s.map(kchip).join('')}`:''}${kids.length?`<h3>Kinds of ${show(sel)}</h3>${kids.map(kchip).join('')}`:''}</div>
  <div class="props"><h3 style="margin-top:0">Properties</h3><div class="opts"><label><input type="checkbox" id="req"${req?' checked':''}>Required only</label><label><input type="checkbox" id="inh"${inh?' checked':''}>Include inherited</label></div>${n?'<p class="note">Which properties a class has, and how many, comes from TERN’s SHACL shapes, because <code>tern.ttl</code> leaves that out. So does any text marked “Shape”.</p>':''}${g.some(x=>x[1].some(r=>r.p[5]))?'<p class="note">Experimental is TERN’s own status for a shape that “might be subject to change in the future”.</p>':''}
  ${n?`<table class="stack labels"><thead><tr><th>Property</th><th>How many</th><th>Value</th></tr></thead><tbody>${g.filter(x=>x[1].length).map(([k,r],i)=>(k!==sel?`<tr class="g"><td colspan="3">Inherited from ${k}</td></tr>`:'')+r.map(row).join('')).join('')}</tbody></table>`:`<p>${c.shape||g.some(x=>D[x[0]].p.length)?'No properties match these settings.':'TERN has no shape for this class, so it doesn’t say which properties the class uses.'}</p>`}
- ${refs.length+any.length?`<h3>Pointed to by</h3><table class="stack"><thead><tr><th>Class</th><th></th><th>Through</th></tr></thead><tbody>${refs.map(e=>`<tr><td>${kchip(e.a)}${e.a===sel?'itself':''}</td><td></td><td>${e.ps.join(', ')}</td></tr>`).join('')}${any.length?`<tr><td><span class="ext">not stated</span><p>TERN doesn’t say which class uses ${any.length>1?'these':'this'}</p></td><td></td><td>${any.join(', ')}</td></tr>`:''}</tbody></table>`:''}</div>
+ ${refs.length+any.length?`<h3>Pointed to by</h3><table class="stack"><thead><tr><th>Class</th><th></th><th>Through</th></tr></thead><tbody>${by.map(a=>`<tr><td>${kchip(a)}${a===sel?'itself':''}</td><td></td><td>${refs.filter(e=>e.a===a).map(e=>e.from?e.ps.map((p,i)=>`<p>${p}, inherited from ${e.from[i]}</p>`).join(''):e.ps.join(', ')).join('')}</td></tr>`).join('')}${any.length?`<tr><td><span class="ext">not stated</span><p>TERN doesn’t say which class uses ${any.length>1?'these':'this'}</p></td><td></td><td>${any.join(', ')}</td></tr>`:''}</tbody></table>`:''}</div>
  <div class="more">${c.e.length?`<h3>Example${c.e.length>1?'s':''}</h3>${c.e.map(x=>`<p class="note">${md(x)}</p>`).join('')}`:''}<h3>Appears in the diagrams</h3>${[...new Set([named(sel),...T.filter(n=>inside[n].has(loc(sel)))]),''].map(n=>`<button class="chip" data-l="${n}"${n===lens?' aria-current="true"':''}>${n||'Overall'}</button>`).join('')}${c.see.length?`<h3>See also</h3>${c.see.map(u=>`<p class="note"><a href="${esc(u)}">${esc(u)}</a></p>`).join('')}`:''}</div>`}
 function cap(){$('cap').innerHTML=`<div><p><strong>${show(sel)}.</strong> ${md(D[sel].d)||'TERN gives no definition.'}</p></div><nav><button class="b" id="more">See its properties</button></nav>`}
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
