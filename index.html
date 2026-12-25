@@ -2,15 +2,21 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>TERN ontology explorer</title>
 <meta name="claude:search" content="Interactive map of 57 classes from the TERN ontology for ecological data. Click a class to open its links, properties and cardinalities in a side pane, narrow the map to one class diagram, or search classes and properties. Yellow header, class map. Also: ontology browser, class diagram, schema viewer.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Interactive map of the 57 classes in the TERN ontology for ecological data.">
+<meta name="theme-color" content="#ffc629">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="TERN explorer">
 <style>
+@font-face{font-family:"Overpass";font-weight:400;font-display:swap;src:url(fonts/overpass-400.woff2) format("woff2")}@font-face{font-family:"Overpass";font-weight:600;font-display:swap;src:url(fonts/overpass-600.woff2) format("woff2")}@font-face{font-family:"Overpass";font-weight:800;font-display:swap;src:url(fonts/overpass-800.woff2) format("woff2")}@font-face{font-family:"Overpass Mono";font-weight:400;font-display:swap;src:url(fonts/overpass-mono-400.woff2) format("woff2")}@font-face{font-family:"Overpass Mono";font-weight:600;font-display:swap;src:url(fonts/overpass-mono-600.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121916);--ink:light-dark(#1b231f,#eef2ea);--soft:light-dark(#526059,#aab8b0);--field:light-dark(#e9eee3,#1b2622);--node:light-dark(#fff,#2a3832);--top:light-dark(#c3d5c0,#47604f);--line:light-dark(#a9b7ab,#4d6057);--out:light-dark(#b5330d,#ff9169);--in:light-dark(#0b6470,#6bcbd8);--sun:#ffc629;--dark:#1b231f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Trebuchet MS",sans-serif;overflow-x:clip;overflow-anchor:none}
-header,main,footer{padding-inline:clamp(16px,1.5vw,32px)}
-header{background:var(--sun);color:var(--dark);padding-block:22px 18px}
+header,main,footer{--side:clamp(16px,1.5vw,32px);padding-inline:max(var(--side),env(safe-area-inset-left)) max(var(--side),env(safe-area-inset-right))}
+header{background:var(--sun);color:var(--dark);padding-block:calc(22px + env(safe-area-inset-top)) 18px}
 h1{font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:800;margin:0 0 6px}
 h2{font-size:clamp(30px,4vw,42px);line-height:1.05;font-weight:800;margin:0 0 10px;overflow-wrap:anywhere}
 h3{font-size:19px;line-height:1.2;margin:28px 0 8px}
@@ -27,6 +33,7 @@ button{cursor:pointer}button.b{width:auto;font-weight:600}
 #cap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding-block:14px;min-height:92px}
 #cap div{flex:1 1 380px}#cap p{margin:0;max-width:90ch}:is(#cap,#card,#notes) p{overflow-wrap:anywhere}#cap nav{display:flex;gap:8px;align-items:center}
 #cap .b{border-color:var(--ink);background:var(--bg);color:var(--ink)}
+main.open #cap{display:none}
 .scroll{overflow-x:auto;background:var(--field)}
 #map{display:block;width:100%;min-width:820px;height:auto;font-family:inherit}
 #map path{fill:none;stroke:var(--line);stroke-width:.8}
@@ -41,7 +48,12 @@ button{cursor:pointer}button.b{width:auto;font-weight:600}
 #loose{container-type:inline-size}#pane{container-type:inline-size;margin-block:14px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);overflow:hidden}
 #pane>div{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--sun);color:var(--dark);padding:10px 12px 10px 16px}#pane h2{margin:0;font-size:clamp(24px,3vw,30px)}#shut{flex:none}
 #card{display:grid;gap:28px 40px;align-content:start;padding:16px}
-@media(min-width:1200px){main.open{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);column-gap:20px}main.open #pane{grid-area:1/2;margin-bottom:0}main.open #notes{grid-area:2/1/auto/3}#map{min-width:0;max-height:calc(100dvh - 24px)}main.open #cap{display:none}main.open #sc{margin-top:14px}
+/* Phones and tablets: the map comes first, and the details slide over the lower part of the screen, or the right side when a phone is on its side */
+@media(max-width:1199.98px){main>div:first-child{display:flex;flex-direction:column}#cap{order:1}#sc{margin-top:14px}#map{min-width:980px}
+#pane{position:fixed;z-index:10;inset:auto 0 0;height:55dvh;margin:0;display:flex;flex-direction:column;border-width:2px 0 0;border-radius:14px 14px 0 0;box-shadow:0 -4px 18px #0005}#pane>div{flex:none;padding:6px 16px}#pane h2{font-size:22px}
+#card{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(16px + env(safe-area-inset-bottom))}body:has(main.open){padding-bottom:55dvh}html:has(main.open){scroll-padding-bottom:57dvh}}
+@media(max-width:1199.98px) and (max-height:500px) and (orientation:landscape){#pane{inset:0 0 0 auto;width:52%;height:auto;border-width:0 0 0 2px;border-radius:0;padding-right:env(safe-area-inset-right)}body:has(main.open){padding:0 52% 0 0}html:has(main.open){scroll-padding-bottom:0}}
+@media(min-width:1200px){main.open{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);column-gap:20px}main.open #pane{grid-area:1/2;margin-bottom:0}main.open #notes{grid-area:2/1/auto/3}#map{min-width:0;max-height:calc(100dvh - 24px)}main.open #sc{margin-top:14px}
 #pane{display:flex;flex-direction:column;align-self:start;height:var(--map-height,70dvh)}#pane>div{flex:none}#card{flex:1;overflow-y:auto;overscroll-behavior:contain}}
 .more>h3:first-child{margin-top:0}.lead{font-size:17px}.note{white-space:pre-line;color:var(--soft);font-size:15px}
 .chip{font:inherit;font-weight:600;font-size:15px;line-height:1.2;border:0;border-bottom:2px solid var(--sun);background:none;color:inherit;padding:6px 0 3px;margin:0 12px 6px 0;min-height:30px;text-align:start;overflow-wrap:anywhere}
@@ -62,7 +74,7 @@ footer{background:#ececec;color:#555;padding-block:14px;font-size:11px}footer p{
 @container(max-width:38.75em){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}:is(#pane,#loose) .stack td:nth-child(n){display:block;width:auto;border:0;padding:1px 0}:is(#pane,#loose) .stack tr.g td:nth-child(n){padding:8px}.labels tr:not(.g) td:nth-child(2)::before{content:"How many: ";font-weight:400;color:var(--soft)}.labels tr:not(.g) td:nth-child(3)::before{content:"Value: ";color:var(--soft)}}
 </style></head><body>
 <header><h1>TERN ontology explorer</h1>
-<p>How 57 classes in the TERN ontology for ecological data link together. Click a class to light up its links and open its properties.</p>
+<p>How 57 classes in the TERN ontology for ecological data link together. Choose a class to light up its links and open its properties.</p>
 <noscript><p>The map needs JavaScript. TERN’s own documentation of the ontology is at <a href="https://w3id.org/tern/ontologies/tern">w3id.org/tern/ontologies/tern</a>.</p></noscript>
 <div class="bar"><div class="find"><input type="search" id="q" placeholder="Find a class or property" aria-label="Find a class or property" autocomplete="off"><div id="hits" hidden></div></div>
 <select id="lens" aria-label="Choose a class diagram"></select></div></header>
@@ -215,13 +227,15 @@ function draw(){map();cap();card();about()}
 // The map is redrawn on every pick, so focus goes back to the chosen class by name.
 const onMap=()=>document.querySelector(`#map [data-k="${sel}"]`).focus({preventScroll:true});
 const wide=matchMedia('(min-width:1200px)');
-// Beside the map on wide screens, below it on narrow ones, where opening it scrolls down to it.
+// Beside the map on wide screens. On narrow ones it covers part of the screen, so the map moves to show the chosen class in the rest.
 function pane(open){$('pane').hidden=!open;$('main').classList.toggle('open',open);center()}
-function reveal(from){pane(true);$('card').scrollTop=0;if(wide.matches&&from==='map')return onMap();$('card').focus({preventScroll:true});if(!wide.matches)$('pane').scrollIntoView()}
+const free=()=>{const r=$('pane').getBoundingClientRect();return wide.matches||$('pane').hidden?[innerWidth,innerHeight]:r.left>1?[r.left,innerHeight]:[innerWidth,r.top]};
+function bring(){center();if(wide.matches)return;const b=document.querySelector('#map g.sel rect').getBoundingClientRect();scrollBy(0,b.top+b.height/2-free()[1]/2)}
+function reveal(from){pane(true);bring();$('card').scrollTop=0;if(from==='map')return onMap();$('card').focus({preventScroll:true})}
 // Scroll to a property in the pane
-function at(p){const r=[...$('card').querySelectorAll('.labels td b')].find(b=>b.textContent===p)?.closest('tr');if(!r)return;if(wide.matches)$('card').scrollTop+=r.getBoundingClientRect().top-$('card').getBoundingClientRect().top-8;else r.scrollIntoView({block:'center'});r.tabIndex=-1;r.focus({preventScroll:true})}
-function shut(){pane(false);if(!wide.matches)$('sc').scrollIntoView({block:'nearest'});onMap()}
-function center(){const s=$('sc'),z=$('map').getBoundingClientRect().width/1180;s.scrollLeft=(P[loc(sel)][0]-10)*z-s.clientWidth/2}
+function at(p){const r=[...$('card').querySelectorAll('.labels td b')].find(b=>b.textContent===p)?.closest('tr');if(!r)return;$('card').scrollTop+=r.getBoundingClientRect().top-$('card').getBoundingClientRect().top-8;r.tabIndex=-1;r.focus({preventScroll:true})}
+function shut(){pane(false);onMap()}
+function center(){const s=$('sc'),z=$('map').getBoundingClientRect().width/1180;s.scrollLeft=(P[loc(sel)][0]-10)*z-(Math.min(s.getBoundingClientRect().right,free()[0])-s.getBoundingClientRect().left)/2}
 // Picking a class outside the chosen diagram goes back to the full map.
 const fit=()=>{if(lens&&!diagram(lens).has(loc(sel)))$('lens').value=lens=''};
 function pick(k){sel=k;fit();draw();center();if(location.hash.slice(1)!==loc(k))location.hash=loc(k)}
@@ -246,8 +260,8 @@ document.querySelector('.find').addEventListener('keydown',e=>{const all=[$('q')
 document.addEventListener('click',e=>{const t=e.target,k=t.closest('[data-k]'),l=t.closest('[data-l]'),p=t.closest('[data-p]');
  if(!t.closest('.find')||k||p)$('hits').hidden=true;
  if(k){if(k.closest('#hits'))$('q').value='';const from=k.closest('#map')?'map':'';pick(k.dataset.k);reveal(from);if(k.dataset.at)at(k.dataset.at)}
- else if(l){const n=l.dataset.l;setLens(n);$('sc').scrollIntoView({block:'nearest'});wide.matches?document.querySelector(`#card [data-l="${n}"]`).focus({preventScroll:true}):onMap()}
- else if(p){if(p.closest('#hits'))$('q').value='';$('loose').open=true;const r=document.querySelector(`[data-row="${p.dataset.p}"]`);r.scrollIntoView({block:'center'});r.tabIndex=-1;r.focus({preventScroll:true})}   // a property that is only in the list under the map
+ else if(l){const n=l.dataset.l;setLens(n);wide.matches?$('sc').scrollIntoView({block:'nearest'}):bring();wide.matches?document.querySelector(`#card [data-l="${n}"]`).focus({preventScroll:true}):onMap()}
+ else if(p){if(p.closest('#hits'))$('q').value='';if(!wide.matches)pane(false);$('loose').open=true;const r=document.querySelector(`[data-row="${p.dataset.p}"]`);r.scrollIntoView({block:'center'});r.tabIndex=-1;r.focus({preventScroll:true})}   // a property that is only in the list under the map
  else if(t.id==='shut')shut();
  else if(t.id==='more')reveal()});
 $('pane').addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
@@ -261,5 +275,7 @@ new ResizeObserver(()=>{const m=$('map').getScreenCTM(),set=(e,n,v)=>e.style.set
  set($('map'),'--name',Math.max(13,9.5/m.a));set($('map'),'--label',Math.max(10,9/m.a));tags();set(document.documentElement,'--button',16*m.a);set(document.documentElement,'--map-height',$('sc').offsetHeight)}).observe($('map'));
 document.fonts?.addEventListener('loadingdone',tags);
 const start=s=>{if(T.includes(s.lens)||byLoc[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=linked()||sel;fit();draw();pane(s.open??wide.matches)};
+// Makes the page work offline, where it is served from a website
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({lens,req,inh,open:!$('pane').hidden}));hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
 }</script></body></html>

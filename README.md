@@ -4,7 +4,7 @@ An interactive map of the classes in the [TERN ontology](https://github.com/tern
 
 Open `index.html` in a browser. There is nothing to install.
 
-- Click any class to open its links, properties and cardinalities in a pane beside the map, or below it on small screens.
+- Click any class to open its links, properties and cardinalities in a pane beside the map, or over part of it on small screens.
 - Choose a class diagram, such as Site-Transect, to show the classes it is named after, the classes linked to them, and the links between them all.
 - Shaded boxes are the top classes: other classes are kinds of them, and `tern.ttl` gives them no parent on the map.
 - A chosen class also shows the links it inherits from its parent classes, with their names in italics. For example, `Sample` gets `hasSite` from `FeatureOfInterest`.
@@ -12,6 +12,18 @@ Open `index.html` in a browser. There is nothing to install.
 - Search by class or property name.
 - Below the map, one list shows the properties that TERN defines without saying which class uses them, and other sections show what the prefixes stand for and what TERN says about the ontology itself.
 - A link from a class to itself shows as a small loop.
+
+## On a phone, and as an app
+
+On phones and tablets the details slide over part of the screen, so the map stays in view.
+
+The page is also an installable app that works offline once you have opened it:
+
+- **iPhone or iPad:** in Safari, tap Share, then Add to Home Screen.
+- **Android:** in Chrome, open the menu, then tap Add to Home screen or Install app.
+- **Computer:** in Chrome or Edge, use the install button in the address bar.
+
+It needs `manifest.webmanifest`, `sw.js`, `icons` and `fonts` beside `index.html`. When you are online, it loads the latest version of the page. The fonts are Overpass and Overpass Mono, under the SIL Open Font License in `fonts/LICENSE`.
 
 ## Rebuild
 
