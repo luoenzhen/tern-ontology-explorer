@@ -56,7 +56,9 @@ about={fix(k):dict(d=[flat(x) for x in v['definition']],n=[flat(x) for x in v['n
 # Shapes that TERN doesn't attach to a class: whole ones by name, and ones for a single property
 whole={k:[row(p) for p in v] for k,v in src['looseShapes'].items()}; single={x[0]:x for x in map(row,src['looseProperties'])}
 js=lambda x:json.dumps(x,separators=(',',':'),ensure_ascii=False).replace('</','<\\/')
-html=open(Path(__file__).with_name('page.src.html')).read().replace('/*DATA*/null',js(out)).replace('/*ABOUT*/null',js(about)).replace('/*WHOLE*/null',js(whole)).replace('/*SINGLE*/null',js(single)).replace('/*OTHER*/null',js(src['otherShapes'])).replace('/*KINDS*/null',js({t:[v,asks[t]] for t,v in kinds.items() if v}))
+# What the prefixes on the page stand for. TERN's shapes use two addresses for schema.org, and give the http one no prefix.
+prefixes={k:v for k,v in sorted({**src['prefixes'],'schema':'http://schema.org/'}.items()) if re.search(rf'(?<![\w-]){k}:\w',js([out,about,whole,single]))}
+html=open(Path(__file__).with_name('page.src.html')).read().replace('/*DATA*/null',js(out)).replace('/*ABOUT*/null',js(about)).replace('/*WHOLE*/null',js(whole)).replace('/*SINGLE*/null',js(single)).replace('/*OTHER*/null',js(src['otherShapes'])).replace('/*PREFIXES*/null',js(prefixes)).replace('/*KINDS*/null',js({t:[v,asks[t]] for t,v in kinds.items() if v}))
 long=lambda x:(lambda v:f'{v.day} {v:%B %Y}')(date.fromisoformat(x)); listed=lambda a:', '.join(a[:-1])+' and '+a[-1] if len(a)>1 else ''.join(a)
 bare=[k for k in keys if not d[k]['shape']]
 name=lambda k:f'<code>{k.removeprefix("tern:")}</code>'
@@ -68,10 +70,10 @@ absent=[f'<code>{x}</code>' for x in single if x not in about and not any(x==p[0
 html=html.replace('<!--ABSENT-->',f" No class uses its shapes for {listed(absent)}." if absent else '')
 rest=', and '.join(f'<code>{f}</code>, which has its own rules for {listed(list(map(name,v)))}' for f,v in sorted(src['otherShapes'].items(),reverse=True) if v)
 html=html.replace('<!--OTHER-->',f' TERN’s separate shapes files for these classes are left out: {rest}.' if rest else '')
-w=src['ontology']; esc=lambda x:x.replace('&','&amp;').replace('<','&lt;')
+w=src['ontology']; esc=lambda x:x.replace('&','&amp;').replace('<','&lt;').replace('"','&quot;')
 say=lambda lead,v:f'{lead} {esc(v)}. ' if v else ''
 parts=[esc(w['definition']),esc(w['provenance']),say('Created by',listed(w['creators']))+say('Contributors:',listed(w['contributors']))+say('Published by',listed(w['publisher'])),
     say('Created on',w['created'] and long(w['created']))+say('Last changed, says the file itself, on',w['modified'] and long(w['modified']))]
-if w['imports']: parts.append('It builds on (imports) '+listed([f'<a href="{esc(x)}">{esc(x)}</a>' for x in w['imports']])+'.')
+if w['imports']: parts.append('It builds on (imports) '+listed([f'<a href="{esc(x)}">{esc(x)}</a>' if x.startswith(('http://','https://')) else esc(x) for x in w['imports']])+'.')
 html=html.replace('<!--ONTOLOGY-->',''.join(f'<p>{x.strip()}</p>' for x in parts if x))
 (Path(__file__).parent.parent/'index.html').write_text(html); print(len(out),sum(len(v['p']) for v in out.values()),len(html))

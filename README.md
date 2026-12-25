@@ -9,7 +9,7 @@ Open `index.html` in a browser. There is nothing to install.
 - A chosen class also shows the links it inherits from its parent classes, with their names in italics. For example, `Sample` gets `hasSite` from `FeatureOfInterest`.
 - Class names and TERN's own links in the descriptions are clickable.
 - Search by class or property name.
-- Below the map, one list shows the properties that TERN defines without saying which class uses them, and another section shows what TERN says about the ontology itself.
+- Below the map, one list shows the properties that TERN defines without saying which class uses them, and other sections show what the prefixes stand for and what TERN says about the ontology itself.
 - A link from a class to itself shows as a small loop.
 
 ## Rebuild

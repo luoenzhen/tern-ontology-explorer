@@ -62,6 +62,7 @@ footer{background:#ececec;color:#555;padding-block:14px;font-size:11px}footer p{
 </style></head><body>
 <header><h1>TERN ontology explorer</h1>
 <p>How <!--N--> classes in the TERN ontology for ecological data link together. Click a class to light up its links and open its properties.</p>
+<noscript><p>The map needs JavaScript. TERN’s own documentation of the ontology is at <a href="https://w3id.org/tern/ontologies/tern">w3id.org/tern/ontologies/tern</a>.</p></noscript>
 <div class="bar"><div class="find"><input type="search" id="q" placeholder="Find a class or property" aria-label="Find a class or property" autocomplete="off"><div id="hits" hidden></div></div>
 <select id="lens" aria-label="Choose a class diagram"></select></div></header>
 <main id="main"><div><div id="cap" aria-live="polite"></div>
@@ -69,10 +70,11 @@ footer{background:#ececec;color:#555;padding-block:14px;font-size:11px}footer p{
 </div>
 <div id="notes"><div class="key" id="about" hidden></div>
 <p class="key"><b class="o">→ red</b> links go out from the chosen class, <b class="i">← teal</b> links come in. <b class="k">Black</b> links (white in dark mode) point from a class to its parent class, as <code>tern.ttl</code> states. The other links are properties, labelled with their names. Which class uses a property comes from TERN’s SHACL shapes. A class also has the links of its parent classes, and those names are in <i>italics</i>. They show when you choose either end. Grey links don’t involve the chosen class. A loop (<b class="o">↻</b>) links one thing to another of the same class, such as one method to another. In the descriptions, underlined class names go to that class. Where a class sits on the map has no meaning in the ontology.</p>
-<details class="key" id="loose"></details>
+<details class="key" id="loose"><summary>Properties without a class</summary></details>
+<details class="key" id="short"><summary>Prefixes</summary></details>
 <details class="key" id="onto"><summary>What TERN says about its ontology</summary><!--ONTOLOGY--></details>
 </div>
-<aside id="pane" aria-labelledby="name" hidden><div><h2 id="name" aria-live="polite"></h2><button class="b" id="shut">Close</button></div><section id="card" tabindex="-1"></section></aside></main>
+<aside id="pane" aria-labelledby="name" hidden><div><h2 id="name" aria-live="polite">Class</h2><button type="button" class="b" id="shut">Close</button></div><section id="card" tabindex="-1"></section></aside></main>
 <footer><p>Built from version <!--VERSION--> of the <a href="https://github.com/ternaustralia/ontology_tern">TERN ontology</a> and its SHACL shapes, as TERN last changed them on <a href="https://github.com/ternaustralia/ontology_tern/commit/<!--COMMIT-->"><!--DATE--></a>. Definitions are TERN Australia’s, with formatting removed, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. This is an independent page, not an official TERN product.</p>
 <p>TERN’s ontology file, <code>tern.ttl</code>, comes first. The map has every class it defines. Definitions, statuses, parent classes, notes and examples come from it, and so does what a property links to, where it says. TERN’s SHACL shapes (<code>tern.shapes.ttl</code>), which are validation rules, only fill in what it leaves out: which class uses which property (apart from a few that <code>tern.ttl</code> says belong to a class), how many, and anything marked “Shape”. In <code>tern.ttl</code>, an object property links to another thing, and a datatype property holds a plain value such as a date. On Procedure, <code>rdf:value</code> and <code>tern:hasMethod</code> link to Method because the shapes’ descriptions say so, although their rules only ask for an IRI.</p>
 <p>These <!--BARECOUNT--> classes have no shape in <code>tern.shapes.ttl</code>, so the page shows no properties of their own: <!--BARE-->.<!--LOOSE--><!--ABSENT--> Classes from other ontologies, such as <code>skos:Concept</code>, are left out.</p>
@@ -95,6 +97,8 @@ const A=/*ABOUT*/null;
 const W=/*WHOLE*/null,S=/*SINGLE*/null;
 // Classes that TERN's other shapes files have rules for
 const O=/*OTHER*/null;
+// The address that each prefix stands for
+const N=/*PREFIXES*/null,address=k=>k.replace(/^([\w-]+):(?!\/)/,(x,p)=>N[p]??x);
 // Classes from other ontologies that a property asks for and that have kinds on the map: [kinds, [class, property] pairs]
 const Y=/*KINDS*/null;
 // A class that TERN has added since the positions above were chosen goes in an extra row at the bottom.
@@ -132,8 +136,11 @@ function line(e){const id=e.a+'>'+e.b+(e.sub?'^':'');if(routed.has(id))return ro
  for(const[f,g]of[[.33,.67],[.2,.6],[.4,.8],[.2,.8]])if(best.hit)for(const v of bends)for(const w of bends)attempt([[f,v],[g,w]]);   // one bend isn't enough
  near.push(best.m);d=best.d}
  routed.set(id,d);return d}
-// fit the background of each "deprecated" tag to its text
-function tags(){for(const g of $('map').querySelectorAll('.tag')){const b=g.lastChild.getBBox(),q=g.firstChild;for(const[n,v]of Object.entries({x:b.x-5,y:b.y,width:b.width+10,height:b.height,rx:3}))q.setAttribute(n,v)}}
+// Fit the background of each "deprecated" tag to its text, and squeeze a class name that is too wide for its box,
+// which happens when the web font doesn't load.
+function tags(){const names=[...$('map').querySelectorAll('g.c>text')];for(const t of names)t.removeAttribute('textLength');
+ for(const[t,w]of names.map(t=>[t,t.getBBox().width]).filter(([t,w])=>w>t.previousElementSibling.getAttribute('width')-8)){t.setAttribute('textLength',t.previousElementSibling.getAttribute('width')-8);t.setAttribute('lengthAdjust','spacingAndGlyphs')}
+ for(const g of $('map').querySelectorAll('.tag')){const b=g.lastChild.getBBox(),q=g.firstChild;for(const[n,v]of Object.entries({x:b.x-5,y:b.y,width:b.width+10,height:b.height,rx:3}))q.setAttribute(n,v)}}
 function map(){
  const inL=lens?diagram(lens):null,nb=new Set,lab={};
  // inherited links would double their parents' grey ones, so they only show for the chosen class
@@ -173,10 +180,12 @@ const short=v=>v.startsWith('http')?v.split(/[/#]/).pop():v;
 const base=v=>v.slice(0,v.length-short(v).length);
 const vals=v=>!v.length?'':v.length===1?`<p>Must be ${v[0].startsWith('http')?`<a href="${esc(v[0])}">${esc(v[0])}</a>`:`<code>${esc(v[0])}</code>`}</p>`:v.length<9?`<p>One of ${v.map(x=>`<code>${esc(short(x))}</code>`).join(', ')}</p>`:`<details><summary>One of ${v.length} values</summary>${[...new Set(v.map(base))].map(b=>{const r=v.filter(x=>base(x)===b);return`<p>${r.length} from ${esc(b)}: ${r.map(x=>`<code>${esc(short(x))}</code>`).join(', ')}</p>`}).join('')}</details>`;
 const same=s=>s.replace(/\]\([^)]*\)/g,'').replace(/[\W_]+/g,'').toLowerCase();
+// Only a real web address becomes a link
+const site=u=>/^https?:\/\//.test(u)?`<a href="${esc(u)}">${esc(u)}</a>`:esc(u);
 const cap1=s=>s[0].toUpperCase()+s.slice(1);
 // What a property means: tern.ttl's own definition, then the shape's description where it says something else
 const meaning=(p,d,me=sel)=>{const a=A[p]||{d:[],n:[],e:[],see:[],up:[],inv:[],k:[],dm:[],by:[]},all=(x,c,w)=>x.map(v=>`<p class="${c}">${w}${md(v,me)}</p>`).join('');
- return all(a.d,'pdef','')+(d&&!a.d.some(v=>same(v)===same(d))?`<p class="shp">Shape: ${md(d)}</p>`:'')+(a.l?`<p class="plabel">Label: ${esc(a.l)}</p>`:'')+all(a.n,'pnote','Note: ')+all(a.e,'pex','Example: ')+(a.k.length+a.dm.length?`<p class="pkind">${cap1([...a.k,...a.dm.length?['belongs to '+a.dm.map(k=>D[k]&&k!==me?`<button class="ref" data-k="${k}">${k}</button>`:k).join(' or ')]:[]].join(', '))}</p>`:'')+(a.up.length?`<p class="pup">Is a kind of ${a.up.map(v=>plink(v)).join(', ')}</p>`:'')+(a.inv.length?`<p class="pinv">Inverse of ${a.inv.map(v=>plink(v)).join(', ')}</p>`:'')+a.by.map(v=>`<p class="pby">Defined by <a href="${esc(v)}">${esc(v)}</a></p>`).join('')+a.see.map(v=>`<p class="psee">See also: <a href="${esc(v)}">${esc(v)}</a></p>`).join('')};
+ return all(a.d,'pdef','')+(d&&!a.d.some(v=>same(v)===same(d))?`<p class="shp">Shape: ${md(d)}</p>`:'')+(a.l?`<p class="plabel">Label: ${esc(a.l)}</p>`:'')+all(a.n,'pnote','Note: ')+all(a.e,'pex','Example: ')+(a.k.length+a.dm.length?`<p class="pkind">${cap1([...a.k,...a.dm.length?['belongs to '+a.dm.map(k=>D[k]&&k!==me?`<button class="ref" data-k="${k}">${k}</button>`:k).join(' or ')]:[]].join(', '))}</p>`:'')+(a.up.length?`<p class="pup">Is a kind of ${a.up.map(v=>plink(v)).join(', ')}</p>`:'')+(a.inv.length?`<p class="pinv">Inverse of ${a.inv.map(v=>plink(v)).join(', ')}</p>`:'')+a.by.map(v=>`<p class="pby">Defined by ${site(v)}</p>`).join('')+a.see.map(v=>`<p class="psee">See also: ${site(v)}</p>`).join('')};
 const row=({p:[p,,,t,d,x,iri,v,note,asks,words],a,b,notes,any})=>`<tr><td><b>${p}</b>${A[p]?.old?gone:''}${x?trial:''}${meaning(p,d)}${note?`<p class="pnote">Shape note: ${md(note)}</p>`:''}${any?`<p class="must">${any.length===2?`This or ${any.find(q=>q!==p)} is required.`:`At least one of the ${any.length} properties in the extra rule is required.`}</p>`:''}${notes.map(n=>`<p class="own">${md(n)}</p>`).join('')}${A[p]?.k.includes('object property')&&t.some(x=>/^(Literal|rdf:HTML|xsd:)/.test(x))?'<p class="own"><code>tern.ttl</code> makes this an object property, so it should link to a thing. The shape also allows plain text.</p>':''}</td><td>${many(a,b)}</td><td>${t.map(kchip).join(' <span class="or">or</span> ')}${t.map(x=>Y[x]).filter(y=>y&&y[0].length===1).map(y=>`<p>${y[0][0]===sel?y[0][0]:`<button class="ref" data-k="${y[0][0]}">${y[0][0]}</button>`} is a kind of this</p>`).join('')}${iri?`<p>given as an IRI${iri>1?' or blank node':''}</p>`:''}${asks.length?`<p>Shape: ${asks.join(' or ')}</p>`:''}${words?`<p>Shape: ${md(words)}</p>`:''}${vals(v)}</td></tr>`;
 const chain=k=>[k,...(inh?ups(k):[])];
 // A class has to meet its parents' rules too, so each count is the strictest one along the chain.
@@ -194,7 +203,7 @@ function card(){const c=D[sel],kids=K.filter(k=>D[k].s.includes(sel)),refs=[...E
  <div class="props"><h3 style="margin-top:0">Properties</h3><div class="opts"><label><input type="checkbox" id="req"${req?' checked':''}>Required only</label><label><input type="checkbox" id="inh"${inh?' checked':''}>Include inherited</label></div>${n?'<p class="note">Which properties a class has, and how many, comes from TERN’s SHACL shapes, because <code>tern.ttl</code> leaves most of that out. So does any text marked “Shape”.</p>':''}${g.some(x=>x[1].some(r=>r.p[5]))||rules.some(r=>r[4]||r[3].some(x=>x[1]))?'<p class="note">Experimental is TERN’s own status for a shape that “might be subject to change in the future”.</p>':''}
  ${n?`<table class="stack labels"><thead><tr><th>Property</th><th>How many</th><th>Value</th></tr></thead><tbody>${g.filter(x=>x[1].length).map(([k,r],i)=>(k!==sel?`<tr class="g"><td colspan="3">Inherited from ${k}</td></tr>`:'')+r.map(row).join('')).join('')}</tbody></table>`:`<p>${c.shape||g.some(x=>D[x[0]].p.length)?'No properties match these settings.':bare(sel)}</p>`}
  ${refs.length+any.length?`<h3>Pointed to by</h3><table class="stack"><thead><tr><th>Class</th><th></th><th>Through</th></tr></thead><tbody>${by.map(a=>`<tr><td>${kchip(a)}${a===sel?'itself':''}</td><td></td><td>${refs.filter(e=>e.a===a).map(e=>e.from?e.ps.map((p,i)=>`<p>${p}, inherited from ${e.from[i]}</p>`).join(''):e.ps.join(', ')).join('')}</td></tr>`).join('')}${any.length?`<tr><td><span class="ext">not stated</span><p>TERN doesn’t say which class uses ${any.length>1?'these':'this'}</p></td><td></td><td>${any.join(', ')}</td></tr>`:''}</tbody></table>`:''}${Object.keys(Y).filter(t=>Y[t][0].includes(sel)).map(t=>`<p class="note fits">Every ${show(sel)} also counts as <code>${t}</code>, so it fits properties that ask for that: ${[...new Set(Y[t][1].map(x=>x[1]))].map(p=>`${plink(p)} (${Y[t][1].filter(x=>x[1]===p).map(([k])=>k===sel?show(k):`<button class="ref" data-k="${k}" data-at="${p}">${show(k)}</button>`).join(', ')})`).join(', ')}.</p>`).join('')}</div>
- <div class="more">${c.e.length?`<h3>Example${c.e.length>1?'s':''}</h3>${c.e.map(x=>`<p class="note">${md(x)}</p>`).join('')}`:''}<h3>Appears in the diagrams</h3>${[...new Set([named(sel),...T.filter(n=>inside[n].has(loc(sel)))]),''].map(n=>`<button class="chip" data-l="${n}"${n===lens?' aria-current="true"':''}>${n||'Overall'}</button>`).join('')}${c.see.length?`<h3>See also</h3>${c.see.map(u=>`<p class="note"><a href="${esc(u)}">${esc(u)}</a></p>`).join('')}`:''}</div>`}
+ <div class="more">${c.e.length?`<h3>Example${c.e.length>1?'s':''}</h3>${c.e.map(x=>`<p class="note">${md(x)}</p>`).join('')}`:''}<h3>Appears in the diagrams</h3>${[...new Set([named(sel),...T.filter(n=>inside[n].has(loc(sel)))]),''].map(n=>`<button class="chip" data-l="${n}"${n===lens?' aria-current="true"':''}>${n||'Overall'}</button>`).join('')}<h3>Full address (IRI)</h3><p class="note">${site(address(sel))}</p>${c.see.length?`<h3>See also</h3>${c.see.map(u=>`<p class="note">${site(u)}</p>`).join('')}`:''}</div>`}
 function cap(){$('cap').innerHTML=`<div><p><strong>${show(sel)}.</strong> ${md(D[sel].d)||'TERN gives no definition.'}</p></div><nav><button class="b" id="more">See its properties</button></nav>`}
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function about(){const h=$('about');h.hidden=!lens;if(!lens)return;const own=lens.split('-').map(n=>show(byLoc[n])),n=diagram(lens).size-own.length;
@@ -213,6 +222,7 @@ function center(){const s=$('sc'),z=$('map').getBoundingClientRect().width/1180;
 // Picking a class outside the chosen diagram goes back to the full map.
 const fit=()=>{if(lens&&!diagram(lens).has(loc(sel)))$('lens').value=lens=''};
 function pick(k){sel=k;fit();draw();center();if(location.hash.slice(1)!==loc(k))location.hash=loc(k)}
+$('short').innerHTML=`<summary>What prefixes such as sosa: stand for</summary><ul>${Object.entries(N).map(([p,v])=>`<li><code>${p}:</code> ${esc(v)}</li>`).join('')}</ul>`;
 $('loose').innerHTML=`<summary>${H.length} properties that TERN defines without saying which class uses them</summary><table class="stack"><thead><tr><th>Property</th><th></th><th>Value</th></tr></thead><tbody>${H.map(p=>`<tr data-row="${p}"><td><b>${p}</b>${A[p].old?gone:''}${S[p]?.[5]?trial:''}${meaning(p,S[p]?.[4]||'','')}</td><td></td><td>${A[p].r.map(kchip).join(' <span class="or">or</span> ')||(S[p]?`<p>Shape: ${md(S[p][3].map(x=>D[x]?'`'+x+'`':x).join(' or '),'')}, ${plain(S[p][1],S[p][2])}</p>`:'<span class="ext">not stated</span>')}</td></tr>`).join('')}</tbody></table>`;
 $('lens').innerHTML=`<option value="">Diagram: Overall (all ${K.length} classes)</option>`+T.map(n=>`<option value="${n}">Diagram: ${n}</option>`).join('')+`<optgroup label="Other classes">${K.filter(k=>named(k)===loc(k)&&!T.includes(loc(k))).map(k=>`<option value="${loc(k)}">Diagram: ${show(k)}${D[k].old?' (deprecated)':''}</option>`).join('')}</optgroup>`;
 function setLens(l,move){lens=l;$('lens').value=l;if(l&&move)pick(byLoc[l.split('-')[0]]);else draw()}
@@ -246,6 +256,7 @@ addEventListener('hashchange',()=>{const k=linked();if(k&&k!==sel){pick(k);$('ca
 // --button is 16 map units. The pane text is 0.7 of it and the footer 0.5 (see the CSS). The pane is as tall as the map.
 new ResizeObserver(()=>{const m=$('map').getScreenCTM(),set=(e,n,v)=>e.style.setProperty(n,v.toFixed(2)+'px');if(!m)return;
  set($('map'),'--name',Math.max(13,9.5/m.a));set($('map'),'--label',Math.max(10,9/m.a));tags();set(document.documentElement,'--button',16*m.a);set(document.documentElement,'--map-height',$('sc').offsetHeight)}).observe($('map'));
+document.fonts?.addEventListener('loadingdone',tags);
 const start=s=>{if(T.includes(s.lens)||byLoc[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=linked()||sel;fit();draw();pane(s.open??wide.matches)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({lens,req,inh,open:!$('pane').hidden}));hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
 }</script></body></html>

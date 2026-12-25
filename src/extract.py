@@ -110,7 +110,7 @@ intro=dict(definition=str(o.value(ont,SKOS.definition) or ''),provenance=str(o.v
 version=str(next(o.objects(None,OWL.versionInfo)))
 # Every kind of statement in the two files, so that the daily check can point out one that the page has never had to show
 kindsOf={f:sorted({q(p) for p in g.predicates()}) for f,g in (('tern.ttl',o),('tern.shapes.ttl',s))}
-json.dump(dict(version=version,ontology=intro,classes=out,looseShapes=loose,looseProperties=free,otherShapes=other,strayShapes=sorted(set(strays)),statements=kindsOf,properties=about,unusedProperties=unused),open(Path(__file__).with_name('onto.json'),'w'),indent=1)
+json.dump(dict(version=version,ontology=intro,classes=out,looseShapes=loose,looseProperties=free,otherShapes=other,strayShapes=sorted(set(strays)),statements=kindsOf,prefixes={k:str(v) for k,v in sorted(s.namespaces())},properties=about,unusedProperties=unused),open(Path(__file__).with_name('onto.json'),'w'),indent=1)
 for k in sorted(out):
     e=out[k]; print('##',k,'<',e['sup'],e['status'],'|',(e['df'] or '')[:110])
     for p in e['props']: print('  ',p['p'],p['min'],p['max'],p['t'],p['k'] if not p['t'] else '')

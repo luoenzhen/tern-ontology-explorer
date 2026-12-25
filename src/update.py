@@ -34,7 +34,7 @@ def compare(a,b):
         for x in sorted(p.keys()-q.keys()): lines.append(f'- Shape of `{k}`: no longer uses `{x}`')
         for x in sorted(p.keys()&q.keys()):
             fields(f'Shape of `{k}`, `{x}`',p[x],q[x],dict(t='value type',min='minimum',max='maximum',d='description',k='kind of value',allowed='allowed values',st='status',note='note',message='rule in words'))
-    for f,name in dict(ontology='What TERN says about the ontology itself',looseShapes='A shape that is not attached to a class',looseProperties='A property shape that no class uses',otherShapes='Which classes the other shapes files have rules for').items():
+    for f,name in dict(prefixes='What the prefixes stand for',ontology='What TERN says about the ontology itself',looseShapes='A shape that is not attached to a class',looseProperties='A property shape that no class uses',otherShapes='Which classes the other shapes files have rules for').items():
         if a.get(f)!=b.get(f): lines.append(f'- {name}: changed')
     for k in sorted(set(b.get('strayShapes',[]))-set(a.get('strayShapes',[]))): lines.append(f'- The shapes have rules for `{k}`, which `tern.ttl` doesn\'t define, so it is not on the map')
     for f,now in b.get('statements',{}).items():
