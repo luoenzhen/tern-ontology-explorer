@@ -9,7 +9,7 @@ Open `index.html` in a browser. There is nothing to install.
 - A chosen class also shows the links it inherits from its parent classes, with their names in italics. For example, `Sample` gets `hasSite` from `FeatureOfInterest`.
 - Class names and TERN's own links in the descriptions are clickable.
 - Search by class or property name.
-- Below the map, a list shows the properties that TERN defines without saying which class uses them.
+- Below the map, one list shows the properties that TERN defines without saying which class uses them, and another section shows what TERN says about the ontology itself.
 - A link from a class to itself shows as a small loop.
 
 ## Rebuild
@@ -41,8 +41,8 @@ Class and property definitions come from the TERN ontology by TERN Australia, li
 
 TERN's ontology file, `tern.ttl`, comes first. TERN's SHACL shapes, `tern.shapes.ttl`, are validation rules, and only fill in what the ontology leaves out:
 
-- **From `tern.ttl`:** every class and property it defines, with definitions, statuses, parent classes, notes and examples, and what a property links to where the file gives a range.
-- **From the shapes:** which class uses which property, how many, and the kind of value where `tern.ttl` gives no range. TERN moved this out of the ontology file and into the shapes in March 2025. Wording from the shapes is marked "Shape".
+- **From `tern.ttl`:** every class and property it defines, with definitions, statuses, parent classes, notes and examples, the kind of property where it says, the class a property belongs to where the file gives a domain, and what it links to where the file gives a range.
+- **From the shapes:** which class uses which property (`tern.ttl` only says so for a few), how many, and the kind of value where `tern.ttl` gives no range. TERN moved this out of the ontology file and into the shapes in March 2025. Wording from the shapes is marked "Shape".
 
 Where the two differ, the page follows `tern.ttl` and shows what the shape asks for beside it. For example, `tern.ttl` says `hasSite` links to `Site`, and the shapes also accept `Transect`.
 
@@ -52,4 +52,4 @@ The class diagrams have the names of TERN's own [diagram files](https://github.c
 
 A class also has to meet its parents' rules, so with "Include inherited" on, each count is the strictest one that applies.
 
-Left out: classes from other ontologies such as `skos:Concept`, and TERN's separate EcoPlots and DCAT shapes. The layout of the map is this page's own and has no meaning in the ontology.
+Left out: classes from other ontologies such as `skos:Concept`, and TERN's separate EcoPlots and DCAT shapes. For those two files, the page only says which classes they have rules for. The layout of the map is this page's own and has no meaning in the ontology.

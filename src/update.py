@@ -10,6 +10,7 @@ from pathlib import Path
 here=Path(__file__).parent; onto=here/'onto.json'; source=here/'source.json'
 REPO='https://github.com/ternaustralia/ontology_tern'
 FILES='docs/tern.ttl','docs/tern.shapes.ttl'
+OTHER='docs/dcat-shapes.ttl','docs/tern.ecoplots.shapes.ttl'   # only to say which classes they have rules for
 def compare(a,b):
     """Say in words how the ontology in b differs from a: first tern.ttl, then the shapes."""
     lines=[]; A,B=a['classes'],b['classes']
@@ -24,7 +25,7 @@ def compare(a,b):
     for k in sorted(Q.keys()-P.keys()): lines.append(f'- New property: `{k}`')
     for k in sorted(P.keys()-Q.keys()): lines.append(f'- Property removed: `{k}`')
     for k in sorted(P.keys()&Q.keys()):
-        fields(f'`{k}`',P[k],Q[k],dict(definition='definition',range='what it links to (range)',domain='domain',parents='parent properties',inverse='inverse',deprecated='deprecated',notes='notes',example='example',see='references'))
+        fields(f'`{k}`',P[k],Q[k],dict(definition='definition',label='label',kind='kind of property',definedBy='where it is defined',range='what it links to (range)',domain='domain',parents='parent properties',inverse='inverse',deprecated='deprecated',notes='notes',example='example',see='references'))
     for k in sorted(A.keys()&B.keys()):
         fields(f'Shape of `{k}`',A[k],B[k],dict(shape='whether it has a shape',shapeText='description',rules='extra rules'))
     for k in sorted(B):
@@ -33,6 +34,8 @@ def compare(a,b):
         for x in sorted(p.keys()-q.keys()): lines.append(f'- Shape of `{k}`: no longer uses `{x}`')
         for x in sorted(p.keys()&q.keys()):
             fields(f'Shape of `{k}`, `{x}`',p[x],q[x],dict(t='value type',min='minimum',max='maximum',d='description',k='kind of value',allowed='allowed values',st='status',note='note',message='rule in words'))
+    for f,name in dict(ontology='What TERN says about the ontology itself',looseShapes='A shape that is not attached to a class',looseProperties='A property shape that no class uses',otherShapes='Which classes the other shapes files have rules for').items():
+        if a.get(f)!=b.get(f): lines.append(f'- {name}: changed')
     return lines or (['- A change that this summary does not describe'] if a!=b else [])
 def main():
     old=json.loads(onto.read_text()); before=json.loads(source.read_text())
@@ -41,6 +44,9 @@ def main():
         subprocess.run(['git','clone','--quiet','--filter=blob:none','--no-checkout',REPO,repo],check=True)
         git=lambda *a:subprocess.run(['git','-C',repo,*a],check=True,capture_output=True).stdout
         for f in FILES: (data/Path(f).name).write_bytes(git('show',f'HEAD:{f}'))
+        there=git('ls-tree','--name-only','HEAD','docs/').decode().splitlines()
+        for f in OTHER:
+            if f in there: (data/Path(f).name).write_bytes(git('show',f'HEAD:{f}'))
         commit,date=git('log','-1','--format=%H %cs','--',*FILES).decode().split()
         diagrams=sorted(Path(x).stem for x in git('ls-tree','--name-only','HEAD','docs/diagrams/').decode().splitlines() if x.endswith('.png'))
         subprocess.run([sys.executable,here/'extract.py',data],check=True,stdout=subprocess.DEVNULL)

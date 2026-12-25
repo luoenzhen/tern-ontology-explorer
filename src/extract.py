@@ -1,5 +1,7 @@
 """Read tern.ttl and tern.shapes.ttl from a folder and write onto.json beside this script.
 
+From TERN's other shapes files, if they are there too, it only notes which classes they have rules for.
+
 Usage: python src/extract.py <folder>
 """
 import sys,json
@@ -59,6 +61,7 @@ def rules(n):
         if len(paths)==len(options): r.append(dict(d=str(s.value(n,SH.message)),any=paths,options=[]))
         else: r.append(dict(d=text(n),any=[],options=[option(i) for i in options]))
     return r
+def prop(p): return dict(p=path(p),n=str(s.value(p,SDO.name) or s.value(p,SH.name) or ''),d=str(s.value(p,SDO.description) or s.value(p,SH.description) or ''),t=targets(p),min=s.value(p,SH.minCount) and int(s.value(p,SH.minCount)),max=s.value(p,SH.maxCount) and int(s.value(p,SH.maxCount)),k=kind(p),message=str(s.value(p,SH.message) or ''),note=str(s.value(p,SKOS.scopeNote) or ''),allowed=allowed(p),st=q(s.value(p,STATUS)))
 out={}
 for c in sorted(set(o.subjects(RDF.type,OWL.Class))):
     if isinstance(c,BNode): continue
@@ -75,14 +78,15 @@ for n in sorted(s.subjects(RDF.type,SH.NodeShape)):
             st=s.value(n,STATUS)
             if st and not e['status']: e['status']=q(st)
         for p in s.objects(n,SH.property):
-            e['props'].append(dict(p=path(p),n=str(s.value(p,SDO.name) or s.value(p,SH.name) or ''),d=str(s.value(p,SDO.description) or s.value(p,SH.description) or ''),t=targets(p),min=s.value(p,SH.minCount) and int(s.value(p,SH.minCount)),max=s.value(p,SH.maxCount) and int(s.value(p,SH.maxCount)),k=kind(p),message=str(s.value(p,SH.message) or ''),note=str(s.value(p,SKOS.scopeNote) or ''),allowed=allowed(p),st=q(s.value(p,URIRef('http://purl.org/linked-data/registry#status')))))
+            e['props'].append(prop(p))
         e['props'].sort(key=lambda x:x['p'])
 # What tern.ttl itself says about each property. The shapes describe the same property class by class.
 about={}
+KINDS={OWL.ObjectProperty:'object property',OWL.DatatypeProperty:'datatype property',OWL.AnnotationProperty:'annotation property',OWL.TransitiveProperty:'transitive property'}
 defined={x for t in (OWL.ObjectProperty,OWL.DatatypeProperty,OWL.AnnotationProperty,OWL.TransitiveProperty,RDF.Property) for x in o.subjects(RDF.type,t)}
 for x in sorted({y for y in s.objects(None,SH.path) if isinstance(y,URIRef)}|defined):
     say=lambda *ps:[str(v) for p in ps for v in sorted(o.objects(x,p))]
-    e=dict(definition=say(SKOS.definition) or say(RDFS.comment),notes=say(SKOS.scopeNote,SKOS.note),example=say(SKOS.example),see=say(RDFS.seeAlso),
+    e=dict(label=str(o.value(x,RDFS.label) or ''),kind=sorted(v for t,v in KINDS.items() if (x,RDF.type,t) in o),definedBy=say(RDFS.isDefinedBy),definition=say(SKOS.definition) or say(RDFS.comment),notes=say(SKOS.scopeNote,SKOS.note),example=say(SKOS.example),see=say(RDFS.seeAlso),
         range=[y for r in sorted(o.objects(x,RDFS.range),key=str) for y in named(r)],domain=[y for r in o.objects(x,RDFS.domain) for y in named(r)],
         parents=sorted(q(y) for y in o.objects(x,RDFS.subPropertyOf)),inverse=sorted({q(y) for y in o.objects(x,OWL.inverseOf)}|{q(y) for y in o.subjects(OWL.inverseOf,x)}),deprecated=gone(x))
     if x in defined or any(e.values()): about[q(x)]=e
@@ -90,9 +94,17 @@ for x in sorted({y for y in s.objects(None,SH.path) if isinstance(y,URIRef)}|def
 used={s.value(p,SH.path) for n in s.subjects(SH.targetClass,None) for p in s.objects(n,SH.property)}
 unused=sorted(q(x) for x in defined if x not in used)
 # Shapes that don't say which class they apply to
-loose=sorted(q(n).split(':')[-1].split('/')[-1] for n in s.subjects(RDF.type,SH.NodeShape) if not s.value(n,SH.targetClass) and str(n).startswith('https://w3id.org/tern/shapes/'))
+SHAPES='https://w3id.org/tern/shapes/'
+loose={str(n).split('/')[-1]:sorted((prop(p) for p in s.objects(n,SH.property)),key=lambda x:x['p']) for n in sorted(s.subjects(RDF.type,SH.NodeShape)) if not s.value(n,SH.targetClass) and str(n).startswith(SHAPES)}
+# Shapes for a single property that no class's shape includes
+free=sorted((prop(p) for p in s.subjects(SH.path) if str(p).startswith(SHAPES) and not list(s.subject_predicates(p))),key=lambda x:x['p'])
+# Classes of tern.ttl that TERN's other shapes files have rules for
+other={f:sorted({q(c) for c in Graph().parse(f'{T}/{f}',format='turtle').objects(None,SH.targetClass)}&set(out)) for f in ('dcat-shapes.ttl','tern.ecoplots.shapes.ttl') if Path(T,f).exists()}
+# What TERN says about the ontology itself
+ont=next(o.subjects(RDF.type,OWL.Ontology)); names=lambda p:sorted(str(o.value(x,SDO.name) or x) for x in o.objects(ont,p))
+intro=dict(definition=str(o.value(ont,SKOS.definition) or ''),provenance=str(o.value(ont,DCTERMS.provenance) or ''),creators=names(SDO.creator),contributors=names(SDO.contributor),publisher=names(SDO.publisher),created=str(o.value(ont,SDO.dateCreated) or ''),modified=str(o.value(ont,SDO.dateModified) or ''))
 version=str(next(o.objects(None,OWL.versionInfo)))
-json.dump(dict(version=version,classes=out,looseShapes=loose,properties=about,unusedProperties=unused),open(Path(__file__).with_name('onto.json'),'w'),indent=1)
+json.dump(dict(version=version,ontology=intro,classes=out,looseShapes=loose,looseProperties=free,otherShapes=other,properties=about,unusedProperties=unused),open(Path(__file__).with_name('onto.json'),'w'),indent=1)
 for k in sorted(out):
     e=out[k]; print('##',k,'<',e['sup'],e['status'],'|',(e['df'] or '')[:110])
     for p in e['props']: print('  ',p['p'],p['min'],p['max'],p['t'],p['k'] if not p['t'] else '')
