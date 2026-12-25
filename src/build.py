@@ -9,13 +9,13 @@ from datetime import date
 source=json.load(open(Path(__file__).with_name('source.json')))   # which of TERN's commits the data is from, and TERN's diagram names
 def clean(t):
     if not t: return ''
-    t=re.sub(r'link:(\S+?)\[([^\]]*)\]',r'\2',t); t=re.sub(r'\[([^\]]+)\]\([^)]*\)',r'\1',t)
+    t=re.sub(r'link:(\S+?)\[([^\]]*)\]',r'[\2](\1)',t)   # one way of writing links; the page turns them into real ones
     t=re.sub(r'(?<![\w*])\*(\w+)\*(?![\w*])',r'\1',t).replace('_MUST_','must').replace('_MAY_','may')
     return re.sub(r'\s*\n\s*','\n',t).strip()
 fix=lambda x:x.replace('http://schema.org/','schema:')
 # tern.ttl leads: the map has every class it defines. The shapes only say which class uses which property, and how many.
 keys=sorted(d,key=lambda k:k.split(':')[1].lower())
-same=lambda x:re.sub(r'[\W_]+','',clean(x)).lower()
+same=lambda x:re.sub(r'[\W_]+','',re.sub(r'\]\([^)]*\)','',clean(x))).lower()
 props=src['properties']
 out={}
 for k in keys:

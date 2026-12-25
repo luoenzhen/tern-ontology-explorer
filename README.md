@@ -6,6 +6,7 @@ Open `index.html` in a browser. There is nothing to install.
 
 - Click any class to open its links, properties and cardinalities in a pane beside the map, or below it on small screens.
 - Choose a class diagram, such as Site-Transect, to show the classes it is named after, the classes linked to them, and the links between them all.
+- Class names and TERN's own links in the descriptions are clickable.
 - Search by class or property name.
 - Below the map, a list shows the properties that TERN defines without saying which class uses them.
 - A link from a class to itself shows as a small loop.
@@ -35,7 +36,7 @@ GitHub turns off scheduled actions in a public repository after 60 days without 
 
 ## Source and credit
 
-Class and property definitions come from the TERN ontology by TERN Australia, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Markup was removed from the text. This is an independent page, not an official TERN product.
+Class and property definitions come from the TERN ontology by TERN Australia, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Formatting marks were removed from the text; TERN's links are kept. This is an independent page, not an official TERN product.
 
 TERN's ontology file, `tern.ttl`, comes first. TERN's SHACL shapes, `tern.shapes.ttl`, are validation rules, and only fill in what the ontology leaves out:
 
