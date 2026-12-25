@@ -29,7 +29,7 @@ def path(p):
     x=s.value(p,SH.path)
     if isinstance(x,BNode):
         i=s.value(x,SH.inversePath)
-        return '^'+q(i) if i else 'complex'
+        return 'inverse of '+q(i) if i else 'complex'
     return q(x)
 def kind(p):
     x=s.value(p,SH.nodeKind)
@@ -40,13 +40,14 @@ def kind(p):
 def allowed(p):
     r=[q(x) for l in s.objects(p,SH['in']) for x in Collection(s,l)]+[q(x) for x in s.objects(p,SH.hasValue)]
     return [str(x) for x in r]
+STATUS=URIRef('http://purl.org/linked-data/registry#status')
 def text(n): return str(s.value(n,SDO.description) or s.value(n,SH.description) or s.value(n,SDO.name) or '')
 def option(n):
-    # Name the property when TERN's own text leaves it out.
+    # Name the property when TERN's own text leaves it out. An option can have options of its own, in another shape.
     p=s.value(n,SH.path); d=text(n)
-    return f'`{q(p)}`: {d}' if isinstance(p,URIRef) and q(p) not in d else d
+    return dict(d=f'`{q(p)}`: {d}' if isinstance(p,URIRef) and q(p) not in d else d,st=q(s.value(n,STATUS) or next((s.value(x,STATUS) for x in s.objects(n,SH.property)),None)),
+        options=[option(i) for x in s.objects(n,SH.node) for l in s.objects(x,SH['or']) for i in Collection(s,l)])
 RDFS_NOTE=URIRef(str(RDFS)+'scopeNote')   # TERN uses this once, on Method
-STATUS=URIRef('http://purl.org/linked-data/registry#status')
 def gone(x): return str(o.value(x,OWL.deprecated)).lower()=='true'
 def named(x):   # the classes or datatypes that a range names, also inside a union
     return [q(x)] if isinstance(x,URIRef) else [q(y) for l in o.objects(x,OWL.unionOf) for y in Collection(o,l)]
@@ -67,15 +68,18 @@ for c in sorted(set(o.subjects(RDF.type,OWL.Class))):
     if isinstance(c,BNode): continue
     d=lambda p:str(o.value(c,p)) if o.value(c,p) else None
     out[q(c)]=dict(label=d(SKOS.prefLabel) or d(RDFS.label),df=d(SKOS.definition) or d(RDFS.comment),note='\n'.join(str(x) for p in (SKOS.scopeNote,RDFS_NOTE) for x in sorted(o.objects(c,p))) or None,see=sorted(str(x) for x in o.objects(c,RDFS.seeAlso)),ex=sorted(str(x) for x in o.objects(c,SKOS.example)),
-      sup=sorted(q(x) for x in o.objects(c,RDFS.subClassOf) if not isinstance(x,BNode)),status=q(o.value(c,URIRef('http://purl.org/linked-data/registry#status'))),props=[],rules=[],shape=False,shapeText='',deprecated=gone(c),editorial=str(o.value(c,SKOS.editorialNote) or ''))
+      sup=sorted(q(x) for x in o.objects(c,RDFS.subClassOf) if not isinstance(x,BNode)),status=q(o.value(c,URIRef('http://purl.org/linked-data/registry#status'))),props=[],rules=[],shape=False,shapeText='',shapeStatus=None,deprecated=gone(c),editorial=str(o.value(c,SKOS.editorialNote) or ''))
+strays=[]
 for n in sorted(s.subjects(RDF.type,SH.NodeShape)):
     for c in s.objects(n,SH.targetClass):
-        e=out.setdefault(q(c),dict(label=str(s.value(n,RDFS.label)),df=str(s.value(n,SDO.description)),note=None,see=[],ex=[],sup=[],status=None,props=[],rules=[]))
+        # tern.ttl says which classes there are. The daily check reports a shape for any other class.
+        if q(c) not in out: strays.append(q(c)); continue
+        e=out[q(c)]
         e['rules']+=rules(n); e['shape']=True
         # tern.ttl leads. The shape fills in a status that it leaves out, and its description is kept to show where it differs.
         if not str(n).startswith('urn:'):
             e['shapeText']=str(s.value(n,SDO.description) or '')
-            st=s.value(n,STATUS)
+            st=s.value(n,STATUS); e['shapeStatus']=q(st)
             if st and not e['status']: e['status']=q(st)
         for p in s.objects(n,SH.property):
             e['props'].append(prop(p))
@@ -101,10 +105,12 @@ free=sorted((prop(p) for p in s.subjects(SH.path) if str(p).startswith(SHAPES) a
 # Classes of tern.ttl that TERN's other shapes files have rules for
 other={f:sorted({q(c) for c in Graph().parse(f'{T}/{f}',format='turtle').objects(None,SH.targetClass)}&set(out)) for f in ('dcat-shapes.ttl','tern.ecoplots.shapes.ttl') if Path(T,f).exists()}
 # What TERN says about the ontology itself
-ont=next(o.subjects(RDF.type,OWL.Ontology)); names=lambda p:sorted(str(o.value(x,SDO.name) or x) for x in o.objects(ont,p))
-intro=dict(definition=str(o.value(ont,SKOS.definition) or ''),provenance=str(o.value(ont,DCTERMS.provenance) or ''),creators=names(SDO.creator),contributors=names(SDO.contributor),publisher=names(SDO.publisher),created=str(o.value(ont,SDO.dateCreated) or ''),modified=str(o.value(ont,SDO.dateModified) or ''))
+ont=next(o.subjects(RDF.type,OWL.Ontology)); who=lambda x:str(o.value(x,SDO.name) or x); names=lambda p:sorted(who(x)+''.join(f' ({who(y)})' for y in o.objects(x,SDO.affiliation)) for x in o.objects(ont,p))
+intro=dict(definition=str(o.value(ont,SKOS.definition) or ''),provenance=str(o.value(ont,DCTERMS.provenance) or ''),creators=names(SDO.creator),contributors=names(SDO.contributor),publisher=names(SDO.publisher),created=str(o.value(ont,SDO.dateCreated) or ''),modified=str(o.value(ont,SDO.dateModified) or ''),imports=sorted(str(x) for x in o.objects(ont,OWL.imports)))
 version=str(next(o.objects(None,OWL.versionInfo)))
-json.dump(dict(version=version,ontology=intro,classes=out,looseShapes=loose,looseProperties=free,otherShapes=other,properties=about,unusedProperties=unused),open(Path(__file__).with_name('onto.json'),'w'),indent=1)
+# Every kind of statement in the two files, so that the daily check can point out one that the page has never had to show
+kindsOf={f:sorted({q(p) for p in g.predicates()}) for f,g in (('tern.ttl',o),('tern.shapes.ttl',s))}
+json.dump(dict(version=version,ontology=intro,classes=out,looseShapes=loose,looseProperties=free,otherShapes=other,strayShapes=sorted(set(strays)),statements=kindsOf,properties=about,unusedProperties=unused),open(Path(__file__).with_name('onto.json'),'w'),indent=1)
 for k in sorted(out):
     e=out[k]; print('##',k,'<',e['sup'],e['status'],'|',(e['df'] or '')[:110])
     for p in e['props']: print('  ',p['p'],p['min'],p['max'],p['t'],p['k'] if not p['t'] else '')

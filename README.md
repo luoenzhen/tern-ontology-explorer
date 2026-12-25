@@ -31,7 +31,7 @@ This prints what changed. The version, date, class count, links and diagrams all
 
 ## Daily check
 
-A GitHub Action, `.github/workflows/check-tern.yml`, runs the same check once a day. If TERN's classes, properties or rules have changed, it puts the rebuilt page on the branch `tern-update` and opens an issue that lists the changes. It never changes `main`: merge the branch to publish the update. You can also start the check by hand from the repository's Actions tab.
+A GitHub Action, `.github/workflows/check-tern.yml`, runs the same check once a day. If TERN's classes, properties or rules have changed, it puts the rebuilt page on the branch `tern-update` and opens an issue that lists the changes. The issue also points out any kind of statement that TERN's files didn't have before, since the page may not show it yet. It never changes `main`: merge the branch to publish the update. You can also start the check by hand from the repository's Actions tab.
 
 GitHub turns off scheduled actions in a public repository after 60 days without activity. If that happens, turn the check back on from the Actions tab.
 
@@ -46,10 +46,12 @@ TERN's ontology file, `tern.ttl`, comes first. TERN's SHACL shapes, `tern.shapes
 
 Where the two differ, the page follows `tern.ttl` and shows what the shape asks for beside it. For example, `tern.ttl` says `hasSite` links to `Site`, and the shapes also accept `Transect`.
 
-`rdf:value` on `Procedure` links to `Method` because the shape's description says so, although its rule only asks for an IRI.
+On `Procedure`, `rdf:value` and `tern:hasMethod` link to `Method` because the shapes' descriptions say so, although their rules only ask for an IRI.
+
+An arrow on the map means that TERN's files name both classes. Some properties ask for a class from another ontology that has a kind on the map: `hasSystemProperty` asks for an `ssn-system:SystemProperty`, and `MeasurementRange` is one. The pane says so, but the map draws no arrow.
 
 The class diagrams have the names of TERN's own [diagram files](https://github.com/ternaustralia/ontology_tern/tree/master/docs/diagrams). Only the names come from those files, which are older. What the diagrams show is worked out from the two files above.
 
 A class also has to meet its parents' rules, so with "Include inherited" on, each count is the strictest one that applies.
 
-Left out: classes from other ontologies such as `skos:Concept`, and TERN's separate EcoPlots and DCAT shapes. For those two files, the page only says which classes they have rules for. The layout of the map is this page's own and has no meaning in the ontology.
+Left out: classes from other ontologies such as `skos:Concept`, and TERN's separate EcoPlots and DCAT shapes. For those two files, the page only says which classes they have rules for. Also left out are the contact details of TERN's staff, and the error messages in the shapes, which repeat the rules. The layout of the map is this page's own and has no meaning in the ontology.

@@ -27,7 +27,7 @@ def compare(a,b):
     for k in sorted(P.keys()&Q.keys()):
         fields(f'`{k}`',P[k],Q[k],dict(definition='definition',label='label',kind='kind of property',definedBy='where it is defined',range='what it links to (range)',domain='domain',parents='parent properties',inverse='inverse',deprecated='deprecated',notes='notes',example='example',see='references'))
     for k in sorted(A.keys()&B.keys()):
-        fields(f'Shape of `{k}`',A[k],B[k],dict(shape='whether it has a shape',shapeText='description',rules='extra rules'))
+        fields(f'Shape of `{k}`',A[k],B[k],dict(shape='whether it has a shape',shapeStatus='status',shapeText='description',rules='extra rules'))
     for k in sorted(B):
         p,q=({x['p']:x for x in y.get(k,{}).get('props',[])} for y in (A,B))
         for x in sorted(q.keys()-p.keys()): lines.append(f'- Shape of `{k}`: now uses `{x}`')
@@ -36,6 +36,10 @@ def compare(a,b):
             fields(f'Shape of `{k}`, `{x}`',p[x],q[x],dict(t='value type',min='minimum',max='maximum',d='description',k='kind of value',allowed='allowed values',st='status',note='note',message='rule in words'))
     for f,name in dict(ontology='What TERN says about the ontology itself',looseShapes='A shape that is not attached to a class',looseProperties='A property shape that no class uses',otherShapes='Which classes the other shapes files have rules for').items():
         if a.get(f)!=b.get(f): lines.append(f'- {name}: changed')
+    for k in sorted(set(b.get('strayShapes',[]))-set(a.get('strayShapes',[]))): lines.append(f'- The shapes have rules for `{k}`, which `tern.ttl` doesn\'t define, so it is not on the map')
+    for f,now in b.get('statements',{}).items():
+        new=sorted(set(now)-set(a.get('statements',{}).get(f,now)))
+        if new: lines.append(f"- `{f}` has kinds of statement that it didn't have before: {', '.join(f'`{x}`' for x in new)}. The page may not show them yet, so check `src/extract.py`.")
     return lines or (['- A change that this summary does not describe'] if a!=b else [])
 def main():
     old=json.loads(onto.read_text()); before=json.loads(source.read_text())
