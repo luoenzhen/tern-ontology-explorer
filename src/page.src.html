@@ -48,11 +48,10 @@ main.open #cap{display:none}
 #loose{container-type:inline-size}#pane{container-type:inline-size;margin-block:14px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);overflow:hidden}
 #pane>div{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--sun);color:var(--dark);padding:10px 12px 10px 16px}#pane h2{margin:0;font-size:clamp(24px,3vw,30px)}#shut{flex:none}
 #card{display:grid;gap:28px 40px;align-content:start;padding:16px}
-/* Phones and tablets: the map comes first, and the details slide over the lower part of the screen, or the right side when a phone is on its side */
-@media(max-width:1199.98px){main>div:first-child{display:flex;flex-direction:column}#cap{order:1}#sc{margin-top:14px}#map{min-width:980px}
+/* Tablets: the map comes first, and the details slide over the lower part of the screen */
+@media(min-width:768px) and (max-width:1199.98px) and (min-height:500.02px),(min-width:768px) and (max-width:1199.98px) and (orientation:portrait){#stage{display:flex;flex-direction:column}#cap{order:1}#sc{margin-top:14px}#map{min-width:980px}
 #pane{position:fixed;z-index:10;inset:auto 0 0;height:55dvh;margin:0;display:flex;flex-direction:column;border-width:2px 0 0;border-radius:14px 14px 0 0;box-shadow:0 -4px 18px #0005}#pane>div{flex:none;padding:6px 16px}#pane h2{font-size:22px}
 #card{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(16px + env(safe-area-inset-bottom))}body:has(main.open){padding-bottom:55dvh}html:has(main.open){scroll-padding-bottom:57dvh}}
-@media(max-width:1199.98px) and (max-height:500px) and (orientation:landscape){#pane{inset:0 0 0 auto;width:52%;height:auto;border-width:0 0 0 2px;border-radius:0;padding-right:env(safe-area-inset-right)}body:has(main.open){padding:0 52% 0 0}html:has(main.open){scroll-padding-bottom:0}}
 @media(min-width:1200px){main.open{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);column-gap:20px}main.open #pane{grid-area:1/2;margin-bottom:0}main.open #notes{grid-area:2/1/auto/3}#map{min-width:0;max-height:calc(100dvh - 24px)}main.open #sc{margin-top:14px}
 #pane{display:flex;flex-direction:column;align-self:start;height:var(--map-height,70dvh)}#pane>div{flex:none}#card{flex:1;overflow-y:auto;overscroll-behavior:contain}}
 .more>h3:first-child{margin-top:0}.lead{font-size:17px}.note{white-space:pre-line;color:var(--soft);font-size:15px}
@@ -72,30 +71,61 @@ footer{background:#ececec;color:#555;padding-block:14px;font-size:11px}footer p{
 #pane :is(th,td){padding-block:.6em}#pane td:nth-child(2){width:6.7em}}
 @container(min-width:53.75em){#card{grid-template-columns:minmax(0,4fr) minmax(0,8fr);grid-template-rows:auto 1fr;row-gap:0}.props{grid-column:2;grid-row:1/3}.more>h3:first-child{margin-top:28px}}
 @container(max-width:38.75em){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}:is(#pane,#loose) .stack td:nth-child(n){display:block;width:auto;border:0;padding:1px 0}:is(#pane,#loose) .stack tr.g td:nth-child(n){padding:8px}.labels tr:not(.g) td:nth-child(2)::before{content:"How many: ";font-weight:400;color:var(--soft)}.labels tr:not(.g) td:nth-child(3)::before{content:"Value: ";color:var(--soft)}}
+/* Phones: one thing on the screen at a time (the list of classes, one class, the map or the notes), chosen with the bar at the bottom */
+#tabs,#index,.only,.back{display:none}
+@media(max-width:767.98px),(max-width:1199.98px) and (max-height:500px) and (orientation:landscape){
+body{font-size:17px;padding-bottom:calc(58px + env(safe-area-inset-bottom))}html{scroll-padding:70px 0 80px}
+body:not([data-view]) #tabs,body:not([data-view=list]) :is(#index,header>p,.find),body:not([data-view=map]) :is(#lens,#stage),body:not([data-view=about]) :is(#notes,footer),[data-view=about] .bar,.tip,p.key,#about{display:none}[data-view=class] header,[data-view=map] h1{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+header{padding-block:calc(14px + env(safe-area-inset-top)) 14px}h1{font-size:25px;margin:0}header>p{font-size:16px;line-height:1.4;margin-top:4px}.bar{margin-top:12px}[data-view=map] .bar{margin:0}
+#tabs{display:flex;position:fixed;inset:auto 0 0;z-index:10;background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#tabs button{flex:1;min-height:57px;border:0;background:none;color:var(--soft);font:inherit;font-size:13px;font-weight:600;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#tabs svg{width:56px;height:28px;padding:3px;border-radius:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#tabs [aria-current]{color:var(--ink)}#tabs [aria-current] svg{background:var(--sun);color:var(--dark)}
+.chip{min-height:44px;min-width:32px;margin:0;padding:0;border:0;font-size:16px;line-height:1.2;text-decoration-line:underline;text-decoration-color:var(--sun);text-decoration-thickness:3px;text-underline-offset:5px}.pills{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center}.chip.h{font-style:italic}button,summary{touch-action:manipulation}:is(.ref,.lead) code{font:inherit}button{-webkit-tap-highlight-color:#ffc62966}
+#index{display:block;padding-block:0 28px}#index h2{font-size:18px;line-height:1.2;margin:24px 0 4px}#index .pills{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0 18px}#index .chip{min-height:48px;padding:4px 2px;border-bottom:1px solid var(--line);text-decoration:none}.fam{width:100%;min-height:48px;display:flex;align-items:center;gap:10px;border:0;border-radius:9px;background:var(--top);color:var(--ink);font:inherit;font-weight:800;padding:10px 14px 7px;text-align:start}.fam small{margin-left:auto;font-size:14px;font-weight:600;white-space:nowrap}.fam::after{content:"";flex:none;width:9px;height:9px;border:solid;border-width:2px 2px 0 0;rotate:45deg}
+[data-view=class] main,[data-view=map] main{padding:0}#pane{margin:0;border:0;border-radius:0;overflow:visible}#pane>div{position:sticky;top:0;z-index:5;flex-direction:row-reverse;justify-content:flex-end;gap:2px;padding:calc(6px + env(safe-area-inset-top)) 16px 6px 4px}#pane h2{font-size:24px;line-height:1.15;padding-top:4px}#name:focus{outline:none}
+#pane #shut{width:44px;min-height:44px;padding:0;border:0;background:none;display:grid;place-items:center}#shut .word{display:none}.back{display:block;width:13px;height:13px;border:solid;border-width:0 0 3px 3px;rotate:45deg;margin-left:6px}
+#card{display:block;max-width:760px;margin-inline:auto;padding:18px max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left))}#card .lead{font-size:19px;line-height:1.5}#card h3{font-size:20px;margin:30px 0 4px}#card h3 .o{color:var(--out)}#card h3 .i{color:var(--in)}#card h4{font-size:15px;font-weight:600;color:var(--soft);margin:18px 0 2px}.clip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;max-height:7.5em;overflow:hidden}#whole{min-height:44px;font-size:16px}#card .lead{margin-bottom:0}
+.kin{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;margin:16px 0 0}.kin dt{color:var(--soft);font-size:16px;line-height:44px}.kin dd{margin:0}.kin .ext{font-size:16px;margin:0;line-height:30px}
+.rows{list-style:none;margin:0;padding:0}.rows li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.say{position:relative;font-size:16px;min-height:56px;padding:8px 0 8px 20px;border:0;background:none;color:inherit;font-family:inherit;line-height:1.25;text-align:start;overflow-wrap:anywhere}.say::before{content:"";position:absolute;left:2px;top:50%;width:7px;height:7px;border:solid var(--soft);border-width:2px 2px 0 0;translate:0 -50%;rotate:45deg}.say[aria-expanded=true]::before{rotate:135deg}
+.say b{font-weight:600}.out .say b{color:var(--out)}.in .say b{color:var(--in)}.say small{display:block;font-size:14px;color:var(--soft)}.say .need{color:var(--out);font-weight:600}.to{padding-block:5px;display:flex;flex-flow:row wrap;gap:0 6px}.to .chip{flex:1 0 100%}.to .chip+.or{display:none}.rows .lots{grid-template-columns:1fr}.lots .say{min-height:44px;padding-bottom:0}.lots .to{gap:0 18px;padding:0 0 8px 20px}.lots .to .chip{flex:none}.to details{flex-basis:100%}.to summary{min-height:44px;display:flex;align-items:center;font-size:16px;text-decoration:underline;text-underline-offset:3px;list-style:none}.to summary::-webkit-details-marker{display:none}.to .or,.to .ext{margin:0;font-size:15px}
+.all{grid-column:1/-1;padding:2px 0 14px 20px}.all p{margin:0 0 8px;font-size:16px;color:var(--soft)}.all .full,.all .own{color:var(--ink)}.all .must{color:var(--out)}.all summary{min-height:44px;display:flex;align-items:center;text-decoration:underline;list-style:none;font-size:16px}.all summary::-webkit-details-marker{display:none}
+.fold{border-bottom:1px solid var(--line)}.fold>summary{min-height:56px;display:flex;align-items:center;gap:13px;font-weight:600;list-style:none}.fold>summary::-webkit-details-marker{display:none}.fold>summary::before{content:"";flex:none;width:7px;height:7px;margin-left:2px;border:solid var(--soft);border-width:2px 2px 0 0;rotate:45deg}.fold[open]>summary::before{rotate:135deg}.rows+.fold,.note+.fold{margin-top:22px}:is(.lead,.kin,#whole)+.fold{margin-top:12px}.fold .chip{margin-right:18px}#pane .chip[aria-current]{background:none;color:inherit;padding:0}.note{font-size:16px}
+body[data-view=map]{height:100dvh;overflow:hidden;display:flex;flex-direction:column}[data-view=map] main{flex:1;min-height:0}[data-view=map] #stage{height:100%;display:flex;flex-direction:column}#sc{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}#map{width:1180px}#map g.c.dim{display:none}
+#cap{order:1;flex:none;flex-wrap:nowrap;gap:14px;min-height:0;padding:10px 16px;border-top:2px solid var(--ink)}#cap div{flex:1}#cap p{font-size:16px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:2.7em;overflow:hidden}
+.only{display:block}#notes .key{font-size:16px;color:inherit;margin:0}#notes h2{font-size:20px;margin:26px 0 4px}#keys ul{margin:0;padding:0;list-style:none}#keys li{padding:7px 0}#notes summary{min-height:52px;padding:14px 0 10px;font-weight:600}#notes details{border-bottom:1px solid var(--line)}#notes p{line-height:1.5}#notes li{overflow-wrap:anywhere}footer{font-size:15px;line-height:1.5;padding-block:0 22px;background:none;color:var(--soft)}footer p{margin-bottom:12px}
+}
+/* A phone on its side has little height: the title and the search share a line, and the bar at the bottom is lower */
+@media(max-width:1199.98px) and (max-height:500px) and (orientation:landscape){body{padding-bottom:calc(46px + env(safe-area-inset-bottom))}header{display:flex;align-items:center;gap:24px;padding-block:8px}body header>p{display:none}h1{font-size:21px;white-space:nowrap}.bar{flex:1;margin:0}#tabs button{min-height:45px;flex-direction:row;gap:8px}#cap p{-webkit-line-clamp:1;max-height:1.35em}}
 </style></head><body>
 <header><h1>TERN ontology explorer</h1>
-<p>How <!--N--> classes in the TERN ontology for ecological data link together. Choose a class to light up its links and open its properties.</p>
+<p>How <!--N--> classes in the TERN ontology for ecological data link together. <span class="tip">Choose a class to light up its links and open its properties.</span></p>
 <noscript><p>The map needs JavaScript. TERN’s own documentation of the ontology is at <a href="https://w3id.org/tern/ontologies/tern">w3id.org/tern/ontologies/tern</a>.</p></noscript>
 <div class="bar"><div class="find"><input type="search" id="q" placeholder="Find a class or property" aria-label="Find a class or property" autocomplete="off"><div id="hits" hidden></div></div>
 <select id="lens" aria-label="Choose a class diagram"></select></div></header>
-<main id="main"><div><div id="cap" aria-live="polite"></div>
+<main id="main"><nav id="index" aria-label="All classes"></nav><div id="stage"><div id="cap" aria-live="polite"></div>
 <div class="scroll" id="sc"><svg id="map" viewBox="10 10 1180 944" role="group" aria-label="Map of TERN ontology classes and the links between them"></svg></div>
 </div>
 <div id="notes"><div class="key" id="about" hidden></div>
+<section class="only key" id="keys"><h2>Reading the map</h2><ul><li><b class="o">→ Red</b> dashed lines go out from the chosen class.</li><li><b class="i">← Teal</b> dashed lines come in.</li><li><b class="k">Black</b> lines (white in dark mode) go to a parent class.</li><li>A loop links one thing to another of the same class.</li><li><b class="t">Shaded</b> classes are top classes. Other classes are kinds of them.</li><li>Names in <i>italics</i> inherit the link from a parent class.</li><li>Where a class sits on the map has no meaning.</li></ul></section>
+<h2 class="only">Good to know</h2>
 <p class="key"><b class="o">→ red</b> dashed links go out from the chosen class, <b class="i">← teal</b> dashed links come in. Solid <b class="k">black</b> links (white in dark mode) point from a class to its parent class, as <code>tern.ttl</code> states. <b class="t">Shaded</b> boxes are top classes: other classes are kinds of them, and they have no parent class on the map. The other links are properties, labelled with their names. Which class uses a property comes from TERN’s SHACL shapes. A class also has the links of its parent classes, and those names are in <i>italics</i>. They show when you choose either end. Grey links don’t involve the chosen class. A loop (<b class="o">↻</b>) links one thing to another of the same class, such as one method to another. In the descriptions, underlined class names go to that class. Where a class sits on the map has no meaning in the ontology.</p>
 <details class="key" id="loose"><summary>Properties without a class</summary></details>
 <details class="key" id="short"><summary>Prefixes</summary></details>
 <details class="key" id="onto"><summary>What TERN says about its ontology</summary><!--ONTOLOGY--></details>
-</div>
-<aside id="pane" aria-labelledby="name" hidden><div><h2 id="name" aria-live="polite">Class</h2><button type="button" class="b" id="shut">Close</button></div><section id="card" tabindex="-1"></section></aside></main>
+<h2 class="only">Where this comes from</h2></div>
+<aside id="pane" aria-labelledby="name" hidden><div><h2 id="name" aria-live="polite" tabindex="-1">Class</h2><button type="button" class="b" id="shut" aria-label="Close"><i class="back"></i><span class="word">Close</span></button></div><section id="card" tabindex="-1"></section></aside></main>
 <footer><p>Built from version <!--VERSION--> of the <a href="https://github.com/ternaustralia/ontology_tern">TERN ontology</a> and its SHACL shapes, as TERN last changed them on <a href="https://github.com/ternaustralia/ontology_tern/commit/<!--COMMIT-->"><!--DATE--></a>. Definitions are TERN Australia’s, with formatting removed, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. This is an independent page, not an official TERN product.</p>
 <p>TERN’s ontology file, <code>tern.ttl</code>, comes first. The map has every class it defines. Definitions, statuses, parent classes, notes and examples come from it, and so does what a property links to, where it says. TERN’s SHACL shapes (<code>tern.shapes.ttl</code>), which are validation rules, only fill in what it leaves out: which class uses which property (apart from a few that <code>tern.ttl</code> says belong to a class), how many, and anything marked “Shape”. In <code>tern.ttl</code>, an object property links to another thing, and a datatype property holds a plain value such as a date. On Procedure, <code>rdf:value</code> and <code>tern:hasMethod</code> link to Method because the shapes’ descriptions say so, although their rules only ask for an IRI.</p>
 <p>These <!--BARECOUNT--> classes have no shape in <code>tern.shapes.ttl</code>, so the page shows no properties of their own: <!--BARE-->.<!--LOOSE--><!--ABSENT--> Classes from other ontologies, such as <code>skos:Concept</code>, are left out.</p>
 <p>The diagrams are named after TERN’s <a href="https://github.com/ternaustralia/ontology_tern/tree/master/docs/diagrams">diagram files</a>, but what they show is worked out from the two files above, which are newer.<!--OTHER--></p></footer>
+<nav id="tabs" aria-label="Views"><button type="button" data-go="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Classes</button><button type="button" data-go="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.500h8v5H8zM2.500 15.500h7v5h-7zM14.500 15.500h7v5h-7zM12 8.500V12M6 15.500V12h12v3.500"/></svg>Map</button><button type="button" data-go="about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.500v5M12 7.500h.01M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0z"/></svg>About</button></nav>
 <script>{
 const D=/*DATA*/null;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const loc=k=>k.split(':')[1],K=Object.keys(D),byLoc=Object.fromEntries(K.map(k=>[loc(k),k])),show=k=>k.startsWith('tern:')?loc(k):k;
+// Phones get one thing on the screen at a time. This has to match the phone styles above.
+const phone=matchMedia('(max-width:767.98px),(max-width:1199.98px) and (max-height:500px) and (orientation:landscape)');
 const P={Platform:[73,178],Deployment:[225,178],System:[142,268],Sampler:[86,363],Sensor:[281,380],Calibration:[72,452],Procedure:[84,565],Method:[225,545],Input:[154,649],
 Survey:[407,178],SiteVisit:[589,178],Sampling:[465,259],Observation:[469,392],ObservationCollection:[478,527,160],Intervention:[527,674],
 FeatureOfInterest:[779,178,134],Sample:[878,276],Site:[648,359],Transect:[827,491],MaterialSample:[715,604,120],IGSN:[864,703],
@@ -153,13 +183,13 @@ function line(e){const id=e.a+'>'+e.b+(e.sub?'^':'');if(routed.has(id))return ro
  routed.set(id,d);return d}
 // Fit the background of each "deprecated" tag to its text, and squeeze a class name that is too wide for its box,
 // which happens when the web font doesn't load.
-function tags(){const names=[...$('map').querySelectorAll('g.c>text')];for(const t of names)t.removeAttribute('textLength');
+function tags(){if(!$('map').getClientRects().length)return;const names=[...$('map').querySelectorAll('g.c>text')];for(const t of names)t.removeAttribute('textLength');
  for(const[t,w]of names.map(t=>[t,t.getBBox().width]).filter(([t,w])=>w>t.previousElementSibling.getAttribute('width')-8)){t.setAttribute('textLength',t.previousElementSibling.getAttribute('width')-8);t.setAttribute('lengthAdjust','spacingAndGlyphs')}
  for(const g of $('map').querySelectorAll('.tag')){const b=g.lastChild.getBBox(),q=g.firstChild;for(const[n,v]of Object.entries({x:b.x-5,y:b.y,width:b.width+10,height:b.height,rx:3}))q.setAttribute(n,v)}}
 function map(){
  const inL=lens?diagram(lens):null,nb=new Set,lab={};
- // inherited links would double their parents' grey ones, so they only show for the chosen class
- const vis=[...E,...X.filter(e=>e.a===sel||e.b===sel)].filter(e=>!lens||inL.has(loc(e.a))&&inL.has(loc(e.b)));
+ // inherited links would double their parents' grey ones, so they only show for the chosen class. A phone has no grey ones, and no names on the links.
+ const vis=[...E,...X.filter(e=>e.a===sel||e.b===sel)].filter(e=>(!lens||inL.has(loc(e.a))&&inL.has(loc(e.b)))&&(!phone.matches||e.a===sel||e.b===sel));
  const parts=[[],[]];
  for(const e of vis){const o=e.a===sel,i=e.b===sel,on=o||i;if(on){nb.add(e.a).add(e.b);if(!e.sub){const n=loc(o?e.b:e.a);for(const p of e.ps)(lab[n]??=[]).push([(o?'o':'i')+(e.from?' h':''),(o&&i?'↻ ':o?'→ ':'← ')+p.replace(/\w[\w-]*:/,'')])}}
   if(!e.from||!pair[e.a+'>'+e.b])parts[on?1:0].push(`<path class="${on?(e.sub?'k':o?'o':'i'):'off'}" d="${line(e)}" marker-end="url(#arr-${on?(e.sub?'k':o?'o':'i'):'off'})"/>`)}
@@ -167,7 +197,7 @@ function map(){
  +(lens||!alone.length?'':`<text class="zt" x="24" y="${Math.min(...alone.map(k=>P[loc(k)][1]))}" dy=".35em">Not linked to the above</text>`)+parts[0].join('')+parts[1].join('')
  +K.map(k=>{const b=box(k),n=loc(k),dim=inL&&!inL.has(n);return`<g class="c${top.has(k)?' top':''}${k===sel?' sel':nb.has(k)?' nb':''}${dim?' dim':''}" data-k="${k}" role="button" tabindex="0" aria-label="${k}${top.has(k)?' top class':''}${D[k].old?' deprecated':''}" aria-pressed="${k===sel}"><rect x="${b.x-b.w/2}" y="${b.y-b.h/2}" width="${b.w}" height="${b.h}" rx="4"/><text x="${b.x}" y="${b.y}" dy=".35em">${show(k)}</text>${D[k].old?` <g class="tag"><rect/><text x="${b.x}" y="${b.y-b.h/2-5}" dy=".35em">deprecated</text></g>`:''}</g>`}).join('')
  // names go on the far side of the box from the chosen class, or below it when there are too many to fit above
- +Object.entries(lab).map(([n,a])=>{const[x,y]=P[n],up=P[loc(sel)][1]>y&&a.length<4;return a.map(([c,t],i)=>`<text class="lb ${c}" x="${x}" y="${up?y-(D[byLoc[n]].old?34:21):y+18}" dy="${up?-(a.length-1-i)*1.25:.95+i*1.25}em">${t}</text>`).join('')}).join('')
+ +Object.entries(phone.matches?{}:lab).map(([n,a])=>{const[x,y]=P[n],up=P[loc(sel)][1]>y&&a.length<4;return a.map(([c,t],i)=>`<text class="lb ${c}" x="${x}" y="${up?y-(D[byLoc[n]].old?34:21):y+18}" dy="${up?-(a.length-1-i)*1.25:.95+i*1.25}em">${t}</text>`).join('')}).join('')
  tags();
  // keep long labels inside the map
  for(const l of $('map').querySelectorAll('.lb')){const b=l.getBBox(),d=Math.max(0,16-b.x)-Math.max(0,b.x+b.width-1184);if(d)l.setAttribute('x',+l.getAttribute('x')+d)}}
@@ -188,7 +218,9 @@ function md(s,me=sel){let out='',end=0;const code=x=>/^`.*`$/.test(x)?`<code>${e
   else h=!name.includes(':')&&(/(^|[.!?]\s+|\n)$/.test(before)||/(^|\s)(?!(The|An|This|Each|Any)\s)[A-Z][a-z]+ $/.test(before))?esc(all):ref(classIn(name),esc(all));
   out+=esc(s.slice(end,m.index))+h;end=m.index+all.length}
  return out+esc(s.slice(end))}
-const kchip=k=>D[k]?`<button class="chip" data-k="${k}">${k}${D[k].old?gone:''}</button>`:`<span class="ext">${esc(k)}</span>`;
+// A name that can break between its words, and the short names that phones use
+const soft=s=>s.replace(/([a-z])([A-Z])/g,'$1<wbr>$2'),brief=p=>p.replace(/\w[\w-]*:/,'');
+const kchip=k=>D[k]?`<button class="chip" data-k="${k}">${phone.matches?soft(show(k)):k}${D[k].old?gone:''}</button>`:`<span class="ext">${esc(k)}</span>`;
 const many=(a,b)=>a?`<span class="must">${a===b?`exactly ${a}`:b?`${a} to ${b}`:`${a} or more`}</span>`:b>1?`up to ${b}`:b?'0 or 1':'any number';
 const plain=(a,b)=>many(a,b).replace(/<[^>]*>/g,''),vague=['any value','IRI','Literal','IRI or literal','IRI or blank node'];
 const short=v=>v.startsWith('http')?v.split(/[/#]/).pop():v;
@@ -201,29 +233,54 @@ const cap1=s=>s[0].toUpperCase()+s.slice(1);
 // What a property means: tern.ttl's own definition, then the shape's description where it says something else
 const meaning=(p,d,me=sel)=>{const a=A[p]||{d:[],n:[],e:[],see:[],up:[],inv:[],k:[],dm:[],by:[]},all=(x,c,w)=>x.map(v=>`<p class="${c}">${w}${md(v,me)}</p>`).join('');
  return all(a.d,'pdef','')+(d&&!a.d.some(v=>same(v)===same(d))?`<p class="shp">Shape: ${md(d)}</p>`:'')+(a.l?`<p class="plabel">Label: ${esc(a.l)}</p>`:'')+all(a.n,'pnote','Note: ')+all(a.e,'pex','Example: ')+(a.k.length+a.dm.length?`<p class="pkind">${cap1([...a.k,...a.dm.length?['belongs to '+a.dm.map(k=>D[k]&&k!==me?`<button class="ref" data-k="${k}">${k}</button>`:k).join(' or ')]:[]].join(', '))}</p>`:'')+(a.up.length?`<p class="pup">Is a kind of ${a.up.map(v=>plink(v)).join(', ')}</p>`:'')+(a.inv.length?`<p class="pinv">Inverse of ${a.inv.map(v=>plink(v)).join(', ')}</p>`:'')+a.by.map(v=>`<p class="pby">Defined by ${site(v)}</p>`).join('')+a.see.map(v=>`<p class="psee">See also: ${site(v)}</p>`).join('')};
-const row=({p:[p,,,t,d,x,iri,v,note,asks,words],a,b,notes,any})=>`<tr><td><b>${p}</b>${A[p]?.old?gone:''}${x?trial:''}${meaning(p,d)}${note?`<p class="pnote">Shape note: ${md(note)}</p>`:''}${any?`<p class="must">${any.length===2?`This or ${any.find(q=>q!==p)} is required.`:`At least one of the ${any.length} properties in the extra rule is required.`}</p>`:''}${notes.map(n=>`<p class="own">${md(n)}</p>`).join('')}${A[p]?.k.includes('object property')&&t.some(x=>/^(Literal|rdf:HTML|xsd:)/.test(x))?'<p class="own"><code>tern.ttl</code> makes this an object property, so it should link to a thing. The shape also allows plain text.</p>':''}</td><td>${many(a,b)}</td><td>${t.map(kchip).join(' <span class="or">or</span> ')}${t.map(x=>Y[x]).filter(y=>y&&y[0].length===1).map(y=>`<p>${y[0][0]===sel?y[0][0]:`<button class="ref" data-k="${y[0][0]}">${y[0][0]}</button>`} is a kind of this</p>`).join('')}${iri?`<p>given as an IRI${iri>1?' or blank node':''}</p>`:''}${asks.length?`<p>Shape: ${asks.join(' or ')}</p>`:''}${words?`<p>Shape: ${md(words)}</p>`:''}${vals(v)}</td></tr>`;
-const chain=k=>[k,...(inh?ups(k):[])];
+// The parts of a property row: badges, what the property means, its value, and the limits on that value
+const marks=p=>(A[p[0]]?.old?gone:'')+(p[5]?trial:'');
+const told=({p:[p,,,t,d,,,,note],notes,any})=>`${meaning(p,d)}${note?`<p class="pnote">Shape note: ${md(note)}</p>`:''}${any?`<p class="must">${any.length===2?`This or ${any.find(q=>q!==p)} is required.`:`At least one of the ${any.length} properties in the extra rule is required.`}</p>`:''}${notes.map(n=>`<p class="own">${md(n)}</p>`).join('')}${A[p]?.k.includes('object property')&&t.some(x=>/^(Literal|rdf:HTML|xsd:)/.test(x))?'<p class="own"><code>tern.ttl</code> makes this an object property, so it should link to a thing. The shape also allows plain text.</p>':''}`;
+const values=({p:[,,,t]})=>t.map(kchip).join(' <span class="or">or</span> ');
+const limits=({p:[,,,t,,,iri,v,,asks,words]})=>`${t.map(x=>Y[x]).filter(y=>y&&y[0].length===1).map(y=>`<p>${y[0][0]===sel?y[0][0]:`<button class="ref" data-k="${y[0][0]}">${y[0][0]}</button>`} is a kind of this</p>`).join('')}${iri?`<p>given as an IRI${iri>1?' or blank node':''}</p>`:''}${asks.length?`<p>Shape: ${asks.join(' or ')}</p>`:''}${words?`<p>Shape: ${md(words)}</p>`:''}${vals(v)}`;
+const row=r=>`<tr><td><b>${r.p[0]}</b>${marks(r.p)}${told(r)}</td><td>${many(r.a,r.b)}</td><td>${values(r)}${limits(r)}</td></tr>`;
+// On a phone a property is one line, its name and what it links to. A tap on the name shows the rest.
+const item=(p,x,need,to,more,n=1)=>`<li data-row="${p}"${n>2?' class="lots"':''}><button type="button" class="say" aria-expanded="false"><b>${soft(brief(p))}</b>${A[p]?.old?gone:''}${need}</button><div class="to">${to}</div><div class="all" hidden><p class="full"><b>${p}</b>${x}</p>${more}</div></li>`;
+const line1=r=>item(r.p[0],r.p[5]?trial:'',r.a?`<small class="need">needs ${plain(r.a,r.b)}</small>`:r.b?`<small>at most ${r.b}</small>`:'',values(r),`${told(r)}<p>How many: ${many(r.a,r.b)}</p>${limits(r)}`,to(r.p).length);
+const chain=k=>[k,...(inh||phone.matches?ups(k):[])];
 // A class has to meet its parents' rules too, so each count is the strictest one along the chain.
 function groups(k){const cs=chain(k),seen={},g=cs.map(c=>[c,[]]),any=cs.flatMap(c=>D[c].r.map(r=>r[1])).filter(r=>r.length);
  cs.forEach((c,i)=>{for(const p of D[c].p){const s=seen[p[0]];if(!s){g[i][1].push(seen[p[0]]={p,c,a:p[1],b:p[2],notes:[],any:any.find(r=>r.includes(p[0]))});continue}
   if(p[1]>s.a||p[2]&&(!s.b||p[2]<s.b)){s.a=Math.max(s.a,p[1]);s.b=s.b&&p[2]?Math.min(s.b,p[2]):s.b||p[2];s.notes.push(`${show(s.c)} alone says ${plain(s.p[1],s.p[2])}. ${show(c)} says ${plain(p[1],p[2])}, and both apply.`)}
   const t=p[3].join(' or ');if(!p[3].every(x=>vague.includes(x))&&!s.p[3].every(x=>p[3].includes(x))&&s.also!==t){s.also=t;s.notes.push(`${show(c)} also asks for ${p[3].map(x=>D[x]?'`'+x+'`':x).join(' or ')}.`)}}});
- return g.map(([c,r])=>[c,r.filter(s=>!req||s.a||s.any)])}
+ return g.map(([c,r])=>[c,r.filter(s=>!req||phone.matches||s.a||s.any)])}
 const trial=' <span class="new">experimental</span>',choices=o=>o.length?`<p>Any one of these is enough:</p><ul>${o.map(([d,x,more])=>`<li>${md(d)}${x?trial:''}${choices(more)}</li>`).join('')}</ul>`:'';
 // Why a class shows no properties
 const bare=k=>{const w=W[loc(k)],f=Object.keys(O).filter(f=>O[f].includes(k));return(w?`TERN has a shape named ${loc(k)}, but doesn’t attach it to this class. ${w.length?`It lists ${w.map(p=>`${p[0]} (${plain(p[1],p[2])})`).join(' and ')}.`:'It lists no properties.'}`:'<code>tern.shapes.ttl</code> has no shape for this class, so it doesn’t say which properties the class uses.')+(f.length?` A separate file, <code>${f}</code>, does have rules for it.`:'')};
 function card(){const c=D[sel],kids=K.filter(k=>D[k].s.includes(sel)),refs=[...E,...X].filter(e=>e.b===sel&&!e.sub),by=[...new Set(refs.map(e=>e.a))],any=H.filter(p=>A[p].r.includes(sel)||S[p]?.[3].includes(sel)),rules=chain(sel).flatMap(k=>D[k].r.map(r=>[k,...r])),g=groups(sel),n=g.reduce((s,x)=>s+x[1].length,0);
- $('name').textContent=show(sel);$('card').innerHTML=`<div>${c.old?'<span class="exp">Deprecated by TERN</span> ':''}${c.x?'<span class="exp">Marked experimental by TERN</span>':''}${c.sx?`<p class="note">Shape: marked ${c.sx}</p>`:''}<p class="lead" style="margin-top:0">${md(c.d)||'TERN gives no definition.'}</p>${c.l?`<p class="note">Label: ${md(c.l)}</p>`:''}${c.g?`<p class="note">Shape: ${md(c.g)}</p>`:''}${c.ed?`<p class="note">Editorial note: ${md(c.ed)}</p>`:''}${c.n?`<p class="note">${md(c.n)}</p>`:''}${rules.length?`<h3>Extra rule${rules.length>1?'s':''} in the shapes</h3>${rules.map(([k,d,,o,x])=>`<div class="note"><p>${k!==sel?`From ${show(k)}: `:''}${md(d)}${x?trial:''}</p>${choices(o)}</div>`).join('')}`:''}
+ const badges=`${c.old?'<span class="exp">Deprecated by TERN</span> ':''}${c.x?'<span class="exp">Marked experimental by TERN</span>':''}`,marked=`${c.sx?`<p class="note">Shape: marked ${c.sx}</p>`:''}`,says=md(c.d)||'TERN gives no definition.',
+  texts=`${c.l?`<p class="note">Label: ${md(c.l)}</p>`:''}${c.g?`<p class="note">Shape: ${md(c.g)}</p>`:''}${c.ed?`<p class="note">Editorial note: ${md(c.ed)}</p>`:''}${c.n?`<p class="note">${md(c.n)}</p>`:''}`,
+  rule=`${rules.length?`<h3>Extra rule${rules.length>1?'s':''} in the shapes</h3>${rules.map(([k,d,,o,x])=>`<div class="note"><p>${k!==sel?`From ${show(k)}: `:''}${md(d)}${x?trial:''}</p>${choices(o)}</div>`).join('')}`:''}`,
+  why=`${n?'<p class="note">Which properties a class has, and how many, comes from TERN’s SHACL shapes, because <code>tern.ttl</code> leaves most of that out. So does any text marked “Shape”.</p>':''}${g.some(x=>x[1].some(r=>r.p[5]))||rules.some(r=>r[4]||r[3].some(x=>x[1]))?'<p class="note">Experimental is TERN’s own status for a shape that “might be subject to change in the future”.</p>':''}`,
+  fits=`${Object.keys(Y).filter(t=>Y[t][0].includes(sel)).map(t=>`<p class="note fits">Every ${show(sel)} also counts as <code>${t}</code>, so it fits properties that ask for that: ${[...new Set(Y[t][1].map(x=>x[1]))].map(p=>`${plink(p)} (${Y[t][1].filter(x=>x[1]===p).map(([k])=>k===sel?show(k):`<button class="ref" data-k="${k}" data-at="${p}">${show(k)}</button>`).join(', ')})`).join(', ')}.</p>`).join('')}`,
+  rest=`${c.e.length?`<h3>Example${c.e.length>1?'s':''}</h3>${c.e.map(x=>`<p class="note">${md(x)}</p>`).join('')}`:''}<h3>Appears in the diagrams</h3>${[...new Set([named(sel),...T.filter(n=>inside[n].has(loc(sel)))]),''].map(n=>`<button class="chip" data-l="${n}"${n===lens?' aria-current="true"':''}>${n||'Overall'}</button>`).join('')}<h3>Full address (IRI)</h3><p class="note">${site(address(sel))}</p>${c.see.length?`<h3>See also</h3>${c.see.map(u=>`<p class="note">${site(u)}</p>`).join('')}`:''}`;
+ $('name').textContent=show(sel);
+ if(phone.matches){const part=f=>g.map(([k,r])=>[k,r.filter(r=>f(to(r.p).length))]).filter(x=>x[1].length),rows=(x,c='')=>x.map(([k,r])=>`${k!==sel?`<h4>Inherited from ${show(k)}</h4>`:''}<ul class="rows ${c}">${r.map(line1).join('')}</ul>`).join(''),
+  out=part(n=>n),plainOnes=part(n=>!n),count=plainOnes.reduce((s,x)=>s+x[1].length,0),long=c.d.split(/\s+/).length>45,into={};
+  for(const e of refs)e.ps.forEach((p,i)=>(into[p]??=[]).push([e.a,e.from?.[i]]));
+  const pill=([k,f])=>`<button class="chip${f?' h':''}" data-k="${k}">${soft(show(k))}${D[k].old?gone:''}</button>`,few=a=>a.length<9?a.map(pill).join(''):`${a.slice(0,6).map(pill).join('')}<details><summary>Show ${a.length-6} more</summary><div class="pills">${a.slice(6).map(pill).join('')}</div></details>`;
+  $('card').innerHTML=`${badges}<p class="lead${long?' clip':''}" style="margin-top:0">${says}</p>${long?'<button type="button" class="ref" id="whole">Read more</button>':''}
+  ${c.s.length+kids.length?`<dl class="kin">${c.s.length?`<dt>Is a kind of</dt><dd class="pills">${[...c.s].sort((a,b)=>!D[a]-!D[b]).map(kchip).join('')}</dd>`:''}${kids.length?`<dt>Kinds</dt><dd class="pills">${kids.map(kchip).join('')}</dd>`:''}</dl>`:''}
+  ${out.length?`<h3><span class="o">→</span> Links to</h3>${rows(out,'out')}`:''}
+  ${refs.length+any.length?`<h3><span class="i">←</span> Linked from</h3><ul class="rows in">${Object.entries(into).map(([p,a])=>item(p,'','',few(a),`${meaning(p,'')}${a.filter(x=>x[1]).map(([k,f])=>`<p>${k===sel?show(k)+' itself':show(k)} inherits this from ${show(f)}.</p>`).join('')}`,a.length)).join('')}${any.map(p=>item(p,'','','<span class="ext">class not stated</span>',`${meaning(p,'')}<p>TERN doesn’t say which class uses this.</p>`)).join('')}</ul>`:''}
+  ${n?count?`<details class="fold"${out.length?'':' open'}><summary>${out.length?`${count} other propert${count>1?'ies':'y'}`:'Properties'}</summary>${rows(plainOnes)}</details>`:'':`<p class="note">${bare(sel)}</p>`}
+  <details class="fold"><summary>More about ${show(sel)}</summary>${marked}${texts}${rule}${fits}${rest}${why}</details>`;return}
+ $('card').innerHTML=`<div>${badges}${marked}<p class="lead" style="margin-top:0">${says}</p>${texts}${rule}
  ${c.s.length?`<h3>Is a kind of</h3>${c.s.map(kchip).join('')}`:''}${kids.length?`<h3>Kinds of ${show(sel)}</h3>${kids.map(kchip).join('')}`:''}</div>
- <div class="props"><h3 style="margin-top:0">Properties</h3><div class="opts"><label><input type="checkbox" id="req"${req?' checked':''}>Required only</label><label><input type="checkbox" id="inh"${inh?' checked':''}>Include inherited</label></div>${n?'<p class="note">Which properties a class has, and how many, comes from TERN’s SHACL shapes, because <code>tern.ttl</code> leaves most of that out. So does any text marked “Shape”.</p>':''}${g.some(x=>x[1].some(r=>r.p[5]))||rules.some(r=>r[4]||r[3].some(x=>x[1]))?'<p class="note">Experimental is TERN’s own status for a shape that “might be subject to change in the future”.</p>':''}
+ <div class="props"><h3 style="margin-top:0">Properties</h3><div class="opts"><label><input type="checkbox" id="req"${req?' checked':''}>Required only</label><label><input type="checkbox" id="inh"${inh?' checked':''}>Include inherited</label></div>${why}
  ${n?`<table class="stack labels"><thead><tr><th>Property</th><th>How many</th><th>Value</th></tr></thead><tbody>${g.filter(x=>x[1].length).map(([k,r],i)=>(k!==sel?`<tr class="g"><td colspan="3">Inherited from ${k}</td></tr>`:'')+r.map(row).join('')).join('')}</tbody></table>`:`<p>${c.shape||g.some(x=>D[x[0]].p.length)?'No properties match these settings.':bare(sel)}</p>`}
- ${refs.length+any.length?`<h3>Pointed to by</h3><table class="stack"><thead><tr><th>Class</th><th></th><th>Through</th></tr></thead><tbody>${by.map(a=>`<tr><td>${kchip(a)}${a===sel?'itself':''}</td><td></td><td>${refs.filter(e=>e.a===a).map(e=>e.from?e.ps.map((p,i)=>`<p>${p}, inherited from ${e.from[i]}</p>`).join(''):e.ps.join(', ')).join('')}</td></tr>`).join('')}${any.length?`<tr><td><span class="ext">not stated</span><p>TERN doesn’t say which class uses ${any.length>1?'these':'this'}</p></td><td></td><td>${any.join(', ')}</td></tr>`:''}</tbody></table>`:''}${Object.keys(Y).filter(t=>Y[t][0].includes(sel)).map(t=>`<p class="note fits">Every ${show(sel)} also counts as <code>${t}</code>, so it fits properties that ask for that: ${[...new Set(Y[t][1].map(x=>x[1]))].map(p=>`${plink(p)} (${Y[t][1].filter(x=>x[1]===p).map(([k])=>k===sel?show(k):`<button class="ref" data-k="${k}" data-at="${p}">${show(k)}</button>`).join(', ')})`).join(', ')}.</p>`).join('')}</div>
- <div class="more">${c.e.length?`<h3>Example${c.e.length>1?'s':''}</h3>${c.e.map(x=>`<p class="note">${md(x)}</p>`).join('')}`:''}<h3>Appears in the diagrams</h3>${[...new Set([named(sel),...T.filter(n=>inside[n].has(loc(sel)))]),''].map(n=>`<button class="chip" data-l="${n}"${n===lens?' aria-current="true"':''}>${n||'Overall'}</button>`).join('')}<h3>Full address (IRI)</h3><p class="note">${site(address(sel))}</p>${c.see.length?`<h3>See also</h3>${c.see.map(u=>`<p class="note">${site(u)}</p>`).join('')}`:''}</div>`}
-function cap(){$('cap').innerHTML=`<div><p><strong>${show(sel)}.</strong> ${md(D[sel].d)||'TERN gives no definition.'}</p></div><nav><button class="b" id="more">See its properties</button></nav>`}
+ ${refs.length+any.length?`<h3>Pointed to by</h3><table class="stack"><thead><tr><th>Class</th><th></th><th>Through</th></tr></thead><tbody>${by.map(a=>`<tr><td>${kchip(a)}${a===sel?'itself':''}</td><td></td><td>${refs.filter(e=>e.a===a).map(e=>e.from?e.ps.map((p,i)=>`<p>${p}, inherited from ${e.from[i]}</p>`).join(''):e.ps.join(', ')).join('')}</td></tr>`).join('')}${any.length?`<tr><td><span class="ext">not stated</span><p>TERN doesn’t say which class uses ${any.length>1?'these':'this'}</p></td><td></td><td>${any.join(', ')}</td></tr>`:''}</tbody></table>`:''}${fits}</div>
+ <div class="more">${rest}</div>`}
+function cap(){$('cap').innerHTML=`<div><p><strong>${show(sel)}.</strong> ${(x=>phone.matches?x.replace(/<[^>]*>/g,''):x)(md(D[sel].d))||'TERN gives no definition.'}</p></div><nav><button class="b" id="more">${phone.matches?'Open':'See its properties'}</button></nav>`}
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function about(){const h=$('about');h.hidden=!lens;if(!lens)return;const own=lens.split('-').map(n=>show(byLoc[n])),n=diagram(lens).size-own.length;
  h.innerHTML=`<p>The <b class="k">${lens}</b> diagram shows ${list(own)}${n?`, ${n===1?'the one class':`the ${n} classes`} linked to ${own.length>1?'them':'it'}, and the links between them all`:', which has no links to other classes'}. <button class="chip" data-l="">Show all ${K.length} classes</button></p>`}
-function draw(){map();cap();card();about()}
+function draw(){if(!phone.matches||view==='map')map();cap();card();about()}
 // The map is redrawn on every pick, so focus goes back to the chosen class by name.
 const onMap=()=>document.querySelector(`#map [data-k="${sel}"]`).focus({preventScroll:true});
 const wide=matchMedia('(min-width:1200px)');
@@ -232,15 +289,29 @@ function pane(open){$('pane').hidden=!open;$('main').classList.toggle('open',ope
 const free=()=>{const r=$('pane').getBoundingClientRect();return wide.matches||$('pane').hidden?[innerWidth,innerHeight]:r.left>1?[r.left,innerHeight]:[innerWidth,r.top]};
 function bring(){center();if(wide.matches)return;const b=document.querySelector('#map g.sel rect').getBoundingClientRect();scrollBy(0,b.top+b.height/2-free()[1]/2)}
 function reveal(from){pane(true);bring();$('card').scrollTop=0;if(from==='map')return onMap();$('card').focus({preventScroll:true})}
+// What a phone shows: the list of classes, one class, the map, or the notes. Each step is one step for the back button.
+let view='list',far=0;
+function see(){document.body.dataset.view=view;$('pane').hidden=view!=='class';$('main').classList.remove('open');$('shut').setAttribute('aria-label','All classes');for(const b of $('tabs').children)b.dataset.go===(view==='class'?'list':view)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');draw();if(view==='map')center()}
+function go(v,k=sel,step=true){const from=view;if(step&&v===from&&k===sel)return scrollTo(0,0);if(from==='list')far=scrollY;view=v;if(k!==sel){sel=k;fit()}
+ if(step)try{history.pushState({view},'',v==='list'||v==='about'?location.pathname+location.search:'#'+loc(sel))}catch{}
+ see();scrollTo(0,v==='list'?far:0);if(v==='class')$('name').focus({preventScroll:true});else if(v==='list'&&from==='class')$('index').querySelector(`[data-k="${sel}"]`).focus({preventScroll:true})}
+// Open or close the rest of a property on a phone
+function open1(li,on){li.querySelector('.say').setAttribute('aria-expanded',on);li.querySelector('.all').hidden=!on}
+function find1(box,p){const li=box.querySelector(`li[data-row="${p}"]`);if(!li)return;li.closest('.fold')?.setAttribute('open','');open1(li,true);li.scrollIntoView();li.querySelector('.say').focus({preventScroll:true})}
 // Scroll to a property in the pane
-function at(p){const r=[...$('card').querySelectorAll('.labels td b')].find(b=>b.textContent===p)?.closest('tr');if(!r)return;$('card').scrollTop+=r.getBoundingClientRect().top-$('card').getBoundingClientRect().top-8;r.tabIndex=-1;r.focus({preventScroll:true})}
-function shut(){pane(false);onMap()}
-function center(){const s=$('sc'),z=$('map').getBoundingClientRect().width/1180;s.scrollLeft=(P[loc(sel)][0]-10)*z-(Math.min(s.getBoundingClientRect().right,free()[0])-s.getBoundingClientRect().left)/2}
+function at(p){if(phone.matches)return find1($('card'),p);const r=[...$('card').querySelectorAll('.labels td b')].find(b=>b.textContent===p)?.closest('tr');if(!r)return;$('card').scrollTop+=r.getBoundingClientRect().top-$('card').getBoundingClientRect().top-8;r.tabIndex=-1;r.focus({preventScroll:true})}
+function shut(){if(phone.matches)return go('list');pane(false);onMap()}
+function center(){const s=$('sc'),z=$('map').getBoundingClientRect().width/1180;if(phone.matches){const[x,y]=P[loc(sel)];s.scrollTo((x-10)*z-s.clientWidth/2,(y-10)*z-s.clientHeight/2);return}s.scrollLeft=(P[loc(sel)][0]-10)*z-(Math.min(s.getBoundingClientRect().right,free()[0])-s.getBoundingClientRect().left)/2}
 // Picking a class outside the chosen diagram goes back to the full map.
 const fit=()=>{if(lens&&!diagram(lens).has(loc(sel)))$('lens').value=lens=''};
-function pick(k){sel=k;fit();draw();center();if(location.hash.slice(1)!==loc(k))location.hash=loc(k)}
+function pick(k){sel=k;fit();draw();center();if(phone.matches)try{history.replaceState({view},'','#'+loc(k))}catch{}else if(location.hash.slice(1)!==loc(k))location.hash=loc(k)}
 $('short').innerHTML=`<summary>What prefixes such as sosa: stand for</summary><ul>${Object.entries(N).map(([p,v])=>`<li><code>${p}:</code> ${esc(v)}</li>`).join('')}</ul>`;
-$('loose').innerHTML=`<summary>${H.length} properties that TERN defines without saying which class uses them</summary><table class="stack"><thead><tr><th>Property</th><th></th><th>Value</th></tr></thead><tbody>${H.map(p=>`<tr data-row="${p}"><td><b>${p}</b>${A[p].old?gone:''}${S[p]?.[5]?trial:''}${meaning(p,S[p]?.[4]||'','')}</td><td></td><td>${A[p].r.map(kchip).join(' <span class="or">or</span> ')||(S[p]?`<p>Shape: ${md(S[p][3].map(x=>D[x]?'`'+x+'`':x).join(' or '),'')}, ${plain(S[p][1],S[p][2])}</p>`:'<span class="ext">not stated</span>')}</td></tr>`).join('')}</tbody></table>`;
+// The properties that belong to no class, as a table or, on phones, a list
+function loose(){$('loose').innerHTML=`<summary>${H.length} properties that TERN defines without saying which class uses them</summary>${phone.matches?`<ul class="rows">${H.map(p=>item(p,S[p]?.[5]?trial:'','',A[p].r.map(kchip).join(' <span class="or">or</span> '),`${meaning(p,S[p]?.[4]||'','')}${A[p].r.length?'':S[p]?`<p>Shape: ${md(S[p][3].map(x=>D[x]?'`'+x+'`':x).join(' or '),'')}, ${plain(S[p][1],S[p][2])}</p>`:'<p>TERN doesn’t state its value.</p>'}`)).join('')}</ul>`:`<table class="stack"><thead><tr><th>Property</th><th></th><th>Value</th></tr></thead><tbody>${H.map(p=>`<tr data-row="${p}"><td><b>${p}</b>${A[p].old?gone:''}${S[p]?.[5]?trial:''}${meaning(p,S[p]?.[4]||'','')}</td><td></td><td>${A[p].r.map(kchip).join(' <span class="or">or</span> ')||(S[p]?`<p>Shape: ${md(S[p][3].map(x=>D[x]?'`'+x+'`':x).join(' or '),'')}, ${plain(S[p][1],S[p][2])}</p>`:'<span class="ext">not stated</span>')}</td></tr>`).join('')}</tbody></table>`}`}
+loose();
+const small=k=>`<button type="button" class="chip" data-k="${k}"><span>${soft(show(k))}</span>${D[k].old?gone:''}</button>`;
+// The list of classes on a phone: each top class with its kinds, then the rest
+$('index').innerHTML=[...top].map(t=>`<h2><button type="button" class="fam" data-k="${t}"><span>${soft(show(t))}</span><small>${(n=>n+' kind'+(n>1?'s':''))(K.filter(k=>ups(k).includes(t)).length)}</small></button></h2><div class="pills">${K.filter(k=>ups(k).includes(t)).map(small).join('')}</div>`).join('')+`<h2>Other classes</h2><div class="pills">${K.filter(k=>!top.has(k)&&!D[k].up.length).map(small).join('')}</div>`;
 $('lens').innerHTML=`<option value="">Diagram: Overall (all ${K.length} classes)</option>`+T.map(n=>`<option value="${n}">Diagram: ${n}</option>`).join('')+`<optgroup label="Other classes">${K.filter(k=>named(k)===loc(k)&&!T.includes(loc(k))).map(k=>`<option value="${loc(k)}">Diagram: ${show(k)}${D[k].old?' (deprecated)':''}</option>`).join('')}</optgroup>`;
 function setLens(l,move){lens=l;$('lens').value=l;if(l&&move)pick(byLoc[l.split('-')[0]]);else draw()}
 $('lens').onchange=e=>setLens(e.target.value,1);
@@ -250,32 +321,39 @@ const hits=()=>{const q=key($('q').value),h=$('hits'),fits=(name,label)=>key(nam
  for(const k of K)if(fits(k,D[k].l))r.push([k,'']);
  for(const k of K)for(const[p]of D[k].p)if(fits(p,A[p]?.l))r.push([k,p]);
  const off=H.filter(x=>fits(x,A[x].l));
- h.innerHTML=(r.slice(0,40).map(([k,p])=>`<button data-k="${k}"${p?` data-at="${p}"`:''}>${p?`${p} <small>on ${show(k)}</small>${A[p]?.old?gone:''}`:`<b>${k}</b>${D[k].old?gone:''}`}</button>`).join('')||(off.length?'':`<p>No class or property has that name.</p>`))+(r.length>40?`<p>Showing 40 of ${r.length}. Type more to narrow the list.</p>`:'')+off.map(p=>`<button data-p="${p}">${p} <small>in the list under the map</small>${A[p].old?gone:''}</button>`).join('')};
+ h.innerHTML=(r.slice(0,40).map(([k,p])=>`<button data-k="${k}"${p?` data-at="${p}"`:''}>${p?`${p} <small>on ${show(k)}</small>${A[p]?.old?gone:''}`:`<b>${k}</b>${D[k].old?gone:''}`}</button>`).join('')||(off.length?'':`<p>No class or property has that name.</p>`))+(r.length>40?`<p>Showing 40 of ${r.length}. Type more to narrow the list.</p>`:'')+off.map(p=>`<button data-p="${p}">${p} <small>${phone.matches?'not tied to a class':'in the list under the map'}</small>${A[p].old?gone:''}</button>`).join('')};
 $('q').oninput=$('q').onfocus=hits;
 $('q').onkeydown=e=>{if(e.key==='Enter')$('hits').querySelector('button')?.click()};
 // Arrow keys move between the search box and its results. Escape closes them.
 document.querySelector('.find').addEventListener('keydown',e=>{const all=[$('q'),...$('hits').querySelectorAll('button')],i=all.indexOf(document.activeElement);
  if(e.key==='Escape'){$('q').focus();$('hits').hidden=true}
  else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!$('hits').hidden){e.preventDefault();all[Math.max(0,Math.min(all.length-1,i+(e.key==='ArrowDown'?1:-1)))].focus()}});
-document.addEventListener('click',e=>{const t=e.target,k=t.closest('[data-k]'),l=t.closest('[data-l]'),p=t.closest('[data-p]');
+document.addEventListener('click',e=>{const t=e.target,k=t.closest('[data-k]'),l=t.closest('[data-l]'),p=t.closest('[data-p]'),v=t.closest('[data-go]'),y=t.closest('.say')||!t.closest('a,button,summary,.all')&&t.closest('.rows li')?.querySelector('.say');
  if(!t.closest('.find')||k||p)$('hits').hidden=true;
- if(k){if(k.closest('#hits'))$('q').value='';const from=k.closest('#map')?'map':'';pick(k.dataset.k);reveal(from);if(k.dataset.at)at(k.dataset.at)}
+ if(k){if(k.closest('#hits'))$('q').value='';const from=k.closest('#map')?'map':'';if(!phone.matches){pick(k.dataset.k);reveal(from)}else if(from){pick(k.dataset.k);onMap()}else go('class',k.dataset.k);if(k.dataset.at)at(k.dataset.at)}
+ else if(l&&phone.matches){$('lens').value=lens=l.dataset.l;go('map')}
  else if(l){const n=l.dataset.l;setLens(n);wide.matches?$('sc').scrollIntoView({block:'nearest'}):bring();wide.matches?document.querySelector(`#card [data-l="${n}"]`).focus({preventScroll:true}):onMap()}
- else if(p){if(p.closest('#hits'))$('q').value='';if(!wide.matches)pane(false);$('loose').open=true;const r=document.querySelector(`[data-row="${p.dataset.p}"]`);r.scrollIntoView({block:'center'});r.tabIndex=-1;r.focus({preventScroll:true})}   // a property that is only in the list under the map
- else if(t.id==='shut')shut();
- else if(t.id==='more')reveal()});
+ else if(p){if(p.closest('#hits'))$('q').value='';if(phone.matches){go('about');$('loose').open=true;return find1($('loose'),p.dataset.p)}if(!wide.matches)pane(false);$('loose').open=true;const r=document.querySelector(`[data-row="${p.dataset.p}"]`);r.scrollIntoView({block:'center'});r.tabIndex=-1;r.focus({preventScroll:true})}   // a property that is only in the list under the map
+ else if(v)go(v.dataset.go);
+ else if(y)open1(y.closest('li'),y.getAttribute('aria-expanded')!=='true');
+ else if(t.id==='whole'){$('card').querySelector('.clip').classList.remove('clip');t.remove()}
+ else if(t.closest('#shut'))shut();
+ else if(t.id==='more')phone.matches?go('class'):reveal()});
 $('pane').addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 document.addEventListener('change',e=>{if(e.target.id==='req'||e.target.id==='inh'){req=$('req').checked;inh=$('inh').checked;card();$(e.target.id).focus()}});
 $('map').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.k);reveal('map')}});
 const linked=()=>{const h=location.hash.slice(1).toLowerCase();return K.find(k=>loc(k).toLowerCase()===h)};
-addEventListener('hashchange',()=>{const k=linked();if(k&&k!==sel){pick(k);$('card').scrollTop=0}});
+addEventListener('popstate',e=>{if(!phone.matches)return;const k=linked();go(e.state?.view||(k?'class':'list'),k||sel,false)});
+addEventListener('hashchange',()=>{if(phone.matches)return;const k=linked();if(k&&k!==sel){pick(k);$('card').scrollTop=0}});
 // Text sizes follow the map's scale: class names 13 map units, link names 10, but never under 9.5px and 9px on screen.
 // --button is 16 map units. The pane text is 0.7 of it and the footer 0.5 (see the CSS). The pane is as tall as the map.
-new ResizeObserver(()=>{const m=$('map').getScreenCTM(),set=(e,n,v)=>e.style.setProperty(n,v.toFixed(2)+'px');if(!m)return;
+new ResizeObserver(()=>{const m=$('map').getScreenCTM(),set=(e,n,v)=>e.style.setProperty(n,v.toFixed(2)+'px');if(!m?.a||!$('map').getClientRects().length)return;
  set($('map'),'--name',Math.max(13,9.5/m.a));set($('map'),'--label',Math.max(10,9/m.a));tags();set(document.documentElement,'--button',16*m.a);set(document.documentElement,'--map-height',$('sc').offsetHeight)}).observe($('map'));
 document.fonts?.addEventListener('loadingdone',tags);
-const start=s=>{if(T.includes(s.lens)||byLoc[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=linked()||sel;fit();draw();pane(s.open??wide.matches)};
+const start=s=>{if(T.includes(s.lens)||byLoc[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=linked()||sel;fit();if(phone.matches){view=linked()?'class':s.view||'list';see()}else{draw();pane(s.open??wide.matches)}};
+// Turning a phone, or changing the size of a window, can change which layout fits
+phone.addEventListener('change',()=>{loose();if(phone.matches){view=$('pane').hidden?'list':'class';see()}else{const was=view;delete document.body.dataset.view;$('shut').setAttribute('aria-label','Close');draw();pane(was==='class'||wide.matches)}});
 // Makes the page work offline, where it is served from a website
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({lens,req,inh,open:!$('pane').hidden}));hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({lens,req,inh,view,open:!$('pane').hidden}));hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
 }</script></body></html>

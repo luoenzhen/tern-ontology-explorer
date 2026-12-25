@@ -15,7 +15,13 @@ Open `index.html` in a browser. There is nothing to install.
 
 ## On a phone, and as an app
 
-On phones and tablets the details slide over part of the screen, so the map stays in view.
+On a phone the page shows one thing at a time, chosen with the bar at the bottom:
+
+- **Classes:** all classes, grouped under the top classes. Tap one to see what it means and what it links to. Tap a property for its description. Other properties, notes and rules are folded away below.
+- **Map:** the same map, with only the chosen class's links.
+- **About:** how to read the map, the properties without a class, the prefixes and the sources.
+
+On a tablet the details slide over part of the screen, so the map stays in view.
 
 The page is also an installable app that works offline once you have opened it:
 
