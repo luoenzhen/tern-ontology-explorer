@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#121916);--ink:light-dark(#1b231f,#eef2ea);--soft:light-dark(#526059,#aab8b0);--field:light-dark(#e9eee3,#1b2622);--node:light-dark(#fff,#2a3832);--line:light-dark(#a9b7ab,#4d6057);--out:light-dark(#b5330d,#ff9169);--in:light-dark(#0b6470,#6bcbd8);--sun:#ffc629;--dark:#1b231f}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121916);--ink:light-dark(#1b231f,#eef2ea);--soft:light-dark(#526059,#aab8b0);--field:light-dark(#e9eee3,#1b2622);--node:light-dark(#fff,#2a3832);--top:light-dark(#c3d5c0,#47604f);--line:light-dark(#a9b7ab,#4d6057);--out:light-dark(#b5330d,#ff9169);--in:light-dark(#0b6470,#6bcbd8);--sun:#ffc629;--dark:#1b231f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Trebuchet MS",sans-serif;overflow-x:clip;overflow-anchor:none}
@@ -33,10 +33,11 @@ button{cursor:pointer}button.b{width:auto;font-weight:600}
 #map path.o,#map path.i,#map path.k{stroke-width:1.2}#map path.o{stroke:var(--out)}#map path.i{stroke:var(--in)}#map path.k{stroke:var(--ink)}#map path.off{opacity:.6}#map>path:is(.o,.i){stroke-width:1.4;stroke-dasharray:7 4}
 #map marker path{stroke-width:1.2;opacity:1}
 #map g.c{cursor:pointer}#map g.c rect{fill:var(--node);stroke:var(--line);stroke-width:1.4}#map g.c text{font-size:var(--name,13px);font-weight:600;fill:var(--ink);text-anchor:middle}
+#map g.top rect{fill:var(--top);stroke:light-dark(#8fa78f,#6f8c79)}#map g.top text{font-weight:800}
 #map g.c:hover rect{stroke:var(--ink);stroke-width:2.4}#map g.c.nb rect{stroke:var(--ink);stroke-width:2}#map g.c.sel rect{fill:var(--sun);stroke:var(--ink);stroke-width:2.4}#map g.c.sel text{fill:var(--dark)}
 #map g.c.dim{opacity:.32}#map g.c:focus-visible{outline:none}#map g.c:focus-visible rect{stroke:var(--out);stroke-width:4}
 #map g.c .tag.tag rect{fill:var(--sun);stroke:var(--dark);stroke-width:.8}#map g.c .tag.tag text{font-size:var(--label,10px);fill:var(--dark)}#map .zt{font-size:var(--name,13px);fill:var(--soft)}#map .lb{font-size:var(--label,10px);font-weight:600;text-anchor:middle;paint-order:stroke;stroke:var(--field);stroke-width:3px;pointer-events:none}#map .lb.h{font-style:italic}#map .lb.o{fill:var(--out)}#map .lb.i{fill:var(--in)}
-.key{font-size:14px;color:var(--soft);margin:10px 0 0}.key b.o{color:var(--out)}.key b.i{color:var(--in)}.key b.k{color:var(--ink)}
+.key{font-size:14px;color:var(--soft);margin:10px 0 0}.key b.o{color:var(--out)}.key b.i{color:var(--in)}.key b.k{color:var(--ink)}.key b.t{color:var(--ink);background:var(--top);border-radius:3px;padding:0 5px}
 #loose{container-type:inline-size}#pane{container-type:inline-size;margin-block:14px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);overflow:hidden}
 #pane>div{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--sun);color:var(--dark);padding:10px 12px 10px 16px}#pane h2{margin:0;font-size:clamp(24px,3vw,30px)}#shut{flex:none}
 #card{display:grid;gap:28px 40px;align-content:start;padding:16px}
@@ -69,7 +70,7 @@ footer{background:#ececec;color:#555;padding-block:14px;font-size:11px}footer p{
 <div class="scroll" id="sc"><svg id="map" viewBox="10 10 1180 944" role="group" aria-label="Map of TERN ontology classes and the links between them"></svg></div>
 </div>
 <div id="notes"><div class="key" id="about" hidden></div>
-<p class="key"><b class="o">→ red</b> dashed links go out from the chosen class, <b class="i">← teal</b> dashed links come in. Solid <b class="k">black</b> links (white in dark mode) point from a class to its parent class, as <code>tern.ttl</code> states. The other links are properties, labelled with their names. Which class uses a property comes from TERN’s SHACL shapes. A class also has the links of its parent classes, and those names are in <i>italics</i>. They show when you choose either end. Grey links don’t involve the chosen class. A loop (<b class="o">↻</b>) links one thing to another of the same class, such as one method to another. In the descriptions, underlined class names go to that class. Where a class sits on the map has no meaning in the ontology.</p>
+<p class="key"><b class="o">→ red</b> dashed links go out from the chosen class, <b class="i">← teal</b> dashed links come in. Solid <b class="k">black</b> links (white in dark mode) point from a class to its parent class, as <code>tern.ttl</code> states. <b class="t">Shaded</b> boxes are top classes: other classes are kinds of them, and they have no parent class on the map. The other links are properties, labelled with their names. Which class uses a property comes from TERN’s SHACL shapes. A class also has the links of its parent classes, and those names are in <i>italics</i>. They show when you choose either end. Grey links don’t involve the chosen class. A loop (<b class="o">↻</b>) links one thing to another of the same class, such as one method to another. In the descriptions, underlined class names go to that class. Where a class sits on the map has no meaning in the ontology.</p>
 <details class="key" id="loose"><summary>Properties without a class</summary></details>
 <details class="key" id="short"><summary>Prefixes</summary></details>
 <details class="key" id="onto"><summary>What TERN says about its ontology</summary><!--ONTOLOGY--></details>
@@ -112,6 +113,8 @@ let sel=byLoc.Observation||K[0],lens='',req=false,inh=true;
 const ups=k=>{const r=[],q=[...D[k].up];while(q.length){const s=q.shift();if(!r.includes(s)){r.push(s);q.push(...D[s].up)}}return r};
 // Links that a class inherits: those of its parent classes, unless the class or a nearer parent has its own version of the property that names a class.
 const X=[],to=q=>q[3].filter(b=>D[b]);for(const k of K){const seen=new Set(D[k].p.filter(q=>to(q).length).map(q=>q[0]));for(const u of ups(k))for(const q of D[u].p.filter(q=>to(q).length&&!seen.has(q[0]))){const p=q[0];seen.add(p);for(const b of to(q)){let e=X.find(e=>e.a===k&&e.b===b);if(!e)X.push(e={a:k,b,ps:[],from:[]});e.ps.push(p);e.from.push(u)}}}
+// Top classes: other classes are kinds of them, and tern.ttl gives them no parent on the map
+const top=new Set(K.filter(k=>!D[k].up.length&&K.some(x=>D[x].up.includes(k))));
 // Diagrams have the names of TERN's own diagram files, which name one or more classes each. Only the names come from
 // those files. A diagram shows the classes it is named after and every class linked to or from them, inherited links included.
 const T=/*NAMES*/null.filter(n=>n.split('-').every(x=>byLoc[x]));   // drops Overall, which is the full map
@@ -150,7 +153,7 @@ function map(){
   if(!e.from||!pair[e.a+'>'+e.b])parts[on?1:0].push(`<path class="${on?(e.sub?'k':o?'o':'i'):'off'}" d="${line(e)}" marker-end="url(#arr-${on?(e.sub?'k':o?'o':'i'):'off'})"/>`)}
  $('map').innerHTML=`<defs>${['off','o','i','k'].map(c=>`<marker id="arr-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="${c}" d="M1 1L9 5L1 9"/></marker>`).join('')}</defs>`
  +(lens||!alone.length?'':`<text class="zt" x="24" y="${Math.min(...alone.map(k=>P[loc(k)][1]))}" dy=".35em">Not linked to the above</text>`)+parts[0].join('')+parts[1].join('')
- +K.map(k=>{const b=box(k),n=loc(k),dim=inL&&!inL.has(n);return`<g class="c${k===sel?' sel':nb.has(k)?' nb':''}${dim?' dim':''}" data-k="${k}" role="button" tabindex="0" aria-label="${k}${D[k].old?' deprecated':''}" aria-pressed="${k===sel}"><rect x="${b.x-b.w/2}" y="${b.y-b.h/2}" width="${b.w}" height="${b.h}" rx="4"/><text x="${b.x}" y="${b.y}" dy=".35em">${show(k)}</text>${D[k].old?` <g class="tag"><rect/><text x="${b.x}" y="${b.y-b.h/2-5}" dy=".35em">deprecated</text></g>`:''}</g>`}).join('')
+ +K.map(k=>{const b=box(k),n=loc(k),dim=inL&&!inL.has(n);return`<g class="c${top.has(k)?' top':''}${k===sel?' sel':nb.has(k)?' nb':''}${dim?' dim':''}" data-k="${k}" role="button" tabindex="0" aria-label="${k}${top.has(k)?' top class':''}${D[k].old?' deprecated':''}" aria-pressed="${k===sel}"><rect x="${b.x-b.w/2}" y="${b.y-b.h/2}" width="${b.w}" height="${b.h}" rx="4"/><text x="${b.x}" y="${b.y}" dy=".35em">${show(k)}</text>${D[k].old?` <g class="tag"><rect/><text x="${b.x}" y="${b.y-b.h/2-5}" dy=".35em">deprecated</text></g>`:''}</g>`}).join('')
  // names go on the far side of the box from the chosen class, or below it when there are too many to fit above
  +Object.entries(lab).map(([n,a])=>{const[x,y]=P[n],up=P[loc(sel)][1]>y&&a.length<4;return a.map(([c,t],i)=>`<text class="lb ${c}" x="${x}" y="${up?y-(D[byLoc[n]].old?34:21):y+18}" dy="${up?-(a.length-1-i)*1.25:.95+i*1.25}em">${t}</text>`).join('')}).join('')
  tags();
