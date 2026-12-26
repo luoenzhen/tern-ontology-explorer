@@ -17,7 +17,7 @@ Open `index.html` in a browser. There is nothing to install.
 
 On a phone the page shows one thing at a time, chosen with the bar at the bottom:
 
-- **Classes:** all classes, grouped under the top classes. Tap one to see what it means and what it links to. Tap a property for its description. Other properties, notes and rules are folded away below.
+- **Classes:** the top classes with their direct kinds, then the other classes that have kinds, then the rest. Tap one to see what it means and what it links to. Tap a property for its description. Other properties, notes and rules are folded away below.
 - **Map:** the same map, with only the chosen class's links.
 - **About:** how to read the map, the properties without a class, the prefixes and the sources.
 
