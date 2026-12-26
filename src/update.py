@@ -3,7 +3,8 @@
 Usage: python src/update.py [summary file]
 
 Gets tern.ttl and tern.shapes.ttl from TERN's repository with git, runs extract.py and build.py, and prints what changed.
-The daily GitHub Action runs this. It changes nothing when TERN's classes, properties and rules are the same.
+Then check.py makes sure that the page says what the files say. The daily GitHub Action runs this. It changes nothing when
+TERN's classes, properties and rules are the same, and fails if the page is wrong all the same.
 """
 import json,subprocess,sys,tempfile
 from pathlib import Path
@@ -54,14 +55,17 @@ def main():
         commit,date=git('log','-1','--format=%H %cs','--',*FILES).decode().split()
         diagrams=sorted(Path(x).stem for x in git('ls-tree','--name-only','HEAD','docs/diagrams/').decode().splitlines() if x.endswith('.png'))
         subprocess.run([sys.executable,here/'extract.py',data],check=True,stdout=subprocess.DEVNULL)
-    new=json.loads(onto.read_text())
-    lines=compare(old,new)
-    if diagrams!=before['diagrams']: lines.append(f"- Diagram files are now: {', '.join(diagrams)}")
-    if new['version']!=old['version']: lines.append(f"- Version is now {new['version']}, was {old['version']}")
-    if not lines: print('No change in TERN\'s classes, properties or rules.'); return
-    source.write_text(json.dumps(dict(commit=commit,date=date,diagrams=diagrams),indent=1)+'\n')
-    subprocess.run([sys.executable,here/'build.py'],check=True)
-    text=f"TERN changed its ontology files on {date} ([commit]({REPO}/commit/{commit})).\n\n"+'\n'.join(lines)+'\n'
+        new=json.loads(onto.read_text())
+        lines=compare(old,new)
+        if diagrams!=before['diagrams']: lines.append(f"- Diagram files are now: {', '.join(diagrams)}")
+        if new['version']!=old['version']: lines.append(f"- Version is now {new['version']}, was {old['version']}")
+        if lines:
+            source.write_text(json.dumps(dict(commit=commit,date=date,diagrams=diagrams),indent=1)+'\n')
+            subprocess.run([sys.executable,here/'build.py'],check=True)
+        check=subprocess.run([sys.executable,here/'check.py',data],capture_output=True,text=True,encoding='utf-8'); found=(check.stdout+check.stderr).strip()
+    if not lines: print(f"No change in TERN's classes, properties or rules.\n{found}"); return check.returncode
+    text=f"TERN changed its ontology files on {date} ([commit]({REPO}/commit/{commit})).\n\n"+'\n'.join(lines)+'\n\n'
+    text+=f'{found}\n' if check.returncode==0 else f"**The rebuilt page doesn't show all of this correctly yet, so look into it before you merge.**\n\n{found}\n"
     print(text)
-    if len(sys.argv)>1: Path(sys.argv[1]).write_text(text)
-if __name__=='__main__': main()
+    if len(sys.argv)>1: Path(sys.argv[1]).write_text(text,encoding='utf-8')
+if __name__=='__main__': sys.exit(main())

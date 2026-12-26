@@ -2,10 +2,10 @@
 
 Usage: python src/build.py
 """
+from datetime import date
 from pathlib import Path
 import json,re
 src=json.load(open(Path(__file__).with_name('onto.json'))); d=src['classes']
-from datetime import date
 source=json.load(open(Path(__file__).with_name('source.json')))   # which of TERN's commits the data is from, and TERN's diagram names
 def clean(t):
     if not t: return ''
@@ -58,7 +58,7 @@ whole={k:[row(p) for p in v] for k,v in src['looseShapes'].items()}; single={x[0
 js=lambda x:json.dumps(x,separators=(',',':'),ensure_ascii=False).replace('</','<\\/')
 # What the prefixes on the page stand for. TERN's shapes use two addresses for schema.org, and give the http one no prefix.
 prefixes={k:v for k,v in sorted({**src['prefixes'],'schema':'http://schema.org/'}.items()) if re.search(rf'(?<![\w-]){k}:\w',js([out,about,whole,single]))}
-html=open(Path(__file__).with_name('page.src.html')).read().replace('/*DATA*/null',js(out)).replace('/*ABOUT*/null',js(about)).replace('/*WHOLE*/null',js(whole)).replace('/*SINGLE*/null',js(single)).replace('/*OTHER*/null',js(src['otherShapes'])).replace('/*PREFIXES*/null',js(prefixes)).replace('/*KINDS*/null',js({t:[v,asks[t]] for t,v in kinds.items() if v}))
+html=Path(__file__).with_name('page.src.html').read_text(encoding='utf-8').replace('/*DATA*/null',js(out)).replace('/*ABOUT*/null',js(about)).replace('/*WHOLE*/null',js(whole)).replace('/*SINGLE*/null',js(single)).replace('/*OTHER*/null',js(src['otherShapes'])).replace('/*PREFIXES*/null',js(prefixes)).replace('/*KINDS*/null',js({t:[v,asks[t]] for t,v in kinds.items() if v}))
 long=lambda x:(lambda v:f'{v.day} {v:%B %Y}')(date.fromisoformat(x)); listed=lambda a:', '.join(a[:-1])+' and '+a[-1] if len(a)>1 else ''.join(a)
 bare=[k for k in keys if not d[k]['shape']]
 name=lambda k:f'<code>{k.removeprefix("tern:")}</code>'
@@ -76,4 +76,4 @@ parts=[esc(w['definition']),esc(w['provenance']),say('Created by',listed(w['crea
     say('Created on',w['created'] and long(w['created']))+say('Last changed, says the file itself, on',w['modified'] and long(w['modified']))]
 if w['imports']: parts.append('It builds on (imports) '+listed([f'<a href="{esc(x)}">{esc(x)}</a>' if x.startswith(('http://','https://')) else esc(x) for x in w['imports']])+'.')
 html=html.replace('<!--ONTOLOGY-->',''.join(f'<p>{x.strip()}</p>' for x in parts if x))
-(Path(__file__).parent.parent/'index.html').write_text(html); print(len(out),sum(len(v['p']) for v in out.values()),len(html))
+(Path(__file__).parent.parent/'index.html').write_text(html,encoding='utf-8'); print(len(out),sum(len(v['p']) for v in out.values()),len(html))

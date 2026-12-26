@@ -46,11 +46,11 @@ pip install rdflib
 python3 src/update.py
 ```
 
-This prints what changed. The version, date, class count, links and diagrams all update by themselves. A new class goes in an extra row at the bottom of the map until you give it a position in `P` in `src/page.src.html`.
+This prints what changed, and `src/check.py` then makes sure that the page says what TERN's files say. The version, date, class count, links and diagrams all update by themselves. A new class goes in an extra row at the bottom of the map until you give it a position in `P` in `src/page.src.html`.
 
 ## Daily check
 
-A GitHub Action, `.github/workflows/check-tern.yml`, runs the same check once a day. If TERN's classes, properties or rules have changed, it puts the rebuilt page on the branch `tern-update` and opens an issue that lists the changes. The issue also points out any kind of statement that TERN's files didn't have before, since the page may not show it yet. It never changes `main`: merge the branch to publish the update. You can also start the check by hand from the repository's Actions tab.
+A GitHub Action, `.github/workflows/check-tern.yml`, runs this once a day. GitHub often starts it a few hours after the planned time. If TERN's classes, properties or rules have changed, it puts the rebuilt page on the branch `tern-update` and opens an issue that lists the changes. The issue also points out any kind of statement that TERN's files didn't have before, since the page may not show it yet, and says whether every fact in TERN's files is on the rebuilt page. If the published page itself is ever wrong, the run fails, and GitHub emails you about that unless you have turned such emails off. It never changes `main`: merge the branch to publish the update. You can also start the check by hand from the repository's Actions tab.
 
 GitHub turns off scheduled actions in a public repository after 60 days without activity. If that happens, turn the check back on from the Actions tab.
 
