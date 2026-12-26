@@ -1,4 +1,5 @@
 """Check that index.html says what TERN's files say: nothing missing, and nothing that TERN doesn't say.
+The summary is written by hand, so for that it only checks that TERN has every class it names.
 
 Usage: python src/check.py <folder with tern.ttl and tern.shapes.ttl>
 
@@ -60,9 +61,9 @@ def from_files(folder):
         say(x,'belongs to no class',[True]*(x not in used))
     return facts
 
+def data(html,n): return json.JSONDecoder().raw_decode(html[re.search(rf'const {n}=(?=[\[{{"])',html).end():])[0]
 def from_page(html,known):
-    def data(n): return json.JSONDecoder().raw_decode(html[re.search(rf'const {n}=(?=[\[{{])',html).end():])[0]
-    classes,about,loose=data('D'),data('A'),data('H'); facts=set()
+    classes,about,loose=(data(html,n) for n in 'DAH'); facts=set()
     def say(x,what,values): facts.update((x,what,v) for v in values if v!='')
     for k,c in classes.items():
         say(k,'is a class',[True]); say(k,'is a kind of',c['s']); say(k,'definition',[words(c['d'])]); say(k,'editorial note',[words(c['ed'])])
@@ -80,11 +81,13 @@ def from_page(html,known):
     return facts
 
 def main():
-    wanted=from_files(sys.argv[1]); shown=from_page((Path(__file__).parent.parent/'index.html').read_text(encoding='utf-8'),wanted)
+    html=(Path(__file__).parent.parent/'index.html').read_text(encoding='utf-8'); wanted=from_files(sys.argv[1]); shown=from_page(html,wanted)
+    classes={x.split(':')[1] for x,what,_ in wanted if what=='is a class'}; unknown=[n for n in re.findall('`([^`]+)`',data(html,'M')) if n not in classes]
     show=lambda facts:''.join(f"\n- {x}: {what}{'' if v is True else ': '+str(getattr(v,'raw',v))[:140]}" for x,what,v in sorted(facts,key=str)[:20])+(f'\n- and {len(facts)-20} more' if len(facts)>20 else '')
     missing,extra=wanted-shown,shown-wanted
     if missing: print(f"In TERN's files but not on the page ({len(missing)}):{show(missing)}\n")
     if extra: print(f"On the page but not in TERN's files ({len(extra)}):{show(extra)}\n")
-    if missing or extra: return 1
+    if unknown: print(f"The summary, src/summary.md, names classes that TERN doesn't have: {', '.join(unknown)}\n")
+    if missing or extra or unknown: return 1
     print(f"All {len(wanted):,} facts in TERN's files are on the page, and nothing else.")
 if __name__=='__main__': sys.exit(main())

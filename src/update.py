@@ -42,6 +42,13 @@ def compare(a,b):
         new=sorted(set(now)-set(a.get('statements',{}).get(f,now)))
         if new: lines.append(f"- `{f}` has kinds of statement that it didn't have before: {', '.join(f'`{x}`' for x in new)}. The page may not show them yet, so check `src/extract.py`.")
     return lines or (['- A change that this summary does not describe'] if a!=b else [])
+def reread(a,b):
+    """The classes that the summary names and that changed, or got or lost a kind. It is written by hand, so it may need a change too."""
+    A,B=a['classes'],b['classes']; summary=(here/'summary.md').read_text(encoding='utf-8'); hit=set()
+    for k in {**A,**B}:
+        x,y=A.get(k,{}),B.get(k,{})
+        if x!=y: hit|={k,*(set(x.get('sup',[]))^set(y.get('sup',[])))}
+    return sorted(k for k in hit if f"`{k.split(':')[-1]}`" in summary)
 def main():
     old=json.loads(onto.read_text()); before=json.loads(source.read_text())
     with tempfile.TemporaryDirectory() as tmp:
@@ -59,6 +66,7 @@ def main():
         lines=compare(old,new)
         if diagrams!=before['diagrams']: lines.append(f"- Diagram files are now: {', '.join(diagrams)}")
         if new['version']!=old['version']: lines.append(f"- Version is now {new['version']}, was {old['version']}")
+        if again:=reread(old,new): lines.append(f"- **Please read the summary again.** `src/summary.md` is written by hand, and these classes that it names have changed: {', '.join(f'`{k}`' for k in again)}")
         if lines:
             source.write_text(json.dumps(dict(commit=commit,date=date,diagrams=diagrams),indent=1)+'\n')
             subprocess.run([sys.executable,here/'build.py'],check=True)

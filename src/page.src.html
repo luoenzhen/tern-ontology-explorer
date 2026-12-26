@@ -27,6 +27,14 @@ header p{margin:0}
 .find{position:relative;flex:1 1 240px}
 input[type=search],select,button.b{font:inherit;min-height:44px;border:2px solid var(--dark);border-radius:6px;background:#fff;color:var(--dark);padding:6px 12px;width:100%}
 .bar select{flex:1 1 200px;width:auto}
+/* The summary takes the place of the map. Computers and tablets have a menu at the top for it, phones have the bar at the bottom. */
+#menu,#story{display:none}[data-view=summary] #story{display:block}[data-view=summary] .tip{display:none}
+#story h2{font-size:clamp(24px,2.2vw,32px);line-height:1.15;margin:0 0 .5em}#story p{font-size:clamp(19px,1.35vw,24px);line-height:1.7;max-width:70ch;margin:0;overflow-wrap:anywhere}#story .by{font-size:15px;line-height:1.5;color:var(--soft);margin-top:20px}
+#story a{color:inherit;font-weight:600;text-decoration-line:underline;text-decoration-color:var(--sun);text-decoration-thickness:3px;text-underline-offset:4px}:is(#story a:hover,#story [aria-current]){background:var(--sun);color:var(--dark)}
+@media(min-width:1200px),(min-width:768px) and (min-height:500.02px),(min-width:768px) and (orientation:portrait){header{display:flex;flex-wrap:wrap;align-items:center}h1{flex:1}header>p,header>noscript,.bar{flex:0 0 100%}
+#menu{display:flex;gap:4px;align-self:start}#menu button{font:inherit;font-size:18px;font-weight:600;line-height:1.2;min-height:44px;padding:6px 16px 4px;border:2px solid transparent;border-radius:6px;background:none;color:inherit}#menu button:hover{border-color:var(--dark)}#menu [aria-current]{background:var(--dark);color:#fff}
+@media(forced-colors:active){:is(#menu,#story) [aria-current]{forced-color-adjust:none;background:Highlight;color:HighlightText}}
+[data-view=summary]{min-height:100dvh;display:flex;flex-direction:column}[data-view=summary] main{flex:1}[data-view=summary] :is(#stage,#notes,#lens){display:none}#story{margin-block:14px;padding:26px 32px 30px;background:var(--field)}}
 button{cursor:pointer}button.b{width:auto;font-weight:600}
 #card:focus{outline:none}:focus-visible{outline:3px solid var(--out);outline-offset:2px}
 #hits{position:absolute;z-index:5;inset:48px 0 auto;background:#fff;color:var(--dark);border:2px solid var(--dark);border-radius:6px;max-height:320px;overflow:auto}
@@ -77,10 +85,10 @@ footer{background:#ececec;color:#555;padding-block:14px;font-size:11px}footer p{
 #tabs,#index,.only,.back{display:none}
 @media(max-width:767.98px),(max-width:1199.98px) and (max-height:500px) and (orientation:landscape){
 body{font-size:17px;padding-bottom:calc(58px + env(safe-area-inset-bottom))}html{scroll-padding:70px 0 80px}
-body:not([data-view]) #tabs,body:not([data-view=list]) :is(#index,header>p,.find),body:not([data-view=map]) :is(#lens,#stage),body:not([data-view=about]) :is(#notes,footer),[data-view=about] .bar,.tip,p.key,#about{display:none}[data-view=class] header,[data-view=map] h1{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body:not([data-view]) #tabs,body:not([data-view=list]) :is(#index,header>p,.find),body:not([data-view=map]) :is(#lens,#stage),body:not([data-view=about]) :is(#notes,footer),:is([data-view=about],[data-view=summary]) .bar,.tip,p.key,#about{display:none}[data-view=class] header,[data-view=map] h1{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 header{padding-block:calc(14px + env(safe-area-inset-top)) 14px}h1{font-size:25px;margin:0}header>p{font-size:16px;line-height:1.4;margin-top:4px}.bar{margin-top:12px}[data-view=map] .bar{margin:0}
 #tabs{display:flex;position:fixed;inset:auto 0 0;z-index:10;background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#tabs button{flex:1;min-height:57px;border:0;background:none;color:var(--soft);font:inherit;font-size:13px;font-weight:600;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#tabs button{flex:1 1 auto;min-height:57px;padding:0;border:0;background:none;color:var(--soft);font:inherit;font-size:13px;font-weight:600;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 #tabs svg{width:56px;height:28px;padding:3px;border-radius:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#tabs [aria-current]{color:var(--ink)}#tabs [aria-current] svg{background:var(--sun);color:var(--dark)}
 .chip{min-height:44px;min-width:32px;margin:0;padding:0;border:0;font-size:16px;line-height:1.2;text-decoration-line:underline;text-decoration-color:var(--sun);text-decoration-thickness:3px;text-underline-offset:5px}.pills{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center}.chip.h{font-style:italic}button,summary{touch-action:manipulation}:is(.ref,.lead) code{font:inherit}button{-webkit-tap-highlight-color:#ffc62966}
 #index{display:block;padding-block:0 28px}#index h2{font-size:20px;line-height:1.2;margin:30px 0 10px}#index h2:first-child{margin-top:20px}#index h3{margin:16px 0 2px}#index .pills{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0 18px}#index .chip{min-height:48px;padding:4px 2px;border-bottom:1px solid var(--line);text-decoration:none}.fam{width:100%;min-height:48px;display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:9px;background:var(--node);color:var(--ink);font:inherit;font-weight:800;padding:9px 13px 6px;text-align:start}.fam.top{background:var(--top);border-color:var(--top)}.fam small{margin-left:auto;font-size:14px;font-weight:600;white-space:nowrap}.fam::after{content:"";flex:none;width:9px;height:9px;border:solid;border-width:2px 2px 0 0;rotate:45deg}
@@ -95,17 +103,17 @@ header{padding-block:calc(14px + env(safe-area-inset-top)) 14px}h1{font-size:25p
 .fold{border-bottom:1px solid var(--line)}.fold>summary{min-height:56px;display:flex;align-items:center;gap:13px;font-weight:600;list-style:none}.fold>summary::-webkit-details-marker{display:none}.fold>summary::before{content:"";flex:none;width:7px;height:7px;margin-left:2px;border:solid var(--soft);border-width:2px 2px 0 0;rotate:45deg}.fold[open]>summary::before{rotate:135deg}.rows+.fold,.note+.fold{margin-top:22px}:is(.lead,.kin,#whole)+.fold{margin-top:12px}.fold .chip{margin-right:18px}#pane .chip[aria-current]{background:none;color:inherit;padding:0}.note{font-size:16px}
 body[data-view=map]{height:100dvh;overflow:hidden;display:flex;flex-direction:column}[data-view=map] main{flex:1;min-height:0}[data-view=map] #stage{height:100%;display:flex;flex-direction:column}#sc{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}#map{width:1180px}#map g.c.dim{display:none}
 #cap{order:1;flex:none;flex-wrap:nowrap;gap:14px;min-height:0;padding:10px 16px;border-top:2px solid var(--ink)}#cap div{flex:1}#cap p{font-size:16px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:2.7em;overflow:hidden}
-.only{display:block}#notes .key{font-size:16px;color:inherit;margin:0}#notes h2{font-size:20px;margin:26px 0 4px}#keys ul{margin:0;padding:0;list-style:none}#keys li{padding:7px 0}#notes summary{min-height:52px;padding:14px 0 10px;font-weight:600}#notes details{border-bottom:1px solid var(--line)}#notes p{line-height:1.5}#notes li{overflow-wrap:anywhere}footer{font-size:15px;line-height:1.5;padding-block:0 22px;background:none;color:var(--soft)}footer p{margin-bottom:12px}
+#story{padding-block:22px 30px}#story h2{font-size:22px}#story p{line-height:1.6}#story .by{font-size:16px}.only{display:block}#notes .key{font-size:16px;color:inherit;margin:0}#notes h2{font-size:20px;margin:26px 0 4px}#keys ul{margin:0;padding:0;list-style:none}#keys li{padding:7px 0}#notes summary{min-height:52px;padding:14px 0 10px;font-weight:600}#notes details{border-bottom:1px solid var(--line)}#notes p{line-height:1.5}#notes li{overflow-wrap:anywhere}footer{font-size:15px;line-height:1.5;padding-block:0 22px;background:none;color:var(--soft)}footer p{margin-bottom:12px}
 }
 /* A phone on its side has little height: the title and the search share a line, and the bar at the bottom is lower */
 @media(max-width:1199.98px) and (max-height:500px) and (orientation:landscape){body{padding-bottom:calc(46px + env(safe-area-inset-bottom))}header{display:flex;align-items:center;gap:24px;padding-block:8px}body header>p{display:none}h1{font-size:21px;white-space:nowrap}.bar{flex:1;margin:0}#tabs button{min-height:45px;flex-direction:row;gap:8px}#cap p{-webkit-line-clamp:1;max-height:1.35em}}
 </style></head><body>
-<header><h1>TERN ontology explorer</h1>
+<header><h1>TERN ontology explorer</h1><nav id="menu" aria-label="Menu"><button type="button" data-go="map">Map</button><button type="button" data-go="summary">Summary</button></nav>
 <p>How <!--N--> classes in the TERN ontology for ecological data link together. <span class="tip">Choose a class to light up its links and open its properties.</span></p>
 <noscript><p>The map needs JavaScript. TERN’s own documentation of the ontology is at <a href="https://w3id.org/tern/ontologies/tern">w3id.org/tern/ontologies/tern</a>.</p></noscript>
 <div class="bar"><div class="find"><input type="search" id="q" placeholder="Find a class or property" aria-label="Find a class or property" autocomplete="off"><div id="hits" hidden></div></div>
 <select id="lens" aria-label="Choose a class diagram"></select></div></header>
-<main id="main"><nav id="index" aria-label="All classes"></nav><div id="stage"><div id="cap" aria-live="polite"></div>
+<main id="main"><nav id="index" aria-label="All classes"></nav><section id="story"></section><div id="stage"><div id="cap" aria-live="polite"></div>
 <div class="scroll" id="sc"><svg id="map" viewBox="10 10 1180 944" role="group" aria-label="Map of TERN ontology classes and the links between them"></svg></div>
 </div>
 <div id="notes"><div class="key" id="about" hidden></div>
@@ -121,7 +129,7 @@ body[data-view=map]{height:100dvh;overflow:hidden;display:flex;flex-direction:co
 <p>TERN’s ontology file, <code>tern.ttl</code>, comes first. The map has every class it defines. Definitions, statuses, parent classes, notes and examples come from it, and so does what a property links to, where it says. TERN’s SHACL shapes (<code>tern.shapes.ttl</code>), which are validation rules, only fill in what it leaves out: which class uses which property (apart from a few that <code>tern.ttl</code> says belong to a class), how many, and anything marked “Shape”. In <code>tern.ttl</code>, an object property links to another thing, and a datatype property holds a plain value such as a date. On Procedure, <code>rdf:value</code> and <code>tern:hasMethod</code> link to Method because the shapes’ descriptions say so, although their rules only ask for an IRI.</p>
 <p>These <!--BARECOUNT--> classes have no shape in <code>tern.shapes.ttl</code>, so the page shows no properties of their own: <!--BARE-->.<!--LOOSE--><!--ABSENT--> Classes from other ontologies, such as <code>skos:Concept</code>, are left out.</p>
 <p>The diagrams are named after TERN’s <a href="https://github.com/ternaustralia/ontology_tern/tree/master/docs/diagrams">diagram files</a>, but what they show is worked out from the two files above, which are newer.<!--OTHER--></p></footer>
-<nav id="tabs" aria-label="Views"><button type="button" data-go="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Classes</button><button type="button" data-go="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.500h8v5H8zM2.500 15.500h7v5h-7zM14.500 15.500h7v5h-7zM12 8.500V12M6 15.500V12h12v3.500"/></svg>Map</button><button type="button" data-go="about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.500v5M12 7.500h.01M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0z"/></svg>About</button></nav>
+<nav id="tabs" aria-label="Views"><button type="button" data-go="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Classes</button><button type="button" data-go="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.500h8v5H8zM2.500 15.500h7v5h-7zM14.500 15.500h7v5h-7zM12 8.500V12M6 15.500V12h12v3.500"/></svg>Map</button><button type="button" data-go="summary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6.500v18h11V6.500zM14 3v3.500h3.500M9.500 11.500h5M9.500 15.500h5"/></svg>Summary</button><button type="button" data-go="about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.500v5M12 7.500h.01M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0z"/></svg>About</button></nav>
 <script>{
 const D=/*DATA*/null;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -142,6 +150,8 @@ const A=/*ABOUT*/null;
 const W=/*WHOLE*/null,S=/*SINGLE*/null;
 // Classes that TERN's other shapes files have rules for
 const O=/*OTHER*/null;
+// The summary, which is written by hand in src/summary.md
+const M=/*SUMMARY*/null;
 // The address that each prefix stands for
 const N=/*PREFIXES*/null,address=k=>k.replace(/^([\w-]+):(?!\/)/,(x,p)=>N[p]??x);
 // Classes from other ontologies that a property asks for and that have kinds on the map: [kinds, [class, property] pairs]
@@ -286,32 +296,41 @@ function cap(){$('cap').innerHTML=`<div><p><strong>${show(sel)}.</strong> ${(x=>
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function about(){const h=$('about');h.hidden=!lens;if(!lens)return;const own=lens.split('-').map(n=>show(byLoc[n])),n=diagram(lens).size-own.length;
  h.innerHTML=`<p>The <b class="k">${lens}</b> diagram shows ${list(own)}${n?`, ${n===1?'the one class':`the ${n} classes`} linked to ${own.length>1?'them':'it'}, and the links between them all`:', which has no links to other classes'}. <button class="chip" data-l="">Show all ${K.length} classes</button></p>`}
-function draw(){if(!phone.matches||view==='map')map();cap();card();about()}
-const titled=document.title;function title(){const x=phone.matches?{class:show(sel),map:'Map',about:'About'}[view]:location.hash.length>1&&show(sel);document.title=x?`${x} – ${titled}`:titled}
-// The map is redrawn on every pick, so focus goes back to the chosen class by name.
-const onMap=()=>document.querySelector(`#map [data-k="${sel}"]`).focus({preventScroll:true});
+// The names of classes in the summary are links, and the chosen class stands out as it does on the map
+const story=[...new Set([...M.matchAll(/`([^`]+)`/g)].map(m=>classIn(m[1])).filter(Boolean))];
+$('story').innerHTML=`<h2>How the main classes fit together</h2><p>${esc(M).replace(/`([^`]+)`/g,(x,n)=>{const k=classIn(n);return k?`<a href="#${loc(k)}" data-k="${k}">${n}</a>`:n})}</p><p class="by">This summary was written for this page from TERN’s files. It isn’t TERN’s own text. It covers ${story.length} of the ${K.length} classes. Choose a name to see that class.</p>`;
+const lit=()=>{for(const a of $('story').querySelectorAll('a'))a.dataset.k===sel&&!phone.matches?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')};
+function draw(){if(phone.matches?view==='map':view!=='summary')map();cap();card();about();lit()}
+const titled=document.title;function title(){const x=view==='summary'?'Summary':phone.matches?{class:show(sel),map:'Map',about:'About'}[view]:location.hash.length>1&&show(sel);document.title=x?`${x} – ${titled}`:titled}
+// The map is redrawn on every pick, so focus goes back to the chosen class by name. In the summary, it goes to its name in the text.
+const onMap=()=>(view==='summary'?$('story').querySelector('[aria-current]')||$('menu').querySelector('[aria-current]'):document.querySelector(`#map [data-k="${sel}"]`)).focus({preventScroll:true});
 const wide=matchMedia('(min-width:1200px)');
 // Beside the map on wide screens. On narrow ones it covers part of the screen, so the map moves to show the chosen class in the rest.
 function pane(open){$('pane').hidden=!open;$('main').classList.toggle('open',open);center()}
 const free=()=>{const r=$('pane').getBoundingClientRect();return wide.matches||$('pane').hidden?[innerWidth,innerHeight]:r.left>1?[r.left,innerHeight]:[innerWidth,r.top]};
-function bring(){center();if(wide.matches)return;const b=document.querySelector('#map g.sel rect').getBoundingClientRect();scrollBy(0,b.top+b.height/2-free()[1]/2)}
+function bring(){if(view==='summary')return wide.matches||$('story').querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});center();if(wide.matches)return;const b=document.querySelector('#map g.sel rect').getBoundingClientRect();scrollBy(0,b.top+b.height/2-free()[1]/2)}
 function reveal(from){pane(true);bring();$('card').scrollTop=0;if(from==='map')return onMap();$('card').focus({preventScroll:true})}
-// What a phone shows: the list of classes, one class, the map, or the notes. Each step is one step for the back button.
-let view='list',far=0;
-function see(){document.body.dataset.view=view;$('pane').hidden=view!=='class';$('main').classList.remove('open');$('shut').setAttribute('aria-label','All classes');for(const b of $('tabs').children)b.dataset.go===(view==='class'?'list':view)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');draw();title();if(view==='map')center()}
-function go(v,k=sel,step=true){const from=view;if(step&&v===from&&k===sel)return scrollTo(0,0);if(from==='list')far=scrollY;view=v;if(k!==sel){sel=k;fit()}
- if(step)try{history.pushState({view},'',v==='list'||v==='about'?location.pathname+location.search:'#'+loc(sel))}catch{}
- see();scrollTo(0,v==='list'?far:0);if(v==='class')$('name').focus({preventScroll:true});else if(v==='list'&&from==='class')$('index').querySelector(`[data-k="${sel}"]`).focus({preventScroll:true})}
+// What a phone shows: the list of classes, one class, the map, the summary, or the notes. Each step is one step for the back button.
+// Computers and tablets show the map or, instead of it, the summary. The details stay beside either.
+let view='list',origin='list';const far={},asked=()=>location.hash==='#summary',tab=v=>{for(const b of document.querySelectorAll('nav [data-go]'))b.dataset.go===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')};
+function turn(v){view=v;if(v==='summary')document.body.dataset.view=v;else delete document.body.dataset.view;tab(v);if(v==='summary'&&!wide.matches)pane(false);draw();if(v==='map')center();title()}
+const leave=()=>{if(view==='summary'&&!phone.matches){turn('map');location.hash=loc(sel)}};
+function see(){document.body.dataset.view=view;$('pane').hidden=view!=='class';$('main').classList.remove('open');$('shut').setAttribute('aria-label',origin==='summary'?'Back to the summary':'All classes');tab(view==='class'?'list':view);draw();title();if(view==='map')center()}
+function go(v,k=sel,step=true){const from=view;if(step&&v===from&&k===sel)return scrollTo(0,0);far[from]=scrollY;view=v;if(k!==sel){sel=k;fit()}
+ if(step&&v==='class'&&from!=='class')origin=from==='summary'?from:'list';   // where the arrow at the top of a class goes back to
+ if(step)try{history.pushState({view,origin},'',v==='list'||v==='about'?location.pathname+location.search:'#'+(v==='summary'?v:loc(sel)))}catch{}
+ // First to the top, once the browser has noted the position: Firefox misplaces taps when a page gets shorter while it is scrolled down
+ scrollTo(0,0);see();const text=v==='list'?'index':v==='summary'?'story':'';scrollTo(0,text&&far[v]||0);if(v==='class')$('name').focus({preventScroll:true});else if(text&&from==='class')$(text).querySelector(`[data-k="${sel}"]`)?.focus({preventScroll:true})}
 // Open or close the rest of a property on a phone
 function open1(li,on){li.querySelector('.say').setAttribute('aria-expanded',on);li.querySelector('.all').hidden=!on}
 function find1(box,p){const li=box.querySelector(`li[data-row="${p}"]`);if(!li)return;li.closest('.fold')?.setAttribute('open','');open1(li,true);li.scrollIntoView();li.querySelector('.say').focus({preventScroll:true})}
 // Scroll to a property in the pane
 function at(p){if(phone.matches)return find1($('card'),p);const r=[...$('card').querySelectorAll('.labels td b')].find(b=>b.textContent===p)?.closest('tr');if(!r)return;$('card').scrollTop+=r.getBoundingClientRect().top-$('card').getBoundingClientRect().top-8;r.tabIndex=-1;r.focus({preventScroll:true})}
-function shut(){if(phone.matches)return go('list');pane(false);onMap()}
+function shut(){if(phone.matches)return go(origin);pane(false);onMap()}
 function center(){const s=$('sc'),z=$('map').getBoundingClientRect().width/1180;if(phone.matches){const[x,y]=P[loc(sel)];s.scrollTo((x-10)*z-s.clientWidth/2,(y-10)*z-s.clientHeight/2);return}s.scrollLeft=(P[loc(sel)][0]-10)*z-(Math.min(s.getBoundingClientRect().right,free()[0])-s.getBoundingClientRect().left)/2}
 // Picking a class outside the chosen diagram goes back to the full map.
 const fit=()=>{if(lens&&!diagram(lens).has(loc(sel)))$('lens').value=lens=''};
-function pick(k){sel=k;fit();draw();center();if(phone.matches)try{history.replaceState({view},'','#'+loc(k))}catch{}else if(location.hash.slice(1)!==loc(k))location.hash=loc(k);title()}
+function pick(k){sel=k;fit();draw();center();if(phone.matches)try{history.replaceState({view},'','#'+loc(k))}catch{}else if(view!=='summary'&&location.hash.slice(1)!==loc(k))location.hash=loc(k);title()}
 $('short').innerHTML=`<summary>What prefixes such as sosa: stand for</summary><ul>${Object.entries(N).map(([p,v])=>`<li><code>${p}:</code> ${esc(v)}</li>`).join('')}</ul>`;
 // The properties that belong to no class, as a table or, on phones, a list
 function loose(){$('loose').innerHTML=`<summary>${H.length} properties that TERN defines without saying which class uses them</summary>${phone.matches?`<ul class="rows">${H.map(p=>item(p,S[p]?.[5]?trial:'','',A[p].r.map(kchip).join(' <span class="or">or</span> '),`${meaning(p,S[p]?.[4]||'','')}${A[p].r.length?'':S[p]?`<p>Shape: ${md(S[p][3].map(x=>D[x]?'`'+x+'`':x).join(' or '),'')}, ${plain(S[p][1],S[p][2])}</p>`:'<p>TERN doesn’t state its value.</p>'}`)).join('')}</ul>`:`<table class="stack"><thead><tr><th>Property</th><th></th><th>Value</th></tr></thead><tbody>${H.map(p=>`<tr data-row="${p}"><td><b>${p}</b>${A[p].old?gone:''}${S[p]?.[5]?trial:''}${meaning(p,S[p]?.[4]||'','')}</td><td></td><td>${A[p].r.map(kchip).join(' <span class="or">or</span> ')||(S[p]?`<p>Shape: ${md(S[p][3].map(x=>D[x]?'`'+x+'`':x).join(' or '),'')}, ${plain(S[p][1],S[p][2])}</p>`:'<span class="ext">not stated</span>')}</td></tr>`).join('')}</tbody></table>`}`}
@@ -339,11 +358,13 @@ document.querySelector('.find').addEventListener('keydown',e=>{const all=[$('q')
 document.addEventListener('focusin',e=>{if(!e.target.closest('.find'))$('hits').hidden=true});
 document.addEventListener('click',e=>{const t=e.target,k=t.closest('[data-k]'),l=t.closest('[data-l]'),p=t.closest('[data-p]'),v=t.closest('[data-go]'),y=t.closest('.say')||!t.closest('a,button,summary,.all')&&t.closest('.rows li')?.querySelector('.say');
  if(!t.closest('.find')||k||p)$('hits').hidden=true;
- if(k){if(k.closest('#hits'))$('q').value='';const from=k.closest('#map')?'map':'';if(!phone.matches){pick(k.dataset.k);reveal(from)}else if(from){pick(k.dataset.k);onMap()}else go('class',k.dataset.k);if(k.dataset.at)at(k.dataset.at)}
+ if(k?.href){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault()}   // a link in the summary, which can also open in a new tab
+ if(k){if(k.closest('#hits'))$('q').value='';const from=k.closest(phone.matches?'#map':'#map,#story')?'map':'';if(!phone.matches){pick(k.dataset.k);reveal(from)}else if(from){pick(k.dataset.k);onMap()}else go('class',k.dataset.k);if(k.dataset.at)at(k.dataset.at)}
  else if(l&&phone.matches){$('lens').value=lens=l.dataset.l;go('map')}
- else if(l){const n=l.dataset.l;setLens(n);wide.matches?$('sc').scrollIntoView({block:'nearest'}):bring();wide.matches?document.querySelector(`#card [data-l="${n}"]`).focus({preventScroll:true}):onMap()}
- else if(p){if(p.closest('#hits'))$('q').value='';if(phone.matches){go('about');$('loose').open=true;return find1($('loose'),p.dataset.p)}if(!wide.matches)pane(false);$('loose').open=true;const r=document.querySelector(`[data-row="${p.dataset.p}"]`);r.scrollIntoView({block:'center'});r.tabIndex=-1;r.focus({preventScroll:true})}   // a property that is only in the list under the map
- else if(v)go(v.dataset.go);
+ else if(l){const n=l.dataset.l;leave();setLens(n);wide.matches?$('sc').scrollIntoView({block:'nearest'}):bring();wide.matches?document.querySelector(`#card [data-l="${n}"]`).focus({preventScroll:true}):onMap()}
+ else if(p){if(p.closest('#hits'))$('q').value='';if(phone.matches){go('about');$('loose').open=true;return find1($('loose'),p.dataset.p)}leave();if(!wide.matches)pane(false);$('loose').open=true;const r=document.querySelector(`[data-row="${p.dataset.p}"]`);r.scrollIntoView({block:'center'});r.tabIndex=-1;r.focus({preventScroll:true})}   // a property that is only in the list under the map
+ else if(v&&phone.matches)go(v.dataset.go);
+ else if(v){scrollTo(0,0);location.hash=v.dataset.go==='summary'?'summary':loc(sel)}   // hashchange does the rest
  else if(y)open1(y.closest('li'),y.getAttribute('aria-expanded')!=='true');
  else if(t.id==='whole'){$('card').querySelector('.clip').classList.remove('clip');t.remove()}
  else if(t.closest('#shut'))shut();
@@ -352,17 +373,19 @@ $('pane').addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 document.addEventListener('change',e=>{if(e.target.id==='req'||e.target.id==='inh'){req=$('req').checked;inh=$('inh').checked;card();$(e.target.id).focus()}});
 $('map').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.k);reveal('map')}});
 const linked=()=>{const h=location.hash.slice(1).toLowerCase();return K.find(k=>loc(k).toLowerCase()===h)};
-addEventListener('popstate',e=>{if(!phone.matches)return;const k=linked();go(e.state?.view||(k?'class':'list'),k||sel,false)});
+addEventListener('popstate',e=>{if(!phone.matches)return;const k=linked();origin=e.state?.origin||'list';go(e.state?.view||(asked()?'summary':k?'class':'list'),k||sel,false)});
 const home=sel;
-addEventListener('hashchange',()=>{if(phone.matches)return;const k=linked()||location.hash.length<2&&home;if(k&&k!==sel){sel=k;fit();draw();center();$('card').scrollTop=0}title()});
+addEventListener('hashchange',()=>{if(phone.matches)return;const k=linked()||location.hash.length<2&&home,other=k&&k!==sel;if(other){sel=k;fit()}
+ if(asked()!==(view==='summary')){scrollTo(0,0);turn(asked()?'summary':'map')}else if(other){draw();center()}if(other)$('card').scrollTop=0;title()});
 // Text sizes follow the map's scale: class names 13 map units, link names 10, but never under 9.5px and 9px on screen.
 // --button is 16 map units. The pane text is 0.7 of it and the footer 0.5 (see the CSS). The pane is as tall as the map.
-new ResizeObserver(()=>{const m=$('map').getScreenCTM(),set=(e,n,v)=>e.style.setProperty(n,v.toFixed(2)+'px');if(!m?.a||!$('map').getClientRects().length)return;
- set($('map'),'--name',Math.max(13,9.5/m.a));set($('map'),'--label',Math.max(10,9/m.a));tags();set(document.documentElement,'--button',16*m.a);set(document.documentElement,'--map-height',$('sc').offsetHeight)}).observe($('map'));
+const scale=()=>{const m=$('map').getScreenCTM(),set=(e,n,v)=>e.style.setProperty(n,v.toFixed(2)+'px');if(!m?.a||!$('map').getClientRects().length)return;
+ set($('map'),'--name',Math.max(13,9.5/m.a));set($('map'),'--label',Math.max(10,9/m.a));tags();set(document.documentElement,'--button',16*m.a);set(document.documentElement,'--map-height',$('sc').offsetHeight)};
+new ResizeObserver(scale).observe($('map'));
 document.fonts?.addEventListener('loadingdone',tags);
-const start=s=>{if(T.includes(s.lens)||byLoc[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=linked()||sel;fit();if(phone.matches){view=history.state?.view||(linked()?'class':s.view||'list');see()}else{draw();title();pane(s.open??wide.matches)}};
+const start=s=>{if(T.includes(s.lens)||byLoc[s.lens])lens=s.lens;req=!!s.req;inh=s.inh!==false;$('lens').value=lens;sel=linked()||sel;fit();if(phone.matches){origin=history.state?.origin||'list';view=history.state?.view||(asked()?'summary':linked()?'class':s.view||'list');see()}else{turn('map');pane(s.open??wide.matches);if(asked()){scale();turn('summary')}}};
 // Turning a phone, or changing the size of a window, can change which layout fits
-phone.addEventListener('change',()=>{loose();if(phone.matches){view=$('pane').hidden?'list':'class';see()}else{const was=view;delete document.body.dataset.view;$('shut').setAttribute('aria-label','Close');draw();title();pane(was==='class'||wide.matches)}});
+phone.addEventListener('change',()=>{loose();if(phone.matches){view=view==='summary'?view:$('pane').hidden?'list':'class';see()}else{const was=view;$('shut').setAttribute('aria-label','Close');turn(was==='summary'?was:'map');pane(was==='class'||wide.matches)}});
 // Makes the page work offline, where it is served from a website
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({lens,req,inh,view,open:!$('pane').hidden}));hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});

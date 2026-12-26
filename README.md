@@ -12,6 +12,7 @@ Open `index.html` in a browser. There is nothing to install.
 - Search by class or property name.
 - Below the map, one list shows the properties that TERN defines without saying which class uses them, and other sections show what the prefixes stand for and what TERN says about the ontology itself.
 - A link from a class to itself shows as a small loop.
+- **Summary**, in the menu at the top, explains in one paragraph how the main classes fit together. Click a class name in it to see that class in the pane.
 
 ## On a phone, and as an app
 
@@ -19,6 +20,7 @@ On a phone the page shows one thing at a time, chosen with the bar at the bottom
 
 - **Classes:** the top classes with their direct kinds, then the other classes that have kinds, then the rest. Tap one to see what it means and what it links to. Tap a property for its description. Other properties, notes and rules are folded away below.
 - **Map:** the same map, with only the chosen class's links.
+- **Summary:** one paragraph on how the main classes fit together. Tap a class name to open that class.
 - **About:** how to read the map, the properties without a class, the prefixes and the sources.
 
 On a tablet the details slide over part of the screen, so the map stays in view.
@@ -33,7 +35,7 @@ It needs `manifest.webmanifest`, `sw.js`, `icons` and `fonts` beside `index.html
 
 ## Rebuild
 
-After editing `src/page.src.html`:
+After editing `src/page.src.html` or `src/summary.md`:
 
 ```
 python3 src/build.py
@@ -47,6 +49,8 @@ python3 src/update.py
 ```
 
 This prints what changed, and `src/check.py` then makes sure that the page says what TERN's files say. The version, date, class count, links and diagrams all update by themselves. A new class goes in an extra row at the bottom of the map until you give it a position in `P` in `src/page.src.html`.
+
+The summary isn't TERN's own text. It is written by hand in `src/summary.md`, with class names between backticks, so it doesn't update by itself. `src/check.py` makes sure that TERN has every class it names, and when one of those classes changes, `src/update.py` tells you to read the summary again.
 
 ## Daily check
 
