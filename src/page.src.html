@@ -29,7 +29,7 @@ input[type=search],select,button.b{font:inherit;min-height:44px;border:2px solid
 .bar select{flex:1 1 200px;width:auto}
 /* The summary takes the place of the map. Computers and tablets have a menu at the top for it, phones have the bar at the bottom. */
 #menu,#story{display:none}[data-view=summary] #story{display:block}[data-view=summary] .tip{display:none}
-#story h2{font-size:clamp(24px,2.2vw,32px);line-height:1.15;margin:0 0 .5em}#story p{font-size:clamp(19px,1.35vw,24px);line-height:1.7;max-width:70ch;margin:0;overflow-wrap:anywhere}#story .by{font-size:15px;line-height:1.5;color:var(--soft);margin-top:20px}
+#story h2{font-size:clamp(24px,2.2vw,32px);line-height:1.15;margin:0 0 .5em}#story p{font-size:clamp(19px,1.35vw,24px);line-height:1.7;margin:0;overflow-wrap:anywhere}#story .by{font-size:15px;line-height:1.5;color:var(--soft);margin-top:20px}
 #story a{color:inherit;font-weight:600;text-decoration-line:underline;text-decoration-color:var(--sun);text-decoration-thickness:3px;text-underline-offset:4px}:is(#story a:hover,#story [aria-current]){background:var(--sun);color:var(--dark)}
 @media screen and (min-width:1200px),screen and (min-width:768px) and (min-height:500.02px),screen and (min-width:768px) and (orientation:portrait){header{display:flex;flex-wrap:wrap;align-items:center}h1{flex:1}header>p,header>noscript,.bar{flex:0 0 100%}
 #menu{display:flex;gap:4px;align-self:start}#menu button{font:inherit;font-size:18px;font-weight:600;line-height:1.2;min-height:44px;padding:6px 16px 4px;border:2px solid transparent;border-radius:6px;background:none;color:inherit}#menu button:hover{border-color:var(--dark)}#menu [aria-current]{background:var(--dark);color:#fff}
@@ -110,7 +110,7 @@ body[data-view=map]{height:100dvh;overflow:hidden;display:flex;flex-direction:co
 /* Paper, or a PDF: the summary on its own, or the map and then the details of the chosen class */
 @media print{#menu,.bar,.tip,#cap,#shut,.opts,#notes details,.only{display:none}header,main,footer{padding-inline:0}header{padding-block:0 6px}h1{font-size:30px}header,footer,.scroll,#pane>div,tr.g td{background:none}
 .scroll{overflow:visible;break-inside:avoid}#map{min-width:0;max-height:calc(100vh - 110px)}#pane{border:0;border-top:2px solid var(--ink);border-radius:0;overflow:visible;margin-top:20px}#pane>div,#card{padding:12px 0 0}#card{display:block;zoom:.8}#card>div{margin-bottom:20px}h2,h3,h4,tr.g{break-after:avoid}tr,li,.note{break-inside:avoid}
-[data-view=summary] :is(#stage,#notes,#pane){display:none}#story{padding-top:14px}#story p{font-size:18px;line-height:1.6;max-width:none}footer{font-size:10px;margin-top:16px;padding:8px 0 0;border-top:1px solid var(--line)}}
+[data-view=summary] :is(#stage,#notes,#pane){display:none}#story{padding-top:14px}#story p{font-size:18px;line-height:1.6}footer{font-size:10px;margin-top:16px;padding:8px 0 0;border-top:1px solid var(--line)}}
 </style></head><body>
 <header><h1>TERN ontology explorer</h1><nav id="menu" aria-label="Menu"><button type="button" data-go="map">Map</button><button type="button" data-go="summary">Summary</button></nav>
 <p>How <!--N--> classes in the TERN ontology for ecological data link together. <span class="tip">Choose a class to light up its links and open its properties.</span></p>
