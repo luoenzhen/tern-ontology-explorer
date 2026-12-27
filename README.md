@@ -2,7 +2,9 @@
 
 An interactive map of the classes in the [TERN ontology](https://github.com/ternaustralia/ontology_tern), a model for ecological survey data.
 
-Open `index.html` in a browser. There is nothing to install.
+**Open it here: https://luoenzhen.github.io/tern-ontology-explorer/**
+
+There is nothing to install. You can also open `index.html` from a copy of this repository in a browser.
 
 - Click any class to open its links, properties and cardinalities in a pane beside the map, or over part of it on small screens.
 - Choose a class diagram, such as Site-Transect, to show the classes it is named after, the classes linked to them, and the links between them all.
@@ -12,7 +14,8 @@ Open `index.html` in a browser. There is nothing to install.
 - Search by class or property name.
 - Below the map, one list shows the properties that TERN defines without saying which class uses them, and other sections show what the prefixes stand for and what TERN says about the ontology itself.
 - A link from a class to itself shows as a small loop.
-- **Summary**, in the menu at the top, explains in one paragraph how the main classes fit together. Click a class name in it to see that class in the pane.
+- **Summary**, in the menu at the top, explains in one paragraph how the main classes fit together. Click a class name in it to see that class in the pane. To link straight to it, add `#summary` to the address. For a class, add its name, such as `#Site`.
+- Printing, or saving as a PDF, gives the summary on its own, or the map and then the details of the chosen class.
 
 ## On a phone, and as an app
 
